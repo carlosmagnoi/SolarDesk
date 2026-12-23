@@ -89,7 +89,7 @@ export const modulos: Modulo[] = [
   },
   {
     id: 'configuracoes', titulo: 'Configurações', rota: '/configuracoes', icone: Settings, grupo: 'Administração',
-    descricao: 'Aparência e informações desta demonstração.',
+    descricao: 'Aparência, conexão com o Supabase e informações desta demonstração.',
     previsto: { fase: 2, itens: ['Dados da empresa', 'Usuários e perfis de acesso', 'Categorias e parâmetros'] },
   },
 ]

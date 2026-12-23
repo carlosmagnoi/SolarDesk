@@ -4,6 +4,7 @@ import { Selo } from '@/components/ui/Selo'
 import { type PreferenciaTema, useTema } from '@/hooks/tema'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
+import { DiagnosticoConexao } from '@/modules/configuracoes/DiagnosticoConexao'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
@@ -14,7 +15,7 @@ const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
 
 const INFORMACOES = [
   ['Origem dos dados', 'Conjunto demonstrativo fictício, gerado no navegador'],
-  ['Banco de dados', 'Não conectado'],
+  ['Banco de dados', 'Sem tabelas; nenhum módulo lê ou grava no Supabase'],
   ['Autenticação', 'Não implementada'],
   ['Regras tributárias', 'Não implementadas; percentuais fictícios'],
 ]
@@ -40,6 +41,7 @@ export default function Configuracoes() {
           </dl>
         </Cartao>
       </div>
+      <DiagnosticoConexao />
       <ProximasEtapas modulo={modulo} />
     </div>
   )

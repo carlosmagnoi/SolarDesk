@@ -3,12 +3,13 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { rotas } from '@/app/rotas'
 import { TemaProvider } from '@/app/TemaProvider'
 import { ServicosContext } from '@/hooks/servicos'
-import type { Repositorios } from '@/repositories/contratos'
+import type { FonteRemota, Repositorios } from '@/repositories/contratos'
 import { criarRepositoriosDemo } from '@/repositories/demo'
 import { criarServicos } from '@/services'
+import { fonteRemotaFalsa } from './fonteRemota'
 
-export function renderizarApp(caminho = '/', alterar: Partial<Repositorios> = {}) {
-  const servicos = criarServicos({ ...criarRepositoriosDemo(), ...alterar })
+export function renderizarApp(caminho = '/', alterar: Partial<Repositorios> = {}, fonteRemota: FonteRemota = fonteRemotaFalsa()) {
+  const servicos = criarServicos({ ...criarRepositoriosDemo(), ...alterar }, fonteRemota)
   const router = createMemoryRouter(rotas, { initialEntries: [caminho] })
   return render(
     <TemaProvider>

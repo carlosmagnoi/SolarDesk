@@ -6,8 +6,12 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
 const proibir = (...patterns) => ({
-  'no-restricted-imports': ['error', { patterns }],
+  'no-restricted-imports': ['error', { patterns: [bibliotecaSupabase, ...patterns] }],
 })
+const bibliotecaSupabase = {
+  group: ['@supabase/*'],
+  message: 'O Supabase só é acessado por repositories/supabase.',
+}
 const dadosDemo = {
   group: ['@/data/*', '**/data/demo*'],
   message: 'Dados demonstrativos só podem ser lidos por repositories/demo.',
@@ -30,6 +34,10 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/repositories/demo/**', 'src/data/**', 'src/test/**', '**/*.test.{ts,tsx}'],
     rules: proibir(dadosDemo),
+  },
+  {
+    files: ['src/repositories/supabase/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [dadosDemo] }] },
   },
   {
     files: ['src/domain/**/*.ts'],
