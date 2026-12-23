@@ -1,5 +1,7 @@
 import { ErroDeConexao } from '../erros'
 
+export const LIMITE_MS = 10_000
+
 /** PostgreSQL: papel sem permissão. A API responde 401 ou 403, mas a chave foi aceita. */
 const SEM_PERMISSAO = '42501'
 

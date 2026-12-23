@@ -23,7 +23,8 @@ export interface Obra extends Entidade {
   codigo: string
   nome: string
   clienteId: string
-  contratoId: string
+  /** null enquanto a obra não tem contrato registrado. */
+  contratoId: string | null
   status: StatusObra
   potenciaWp: number
   cidade: string

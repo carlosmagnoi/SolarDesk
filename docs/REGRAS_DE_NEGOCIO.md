@@ -107,7 +107,11 @@ Margem líquida = resultado ÷ receita líquida
 
 **RN-18 — Isolamento entre empresas.** Todo registro pertence a uma única empresa, que nunca muda. Nenhuma empresa lê, altera, exclui ou referencia registros de outra. Quem garante é o banco, e não a interface. Uma pessoa pode participar de várias empresas, com um perfil em cada uma; empresa suspensa ou vínculo inativo bloqueiam o acesso imediatamente.
 
-**RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo.
+**RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo. A tela mostra só os módulos do perfil, por clareza; quem autoriza é o banco. Dashboard, relatórios e módulos financeiros aparecem para direção, financeiro e contador.
+
+**RN-20 — Cadastro de empresa.** Quem tem e-mail confirmado cadastra a empresa e se torna proprietário na mesma transação: ou tudo é gravado, ou nada. Razão social, CNPJ válido (numérico ou alfanumérico), município e estado são obrigatórios. Cada pessoa pode ser proprietária de até cinco empresas e não repete o mesmo CNPJ. Se o CNPJ já for de outra pessoa, o cadastro segue, sem revelar isso nem dar acesso à outra empresa. O regime tributário é informativo e não aciona cálculo (RN-07).
+
+**RN-21 — Convites.** Só se entra em uma empresa existente por convite da direção, com perfil definido por quem convida e dentro do limite da RN-19. O convite vale por 7 dias, serve uma vez e só pode ser aceito por quem confirmou o e-mail convidado. A direção pode cancelá-lo antes do aceite.
 
 ## Alertas e filtros
 

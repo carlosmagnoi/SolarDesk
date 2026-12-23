@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { Coluna } from '@/components/ui/Tabela'
 import { formatarData, formatarMoeda, formatarMoedaCompacta } from '@/lib/formatar'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
@@ -12,7 +12,7 @@ type Linha = Awaited<ReturnType<typeof buscar>>['linhas'][number]
 const colunas: Coluna<Linha>[] = [
   { titulo: 'Contrato', celula: ({ contrato }) => <span className="whitespace-nowrap">{contrato.numero}</span> },
   { titulo: 'Cliente', celula: ({ cliente }) => cliente.nome },
-  { titulo: 'Obra', celula: ({ obra }) => <Link className="whitespace-nowrap text-acao underline-offset-4 hover:underline" to={`/obras/${obra.id}`}>{obra.codigo}</Link> },
+  { titulo: 'Obra', celula: ({ obra }) => <LinkInterno className="whitespace-nowrap text-acao underline-offset-4 hover:underline" to={`/obras/${obra.id}`}>{obra.codigo}</LinkInterno> },
   { titulo: 'Assinatura', celula: ({ contrato }) => formatarData(contrato.dataAssinatura) },
   { titulo: 'Situação', celula: ({ contrato }) => <SeloStatus rotulo={STATUS_CONTRATO[contrato.status]} /> },
   { titulo: 'Valor', celula: ({ contrato }) => formatarMoeda(contrato.valor), numerica: true },

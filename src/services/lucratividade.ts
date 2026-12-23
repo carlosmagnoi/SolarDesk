@@ -16,9 +16,9 @@ export function criarServicoLucratividade(repositorios: Repositorios) {
         const resultado = somarPor(itens, (item) => item.resultado.resultado)
         return { receitaLiquida, resultado, margem: razao(resultado, receitaLiquida) }
       }
-      const clientes = [...new Map(obras.map(({ cliente }) => [cliente.id, cliente])).values()]
+      const clientes = [...new Map(obras.flatMap(({ cliente }) => (cliente ? [[cliente.id, cliente]] : []))).values()]
         .map((cliente) => {
-          const doCliente = obras.filter((item) => item.cliente.id === cliente.id)
+          const doCliente = obras.filter((item) => item.cliente?.id === cliente.id)
           return { cliente, obras: doCliente.length, ...consolidar(doCliente) }
         })
         .sort((a, b) => b.resultado - a.resultado)

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ErroDeConexao, type MotivoFalha } from '../erros'
 import { criarFonteSupabase } from '.'
+import { criarConexaoSupabase } from './conexao'
 import { ehChavePrivilegiada, lerConfiguracao } from './configuracao'
 
 const url = 'https://exemplo.supabase.co'
@@ -52,11 +53,11 @@ describe('comunicação', () => {
     vi.stubGlobal('fetch', rede)
     return rede
   }
-  const fonte = (limiteMs?: number) => criarFonteSupabase({ url, chave }, limiteMs)
+  const fonte = (limiteMs?: number) => criarFonteSupabase(criarConexaoSupabase({ url, chave }), limiteMs)
 
   it('não acessa a rede sem configuração', async () => {
     const rede = responder(200, {})
-    const semConfiguracao = criarFonteSupabase({ url: undefined, chave: undefined })
+    const semConfiguracao = criarFonteSupabase(criarConexaoSupabase({ url: undefined, chave: undefined }))
     await expect(semConfiguracao.verificarAcesso()).rejects.toMatchObject({ motivo: 'nao_configurado' })
     await expect(semConfiguracao.verificarDados()).rejects.toMatchObject({ motivo: 'nao_configurado' })
     expect(rede).not.toHaveBeenCalled()

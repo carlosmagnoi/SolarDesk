@@ -3,9 +3,9 @@ import {
   Wallet, Wrench,
 } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import { Selo } from '@/components/ui/Selo'
 import { ANTECEDENCIA, type TipoAlerta } from '@/domain/calculations/alertas'
 import { useServicos } from '@/hooks/servicos'
@@ -61,9 +61,9 @@ function Lista({ grupo }: { grupo: GrupoDeAlertas }) {
     <section aria-label={TIPO_ALERTA[grupo.tipo]} className="min-w-0">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 className="font-semibold">{TIPO_ALERTA[grupo.tipo]}</h3>
-        <Link to={rota} className="inline-flex items-center gap-1 font-medium text-acao underline-offset-4 hover:underline">
+        <LinkInterno to={rota} className="inline-flex items-center gap-1 font-medium text-acao underline-offset-4 hover:underline">
           Abrir módulo<ChevronRight aria-hidden className="size-4" />
-        </Link>
+        </LinkInterno>
         <p className="w-full text-xs text-texto-suave">{criterio}</p>
       </div>
       {grupo.alertas.length === 0 ? (
@@ -80,7 +80,7 @@ function Lista({ grupo }: { grupo: GrupoDeAlertas }) {
               <div className="min-w-0 flex-1">
                 <p className="font-medium">
                   {alerta.obra && alerta.titulo === alerta.obra.nome ? (
-                    <Link to={`/obras/${alerta.obra.id}`} className="underline-offset-4 hover:underline">{alerta.titulo}</Link>
+                    <LinkInterno to={`/obras/${alerta.obra.id}`} className="underline-offset-4 hover:underline">{alerta.titulo}</LinkInterno>
                   ) : (
                     alerta.titulo
                   )}

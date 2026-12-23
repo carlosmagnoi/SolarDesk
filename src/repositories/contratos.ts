@@ -1,10 +1,10 @@
 import type {
-  ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, Contrato, DataISO, Despesa,
-  Entidade, Equipe, Fornecedor, Funcionario, Garantia, ItemOrcamento, Material, MovimentoEstoque, NotaFiscal, Obra,
-  PedidoCompra, TituloFinanceiro, VinculoEmpresa,
+  ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, Contrato, Convite, ConviteRecebido,
+  DadosEmpresa, DataISO, Despesa, Entidade, Equipe, Fornecedor, Funcionario, Garantia, ItemOrcamento, Material, Membro,
+  MovimentoEstoque, NotaFiscal, Obra, PedidoCompra, PerfilAcesso, TituloFinanceiro, Usuario, VinculoEmpresa,
 } from '@/domain/types'
 
-/** Leitura de uma entidade. A escrita será acrescentada na fase 2.2. */
+/** Leitura de uma entidade. A escrita virá com os módulos operacionais. */
 export interface RepositorioLeitura<T extends Entidade> {
   listar(): Promise<T[]>
   obterPorId(id: string): Promise<T | null>
@@ -35,9 +35,6 @@ export interface Repositorios {
   garantias: RepositorioLeitura<Garantia>
 }
 
-/** O banco ainda não tem contratos: a obra cadastrada não informa o seu. */
-export type ObraCadastrada = Omit<Obra, 'contratoId'>
-
 /** Cadastros que já têm tabela no banco. Os demais entrarão com os seus módulos, até completar `Repositorios`. */
 export interface RepositoriosCadastro {
   clientes: RepositorioLeitura<Cliente>
@@ -45,7 +42,7 @@ export interface RepositoriosCadastro {
   materiais: RepositorioLeitura<Material>
   funcionarios: RepositorioLeitura<Funcionario>
   categoriasCusto: RepositorioLeitura<CategoriaDeCusto>
-  obras: RepositorioLeitura<ObraCadastrada>
+  obras: RepositorioLeitura<Obra>
 }
 
 /** Porta de entrada multiempresa: primeiro as empresas da pessoa, depois os cadastros de uma delas. */
@@ -54,7 +51,7 @@ export interface AcessoEmpresas {
   cadastros(empresaId: string): RepositoriosCadastro
 }
 
-/** Banco remoto. Nesta etapa só é possível verificar a comunicação; nenhum dado é lido ou gravado. */
+/** Verificação da comunicação com o banco remoto. Não lê nem grava dados. */
 export interface FonteRemota {
   /** Endereço do projeto. Lança `ErroDeConexao` se a configuração não puder ser usada. */
   endereco(): string
@@ -62,4 +59,42 @@ export interface FonteRemota {
   verificarAcesso(): Promise<void>
   /** A API de dados responde e alcança o banco. Não exige tabela. */
   verificarDados(): Promise<void>
+}
+
+/** Conta e sessão da pessoa. Falhas: `ErroDeAcesso` quando recusado, `ErroDeConexao` quando não houve resposta. */
+export interface Autenticacao {
+  /** Avisa a pessoa atual e cada mudança, inclusive em outra aba. Devolve como parar. */
+  observar(aoMudar: (usuario: Usuario | null) => void, aoFalhar: (erro: unknown) => void): () => void
+  entrar(email: string, senha: string): Promise<void>
+  /** Envia o e-mail de confirmação. Não revela se o endereço já tinha conta. */
+  cadastrar(dados: { nome: string; email: string; senha: string }): Promise<void>
+  reenviarConfirmacao(email: string): Promise<void>
+  pedirNovaSenha(email: string): Promise<void>
+  /** Troca o que veio no link do e-mail por uma sessão. */
+  usarLink(link: LinkDeEmail): Promise<void>
+  definirSenha(senha: string): Promise<void>
+  sair(): Promise<void>
+}
+
+/** `codigo` só funciona no navegador que fez o pedido; `token` funciona em qualquer um. */
+export type LinkDeEmail = { codigo: string } | { token: string; tipo: 'email' | 'recovery' }
+
+/** Escrita e administração de empresas. O banco confere a permissão em cada chamada (RN-19 a RN-21). */
+export interface AdministracaoEmpresas {
+  /** Cria a empresa com a pessoa autenticada como proprietária e devolve o id. */
+  criar(dados: DadosEmpresa): Promise<string>
+  obter(empresaId: string): Promise<DadosEmpresa | null>
+  atualizar(empresaId: string, dados: DadosEmpresa): Promise<void>
+  /** Endereço temporário do arquivo. */
+  enderecoDoLogotipo(empresaId: string): Promise<string>
+  enviarLogotipo(empresaId: string, arquivo: Blob): Promise<void>
+  removerLogotipo(empresaId: string): Promise<void>
+  convitesRecebidos(): Promise<ConviteRecebido[]>
+  /** Devolve o id da empresa. */
+  aceitarConvite(conviteId: string): Promise<string>
+  convitesPendentes(empresaId: string): Promise<Convite[]>
+  convidar(empresaId: string, email: string, perfil: PerfilAcesso): Promise<void>
+  cancelarConvite(conviteId: string): Promise<void>
+  membros(empresaId: string): Promise<Membro[]>
+  alterarMembro(membroId: string, mudanca: Partial<Pick<Membro, 'perfil' | 'ativo'>>): Promise<void>
 }

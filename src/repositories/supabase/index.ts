@@ -1,32 +1,13 @@
 import type { FonteRemota } from '../contratos'
 import { ErroDeConexao } from '../erros'
-import { erroDaResposta, erroDeRede } from './falhas'
-import type { ClienteSupabase } from './cliente'
-import { type ConfiguracaoSupabase, lerConfiguracao, type VariaveisSupabase } from './configuracao'
+import type { ConexaoSupabase } from './conexao'
+import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
 
-const LIMITE_MS = 10_000
 /** Não existe de propósito: a resposta "tabela inexistente" só é dada depois de a API consultar o banco. */
 const TABELA_INEXISTENTE = 'solardesk_diagnostico'
 const CODIGO_TABELA_INEXISTENTE = 'PGRST205'
 
-export function criarFonteSupabase(variaveis: VariaveisSupabase, limiteMs = LIMITE_MS): FonteRemota {
-  let configuracao: ConfiguracaoSupabase | undefined
-  const configurar = () => (configuracao ??= lerConfiguracao(variaveis))
-
-  // A biblioteca só é baixada no primeiro uso: a demonstração não depende dela.
-  let cliente: Promise<ClienteSupabase> | undefined
-  const obterCliente = () => {
-    const atual = configurar()
-    cliente ??= import('./cliente').then(
-      ({ criarCliente }) => criarCliente(atual),
-      () => {
-        cliente = undefined
-        throw new ErroDeConexao('sem_rede')
-      },
-    )
-    return cliente
-  }
-
+export function criarFonteSupabase({ configurar, obterCliente }: ConexaoSupabase, limiteMs = LIMITE_MS): FonteRemota {
   return {
     endereco: () => configurar().url,
 

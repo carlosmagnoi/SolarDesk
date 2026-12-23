@@ -1,10 +1,16 @@
+import { Link } from 'react-router'
 import { Cartao } from '@/components/ui/Cartao'
 import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
 import { Selo } from '@/components/ui/Selo'
+import { ehDirecao } from '@/domain/calculations/acesso'
+import { useAmbiente } from '@/hooks/ambiente'
+import { useUsuario } from '@/hooks/sessao'
 import { type PreferenciaTema, useTema } from '@/hooks/tema'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
+import { DadosDaEmpresa } from '@/modules/configuracoes/DadosDaEmpresa'
 import { DiagnosticoConexao } from '@/modules/configuracoes/DiagnosticoConexao'
+import { Equipe } from '@/modules/configuracoes/Equipe'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 
 const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
@@ -15,31 +21,53 @@ const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
 
 const INFORMACOES = [
   ['Origem dos dados', 'Conjunto demonstrativo fictício, gerado no navegador'],
-  ['Banco de dados', 'Estrutura preparada; nenhum módulo lê ou grava no Supabase'],
-  ['Autenticação', 'Não implementada'],
+  ['Banco de dados', 'Não é usado aqui; os dados reais ficam nas empresas cadastradas'],
   ['Regras tributárias', 'Não implementadas; percentuais fictícios'],
 ]
 
+function MinhaConta() {
+  const { nome, email } = useUsuario()
+  return (
+    <Cartao titulo="Minha conta">
+      {nome && <p className="font-medium break-words">{nome}</p>}
+      <p className="break-all text-texto-suave">{email}</p>
+      <Link to="/auth/nova-senha" className="mt-3 inline-flex min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Trocar a senha</Link>
+    </Cartao>
+  )
+}
+
 export default function Configuracoes() {
   const modulo = moduloPorId('configuracoes')
+  const ambiente = useAmbiente()
   const { preferencia, definir } = useTema()
   return (
     <div className="space-y-6">
-      <CabecalhoModulo modulo={modulo} acoes={<Selo tom="info">Em desenvolvimento: só o tema pode ser alterado</Selo>} />
+      <CabecalhoModulo
+        modulo={modulo}
+        acoes={ambiente.tipo === 'demo' ? <Selo tom="info">Em desenvolvimento: só o tema pode ser alterado</Selo> : <span />}
+      />
+      {ambiente.tipo === 'empresa' && (
+        <>
+          <DadosDaEmpresa ambiente={ambiente} />
+          {ehDirecao(ambiente.vinculo.perfil) && <Equipe vinculo={ambiente.vinculo} />}
+        </>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <Cartao titulo="Tema" descricao="A escolha fica salva neste navegador.">
           <div className="flex"><GrupoOpcoes legenda="Tema da interface" opcoes={TEMAS} valor={preferencia} aoMudar={definir} /></div>
         </Cartao>
-        <Cartao titulo="Sobre esta demonstração">
-          <dl className="space-y-2">
-            {INFORMACOES.map(([rotulo, valor]) => (
-              <div key={rotulo} className="flex flex-wrap justify-between gap-x-6">
-                <dt className="text-texto-suave">{rotulo}</dt>
-                <dd>{valor}</dd>
-              </div>
-            ))}
-          </dl>
-        </Cartao>
+        {ambiente.tipo === 'empresa' ? <MinhaConta /> : (
+          <Cartao titulo="Sobre esta demonstração">
+            <dl className="space-y-2">
+              {INFORMACOES.map(([rotulo, valor]) => (
+                <div key={rotulo} className="flex flex-wrap justify-between gap-x-6">
+                  <dt className="text-texto-suave">{rotulo}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          </Cartao>
+        )}
       </div>
       <DiagnosticoConexao />
       <ProximasEtapas modulo={modulo} />

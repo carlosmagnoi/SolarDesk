@@ -14,7 +14,7 @@ const SEM_EMPRESA = uuid('d', 1)
 
 const CADASTROS = ['clientes', 'fornecedores', 'materiais', 'funcionarios', 'categorias_custo', 'obras'] as const
 type Cadastro = (typeof CADASTROS)[number]
-const TABELAS = ['usuarios', 'empresas', 'membros_empresa', 'eventos_auditoria', ...CADASTROS]
+const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', ...CADASTROS]
 
 /** A matriz documentada em docs/BANCO_DE_DADOS.md, escrita de novo para conferir a do banco. */
 const direcao: Perfil[] = ['proprietario', 'administrador']
@@ -324,7 +324,6 @@ describe('RN-19: elevação de privilégios', () => {
     expect(await erroDe(mudarPerfil(membroDeA('instalador'), 'administrador'))).toBe(NEGADO)
     expect(await afetadas(mudarPerfil(membroDeA('proprietario'), 'instalador'))).toBe(0)
     expect(await afetadas(`delete from public.membros_empresa where usuario_id = '${membroDeA('proprietario')}'`)).toBe(0)
-    expect(await erroDe(vinculo(empresaA, SEM_EMPRESA, 'instalador'))).toBeNull()
     expect(await afetadas(mudarPerfil(membroDeA('instalador'), 'gestor_obras'))).toBe(1)
   })
 

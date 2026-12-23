@@ -19,9 +19,10 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 
 ## Limites de escopo
 
-- Fase atual: **2.1 — estrutura do banco multiempresa** (migrations, RLS e leitura preparada; os módulos seguem nos dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
-- Não crie telas de login ou de cadastro de empresas, novas tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Fase atual: **2.2 — autenticação e empresas** (login, cadastro de empresas, convites e perfis; módulos operacionais somente leitura). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Não crie cadastros operacionais, novas tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
+- Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
 - Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
 

@@ -30,6 +30,8 @@ Responder, com números rastreáveis até o documento de origem:
 
 ## Módulos
 
+As rotas valem dentro de cada ambiente: `/demo` para a demonstração e `/empresa/<id>` para uma empresa real.
+
 | Departamento | Módulo | Rota | Pergunta que responde |
 | --- | --- | --- | --- |
 | Visão gerencial | Dashboard | `/` | Como está a empresa? |
@@ -47,11 +49,11 @@ Responder, com números rastreáveis até o documento de origem:
 | Financeiro e fiscal | Lucratividade | `/lucratividade` | Quais obras e clientes dão lucro? |
 | Administração | Configurações | `/configuracoes` | Como o sistema se comporta? |
 
-## Escopo das fases 1 a 2.1 (atual)
+## Escopo das fases 1 a 2.2 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages diagnóstico da conexão com o Supabase e estrutura do banco multiempresa, ainda não ligada à interface.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites e perfis de acesso.
 
-Fora do escopo: telas de login e de cadastro de empresas, outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastros editáveis e qualquer cálculo de tributo com valor legal.
+Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastro de clientes, obras e demais registros operacionais, e qualquer cálculo de tributo com valor legal.
 
 As próximas fases estão em [ROADMAP.md](./ROADMAP.md).
 

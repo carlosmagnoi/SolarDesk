@@ -72,7 +72,7 @@ export function DiagnosticoConexao() {
   }
 
   return (
-    <Cartao titulo="Conexão com o Supabase" descricao="Faz uma chamada real ao projeto. Nenhum dado é lido ou gravado, e os módulos continuam com dados fictícios.">
+    <Cartao titulo="Conexão com o Supabase" descricao="Faz uma chamada real ao projeto. Nenhum dado é lido ou gravado.">
       {/* aria-disabled, e não disabled: o botão mantém o foco do teclado durante o teste. */}
       <Botao aria-disabled={testando} className="aria-disabled:cursor-wait aria-disabled:opacity-60" onClick={testar}>
         {testando ? 'Testando conexão…' : diagnostico ? 'Testar novamente' : 'Testar conexão'}

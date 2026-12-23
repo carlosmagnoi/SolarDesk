@@ -16,3 +16,23 @@ export class ErroDeConexao extends Error {
     this.detalhe = detalhe
   }
 }
+
+/** Por que um pedido de acesso foi recusado, com o serviço funcionando. */
+export type MotivoRecusa =
+  // Conta
+  | 'credenciais_invalidas' | 'email_nao_confirmado' | 'senha_fraca' | 'senha_repetida' | 'muitas_tentativas'
+  | 'limite_de_emails' | 'email_nao_autorizado' | 'email_invalido' | 'cadastro_desativado'
+  | 'link_invalido' | 'outro_navegador' | 'sessao_encerrada' | 'sessao_antiga'
+  // Empresas e equipe
+  | 'dados_invalidos' | 'empresa_repetida' | 'limite_de_empresas' | 'convite_invalido' | 'convite_repetido'
+  | 'ja_participa' | 'sem_proprietario' | 'nao_permitido' | 'arquivo_recusado' | 'logotipo_indisponivel'
+
+export class ErroDeAcesso extends Error {
+  readonly motivo: MotivoRecusa
+
+  constructor(motivo: MotivoRecusa) {
+    super(motivo)
+    this.name = 'ErroDeAcesso'
+    this.motivo = motivo
+  }
+}

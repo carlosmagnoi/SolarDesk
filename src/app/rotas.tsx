@@ -1,8 +1,14 @@
-import { type ComponentType, lazy } from 'react'
-import type { RouteObject } from 'react-router'
-import { LayoutPrincipal } from '@/layouts/LayoutPrincipal'
+import { type ComponentType, lazy, Suspense } from 'react'
+import { Outlet, type RouteObject } from 'react-router'
+import { EstadoCarregando } from '@/components/ui/Estados'
+import { LayoutAcesso } from '@/layouts/LayoutAcesso'
+import { LayoutConta } from '@/layouts/LayoutConta'
 import { type ModuloId, modulos } from '@/modules/catalogo'
+import { AmbienteDemo, AmbienteEmpresa, Entrada } from './ambientes'
 import { ErroDaAplicacao } from './ErroDaAplicacao'
+import { ExigirSessao, SomenteVisitante } from './guardas/ExigirSessao'
+import { RotaModulo } from './guardas/RotaModulo'
+import { ProvedorSessao } from './ProvedorSessao'
 
 /** O tipo obriga todo módulo do catálogo a ter página. */
 const paginas: Record<ModuloId, ComponentType> = {
@@ -23,18 +29,75 @@ const paginas: Record<ModuloId, ComponentType> = {
 }
 const ObraDetalhe = lazy(() => import('@/pages/ObraDetalhe'))
 const NaoEncontrada = lazy(() => import('@/pages/NaoEncontrada'))
+const Entrar = lazy(() => import('@/pages/acesso/Entrar'))
+const Cadastro = lazy(() => import('@/pages/acesso/Cadastro'))
+const RecuperarSenha = lazy(() => import('@/pages/acesso/RecuperarSenha'))
+const ConfirmarEmail = lazy(() => import('@/pages/acesso/ConfirmarEmail'))
+const NovaSenha = lazy(() => import('@/pages/acesso/NovaSenha'))
+const Empresas = lazy(() => import('@/pages/empresas/Empresas'))
+const NovaEmpresa = lazy(() => import('@/pages/empresas/NovaEmpresa'))
+
+function Raiz() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-3xl p-6"><EstadoCarregando rotulo="Carregando página" /></div>}>
+      <Outlet />
+    </Suspense>
+  )
+}
+
+/** As mesmas páginas servem à demonstração e às empresas; o que muda é o ambiente em volta. */
+const rotasDosModulos: RouteObject[] = [
+  ...modulos.map(({ id, rota }): RouteObject => {
+    const Pagina = paginas[id]
+    const element = <RotaModulo modulo={id}><Pagina /></RotaModulo>
+    return rota === '/' ? { index: true, element } : { path: rota.slice(1), element }
+  }),
+  { path: 'obras/:obraId', element: <RotaModulo modulo="obras"><ObraDetalhe /></RotaModulo> },
+  { path: '*', element: <NaoEncontrada /> },
+]
 
 export const rotas: RouteObject[] = [
   {
-    element: <LayoutPrincipal />,
+    element: <Raiz />,
     errorElement: <ErroDaAplicacao />,
     children: [
-      ...modulos.map(({ id, rota }) => {
-        const Pagina = paginas[id]
-        return { path: rota, element: <Pagina /> }
-      }),
-      { path: '/obras/:obraId', element: <ObraDetalhe /> },
-      { path: '*', element: <NaoEncontrada /> },
+      { path: '/demo', element: <AmbienteDemo />, children: rotasDosModulos },
+      {
+        element: <ProvedorSessao />,
+        children: [
+          {
+            element: <LayoutAcesso />,
+            children: [
+              {
+                element: <SomenteVisitante />,
+                children: [
+                  { path: '/entrar', element: <Entrar /> },
+                  { path: '/cadastro', element: <Cadastro /> },
+                  { path: '/recuperar-senha', element: <RecuperarSenha /> },
+                ],
+              },
+              // Abertas pelos links dos e-mails, com ou sem sessão.
+              { path: '/auth/confirmar', element: <ConfirmarEmail /> },
+              { path: '/auth/nova-senha', element: <NovaSenha /> },
+            ],
+          },
+          {
+            element: <ExigirSessao />,
+            children: [
+              { path: '/', element: <Entrada /> },
+              {
+                element: <LayoutConta />,
+                children: [
+                  { path: '/empresas', element: <Empresas /> },
+                  { path: '/empresas/nova', element: <NovaEmpresa /> },
+                ],
+              },
+              { path: '/empresa/:empresaId', element: <AmbienteEmpresa />, children: rotasDosModulos },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <main className="mx-auto max-w-3xl p-6"><NaoEncontrada /></main> },
     ],
   },
 ]

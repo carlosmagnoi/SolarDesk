@@ -1,6 +1,5 @@
 import { centavos, milesimos } from '@/domain/calculations/dinheiro'
-import type { CategoriaDeCusto, Cliente, Entidade, Fornecedor, Funcionario, Material, PerfilAcesso } from '@/domain/types'
-import type { ObraCadastrada } from '../contratos'
+import type { CategoriaDeCusto, Cliente, Entidade, Fornecedor, Funcionario, Material, Obra, PerfilAcesso } from '@/domain/types'
 
 /** Tabela, colunas lidas e conversão de cada linha (`snake_case`) para o domínio. */
 export interface Mapeamento<Linha, T extends Entidade> {
@@ -60,18 +59,18 @@ export const CATEGORIAS_CUSTO: Mapeamento<LinhaCategoria, CategoriaDeCusto> = {
   converter: (linha) => ({ ...base(linha), codigo: linha.codigo, nome: linha.nome, grupo: linha.grupo, natureza: linha.natureza }),
 }
 
-interface LinhaObra extends LinhaBase, Pick<ObraCadastrada, 'codigo' | 'nome' | 'status' | 'cidade' | 'uf'> {
+interface LinhaObra extends LinhaBase, Pick<Obra, 'codigo' | 'nome' | 'status' | 'cidade' | 'uf'> {
   cliente_id: string
   potencia_wp: number
   data_inicio: string
   data_prevista_conclusao: string
   data_conclusao: string | null
 }
-export const OBRAS: Mapeamento<LinhaObra, ObraCadastrada> = {
+export const OBRAS: Mapeamento<LinhaObra, Obra> = {
   tabela: 'obras',
   colunas: 'id, empresa_id, codigo, nome, cliente_id, status, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao, data_conclusao',
   converter: (linha) => ({
-    ...base(linha), codigo: linha.codigo, nome: linha.nome, clienteId: linha.cliente_id, status: linha.status,
+    ...base(linha), codigo: linha.codigo, nome: linha.nome, clienteId: linha.cliente_id, contratoId: null, status: linha.status,
     potenciaWp: linha.potencia_wp, cidade: linha.cidade, uf: linha.uf, dataInicio: linha.data_inicio,
     dataPrevistaConclusao: linha.data_prevista_conclusao, dataConclusao: linha.data_conclusao,
   }),
@@ -81,5 +80,5 @@ export interface LinhaVinculo {
   empresa_id: string
   perfil: PerfilAcesso
   /** null quando a empresa está suspensa: o banco não a entrega. */
-  empresas: { nome: string } | null
+  empresas: { nome: string; logotipo_em: string | null } | null
 }

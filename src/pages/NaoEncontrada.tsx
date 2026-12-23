@@ -5,7 +5,7 @@ export default function NaoEncontrada() {
   return (
     <div className="space-y-6">
       <CabecalhoPagina titulo="Página não encontrada" descricao="O endereço não corresponde a nenhuma página do SolarDesk." />
-      <Link to="/" className="font-medium text-acao underline underline-offset-4">Ir para o dashboard</Link>
+      <Link to="/" className="font-medium text-acao underline underline-offset-4">Ir para a página inicial</Link>
     </div>
   )
 }

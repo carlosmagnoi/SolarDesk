@@ -22,12 +22,12 @@ export function criarServicoObras(repositorios: Repositorios) {
       repositorios.pedidos.listar(),
       carregarLancamentos(repositorios),
     ])
-    const cliente = indexar(clientes, 'Cliente')
-    const contrato = indexar(contratos, 'Contrato')
+        const contrato = indexar(contratos, 'Contrato')
     return obras.map((obra) => ({
       obra,
-      cliente: cliente(obra.clienteId),
-      contrato: contrato(obra.contratoId),
+      // Nem todo perfil que vê obras pode ver clientes (RN-19): nesse caso o banco não os entrega.
+      cliente: clientes.find((cliente) => cliente.id === obra.clienteId) ?? null,
+      contrato: obra.contratoId === null ? null : contrato(obra.contratoId),
       custos: calcularCustosDaObra(obra.id, { orcamento, pedidos, lancamentos }),
       resultado: calcularResultadoDaObra(obra.id, { notas, lancamentos }, referencia),
     }))

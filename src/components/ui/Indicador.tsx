@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
-import { Link } from 'react-router'
 import { classes } from '@/lib/classes'
+import { LinkInterno } from './LinkInterno'
 
 export interface IndicadorProps {
   rotulo: string
@@ -17,7 +17,7 @@ export function Indicador({ rotulo, valor, apoio, para, tom = 'normal' }: Indica
     <div className={classes('relative min-w-0 bg-superficie p-4 transition-colors sm:px-5', para && 'hover:bg-superficie-2')}>
       <dt className="text-texto-suave">
         {para ? (
-          <Link to={para} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-acao">{rotulo}</Link>
+          <LinkInterno to={para} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-acao">{rotulo}</LinkInterno>
         ) : (
           rotulo
         )}

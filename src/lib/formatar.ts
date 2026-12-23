@@ -15,7 +15,9 @@ export const AUSENTE = '—'
 /** Conversões apenas para exibição; cálculos usam inteiros. */
 /** `|| 0` evita exibir "-R$ 0,00" quando o zero vem de uma negação. */
 export const formatarMoeda = (centavos: number) => moeda.format((centavos || 0) / 100)
-export const formatarMoedaCompacta = (centavos: number) => moedaCompacta.format(centavos / 100)
+/** Abaixo de mil reais não há o que abreviar. */
+export const formatarMoedaCompacta = (centavos: number) =>
+  Math.abs(centavos) < 100_000 ? formatarMoeda(centavos) : moedaCompacta.format(centavos / 100)
 export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(centavos / 100)
 export const formatarPercentual = (pontosBase: number | null) =>
   pontosBase === null ? AUSENTE : percentual.format(pontosBase / 10_000)
@@ -31,3 +33,7 @@ const dataDaCompetencia = (competencia: string) => new Date(`${competencia}-01T0
 export const formatarMesCurto = (competencia: string) =>
   `${mesCurto.format(dataDaCompetencia(competencia)).replace('.', '')}/${competencia.slice(2, 4)}`
 export const formatarMesLongo = (competencia: string) => mesLongo.format(dataDaCompetencia(competencia))
+
+const dataDoInstante = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+/** Instante ISO 8601 → data no fuso de quem lê. */
+export const formatarInstante = (instante: string) => dataDoInstante.format(new Date(instante))

@@ -2,7 +2,8 @@ import type { TomSelo } from '@/components/ui/Selo'
 import type { TipoAlerta } from '@/domain/calculations/alertas'
 import type { SituacaoTitulo } from '@/domain/calculations/financeiro'
 import type {
-  CategoriaCusto, ChamadoPosObra, Contrato, Garantia, Material, PedidoCompra, StatusObra, StatusValidacao,
+  CategoriaCusto, ChamadoPosObra, Contrato, Garantia, Material, PedidoCompra, PerfilAcesso, RegimeTributario, StatusObra,
+  StatusValidacao,
 } from '@/domain/types'
 
 type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
@@ -62,4 +63,17 @@ export const TIPO_ALERTA: Record<TipoAlerta, string> = {
   nota_em_conferencia: 'Notas aguardando conferência',
   garantia_a_vencer: 'Garantias perto do fim',
   manutencao_pendente: 'Manutenções pendentes',
+}
+export const PERFIL_ACESSO: Record<PerfilAcesso, { texto: string; descricao: string }> = {
+  proprietario: { texto: 'Proprietário', descricao: 'Tudo, inclusive nomear outros proprietários e administradores.' },
+  administrador: { texto: 'Administrador', descricao: 'Tudo, exceto mexer em proprietários e administradores.' },
+  financeiro: { texto: 'Financeiro', descricao: 'Resultados, clientes, fornecedores e categorias de custo.' },
+  comercial: { texto: 'Comercial', descricao: 'Clientes, propostas e contratos.' },
+  gestor_obras: { texto: 'Gestor de obras', descricao: 'Obras, equipes, materiais e fornecedores.' },
+  almoxarife: { texto: 'Almoxarife', descricao: 'Materiais e estoque.' },
+  instalador: { texto: 'Instalador', descricao: 'Consulta de obras e materiais.' },
+  contador: { texto: 'Contador', descricao: 'Consulta de resultados, tributos e cadastros.' },
+}
+export const REGIME_TRIBUTARIO: Record<RegimeTributario, string> = {
+  mei: 'MEI', simples_nacional: 'Simples Nacional', lucro_presumido: 'Lucro Presumido', lucro_real: 'Lucro Real',
 }

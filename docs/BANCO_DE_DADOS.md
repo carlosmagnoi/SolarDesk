@@ -2,13 +2,13 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** tabelas criadas no projeto do Supabase em 23/12/2026, com as nove conferências em `OK`. Não execute de novo as migrations nesse projeto; o passo a passo abaixo serve para um projeto novo. A aplicação continua nos dados demonstrativos.
+> **Situação:** os arquivos 1 a 4 foram executados no projeto do Supabase em 23/12/2026, com as nove conferências em `OK`. Não os execute de novo nesse projeto. **Faltam os arquivos 5 e 6** e a [configuração da autenticação](#configurar-a-autenticação), que precisam vir antes da publicação da fase 2.2.
 
 ## Como executar no Supabase
 
 Nenhum script apaga ou altera tabelas existentes. Cada migration é uma transação: se algo falhar, nada dela é gravado.
 
-1. **Feche o cadastro público.** Em **Authentication → Sign In / Providers**, desative a opção que permite novos cadastros ("Allow new users to sign up"). Ainda não há tela de login, e a chave publicável é pública. Quem se cadastrasse não veria dados de nenhuma empresa, mas ocuparia o projeto.
+1. **Desligue a tradução automática do navegador** na página do Supabase: ela altera o código colado no editor.
 2. **Execute as migrations, nesta ordem.** Em **SQL Editor → New query**, cole o conteúdo inteiro de um arquivo, clique em **Run**, espere "Success" e só então passe ao próximo, em uma nova consulta:
 
    | Ordem | Arquivo em `supabase/migrations` | O que cria |
@@ -17,20 +17,40 @@ Nenhum script apaga ou altera tabelas existentes. Cada migration é uma transaç
    | 2 | `20261223190100_auditoria.sql` | Trilha de auditoria |
    | 3 | `20261223190200_cadastros_e_obras.sql` | Clientes, fornecedores, materiais, funcionários, categorias de custo, obras |
    | 4 | `20261223190300_criacao_de_empresa.sql` | Função administrativa que cria uma empresa |
+   | 5 | `20261223200000_autenticacao_e_empresas.sql` | Dados cadastrais da empresa, cadastro pela própria pessoa, convites |
+   | 6 | `20261223200100_logotipos.sql` | Espaço privado para logotipos. Sem ele, só o envio do logotipo não funciona |
 
    O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS.
-3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql`, que só lê. As nove linhas devem dizer `OK`.
+3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas) e `supabase/verificacao/conferir_autenticacao.sql` (oito linhas). Eles só leem, e todas as linhas devem dizer `OK`.
 4. **Confira os esquemas expostos.** Nas configurações da **Data API**, deixe `public` e nunca acrescente `privado`.
 5. **Confira o acesso sem login.** Execute `npm run diagnostico`, ou veja a tarefa "Conexão com o Supabase" no GitHub Actions.
 
 Se aparecer `already exists`, pare: o arquivo já foi executado ou há um objeto com o mesmo nome. Não apague nada para contornar.
 
-### Criar a primeira empresa (opcional até existir a tela de login)
+### Configurar a autenticação
 
-1. Em **Authentication → Users → Add user**, crie o usuário com confirmação automática do e-mail.
-2. No Editor SQL: `select privado.criar_empresa('Nome da empresa', 'email@do.proprietario');`
+No painel do Supabase, em **Authentication**:
 
-A função cria a empresa, o vínculo de proprietário e onze categorias de custo.
+| Onde | O que fazer |
+| --- | --- |
+| Sign In / Providers | Ativar **Allow new users to sign up** |
+| Sign In / Providers → Email | Ativar **Confirm email** e definir a senha mínima em **8** caracteres |
+| URL Configuration → Site URL | `https://carlosmagnoi.github.io/SolarDesk/` |
+| URL Configuration → Redirect URLs | `https://carlosmagnoi.github.io/SolarDesk/auth/confirmar` e `https://carlosmagnoi.github.io/SolarDesk/auth/nova-senha` |
+| Redirect URLs, só para desenvolver | `http://localhost:5173/**` |
+| Emails → SMTP Settings | Configurar um serviço de envio próprio |
+
+- **Sem SMTP próprio, só a equipe do projeto recebe e-mails.** O serviço de teste do Supabase envia [2 mensagens por hora, e apenas a membros da organização](https://supabase.com/docs/guides/auth/auth-smtp). Basta para o primeiro teste, não para clientes. A senha do SMTP fica só no painel.
+- **Confirm email é obrigatório.** O banco recusa cadastro de empresa e aceite de convite de quem não confirmou o endereço.
+- **Links abertos por antivírus.** Alguns provedores abrem os links antes da pessoa, o que os consome. Se acontecer, troque os endereços nos modelos de e-mail (exige SMTP próprio). A página então espera um clique:
+  - Confirm signup: `{{ .SiteURL }}auth/confirmar?token_hash={{ .TokenHash }}`
+  - Reset password: `{{ .SiteURL }}auth/nova-senha?token_hash={{ .TokenHash }}`
+
+### Criar empresa pelo painel
+
+O caminho normal é a tela de cadastro. Para criar em nome de alguém que já tem conta, no Editor SQL: `select privado.criar_empresa('Nome da empresa', 'email@do.proprietario');`
+
+Os dois caminhos criam a empresa, o vínculo de proprietário e onze categorias de custo, em uma só transação.
 
 ### Regras para novas migrations
 
@@ -54,14 +74,16 @@ erDiagram
   empresas ||--o{ obras : possui
   empresas ||--o{ eventos_auditoria : registra
   clientes ||--o{ obras : "mesma empresa"
+  empresas ||--o{ convites : autoriza
   membros_empresa |o--o| funcionarios : "mesma empresa"
 ```
 
 | Solicitado | Tabela | Colunas próprias |
 | --- | --- | --- |
-| companies | `empresas` | nome, documento, cidade, uf, ativa |
+| companies | `empresas` | nome, razao_social, documento, telefone, email, cep, endereco, cidade, uf, regime_tributario, logotipo_em, ativa |
 | profiles | `usuarios` | nome |
 | company_members | `membros_empresa` | empresa_id, usuario_id, perfil, ativo |
+| invitations | `convites` | empresa_id, email, perfil, expira_em, aceito_em |
 | customers | `clientes` | nome, tipo, documento, email, telefone, cidade, uf, ativo |
 | suppliers | `fornecedores` | nome, segmento, documento, email, telefone, ativo |
 | projects | `obras` | codigo, nome, cliente_id, status, potencia_wp, cidade, uf, datas |
@@ -88,14 +110,31 @@ Acesso negado por padrão, em camadas:
 4. **Gatilhos** recusam mudar a empresa de um registro e deixar a empresa sem proprietário, inclusive para a Service Role.
 5. **Esquema `privado`** guarda funções e a matriz de permissões, fora da API.
 
+### Funções abertas à aplicação
+
+As funções de `public` só repassam a chamada às de `privado`, que identificam a pessoa por `auth.uid()`. Nenhuma recebe de quem chama o usuário ou o perfil a gravar. Visitantes não as executam.
+
+| Função | O que faz | Proteção |
+| --- | --- | --- |
+| `cadastrar_empresa` | Cria a empresa e torna quem chamou proprietário (RN-20) | E-mail confirmado; até cinco empresas por pessoa |
+| `meus_convites` | Lista os convites válidos do e-mail da pessoa | E-mail confirmado |
+| `aceitar_convite` | Cria o vínculo com o perfil do convite (RN-21) | O e-mail confirmado precisa ser o convidado |
+| `membros_da_empresa` | Nome e e-mail da equipe | A direção vê todos; os demais, só a si |
+
+Ninguém inclui membros diretamente: a API não tem permissão de `INSERT` em `empresas` nem em `membros_empresa`.
+
+### Logotipos
+
+Ficam no espaço privado `logotipos`, em `<empresa>/logotipo`: PNG, JPEG ou WebP de até 1 MB. Quem participa da empresa lê, e a direção troca. A tela usa endereços temporários de uma hora.
+
 ### Perfis (RN-19)
 
 L = ler, C = criar, A = atualizar, E = excluir.
 
 | Perfil | Empresa | Membros | Clientes | Fornecedores | Obras | Materiais | Funcionários | Categorias | Auditoria |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Proprietário | LA | LCAE | LCAE | LCAE | LCAE | LCAE | LCAE | LCAE | L |
-| Administrador | LA | LCAE¹ | LCAE | LCAE | LCAE | LCAE | LCAE | LCAE | L |
+| Proprietário | LA | LAE³ | LCAE | LCAE | LCAE | LCAE | LCAE | LCAE | L |
+| Administrador | LA | LAE¹ ³ | LCAE | LCAE | LCAE | LCAE | LCAE | LCAE | L |
 | Financeiro | L | ² | LCA | LCA | L | L | L | LCA | — |
 | Comercial | L | ² | LCA | — | L | L | — | — | — |
 | Gestor de obras | L | ² | L | L | LCA | L | L | L | — |
@@ -103,13 +142,13 @@ L = ler, C = criar, A = atualizar, E = excluir.
 | Instalador | L | ² | — | — | L | L | — | — | — |
 | Contador | L | ² | L | L | L | L | L | L | — |
 
-¹ Exceto vínculos de proprietário e administrador, que só o proprietário gerencia. ² Vê só o próprio vínculo. Ninguém altera ou remove o próprio.
+¹ Exceto vínculos de proprietário e administrador, que só o proprietário gerencia. ² Vê só o próprio vínculo. Ninguém altera ou remove o próprio. ³ A entrada é só por convite; a direção cria e cancela convites, com o mesmo limite da nota ¹.
 
 Quem lê funcionários vê também o custo da hora. Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
 
 ### Auditoria
 
-Gravada por gatilho em empresas, membros, cadastros e obras. Só a direção lê. `UPDATE`, `DELETE` e `TRUNCATE` são recusados para todos. O limite é o administrador do banco, que pode desativar gatilhos: a senha do banco e o acesso ao painel precisam ficar restritos.
+Gravada por gatilho em empresas, membros, convites, cadastros e obras. Só a direção lê. `UPDATE`, `DELETE` e `TRUNCATE` são recusados para todos. O limite é o administrador do banco, que pode desativar gatilhos: a senha do banco e o acesso ao painel precisam ficar restritos.
 
 Os registros copiam dados pessoais dos cadastros. O prazo de guarda e o atendimento a pedidos de exclusão pela LGPD estão em aberto no [roadmap](./ROADMAP.md).
 
@@ -135,4 +174,4 @@ Os módulos futuros se ligam à obra sem mudar o que existe. Cada tabela terá `
 
 `npm test` aplica as migrations em um PostgreSQL em memória (PGlite) e verifica integridade, isolamento, visitante sem login, os 48 cruzamentos de perfil e cadastro nas quatro operações, elevação de privilégios e auditoria.
 
-O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma das dez tabelas e que o esquema `privado` não está exposto. O isolamento entre usuários reais no projeto deverá ser repetido na fase de autenticação.
+O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma tabela, não executa as funções e que o esquema `privado` não está exposto. Na fase 2.2, o fluxo completo e o isolamento entre duas empresas foram testados com os serviços do Supabase (banco, autenticação, API e arquivos) executados localmente, com dados fictícios. No projeto real, o teste com duas contas fica para depois da configuração.
