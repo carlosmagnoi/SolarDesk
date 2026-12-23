@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 1.1, consolidação.** Esta versão é uma demonstração somente leitura, com dados fictícios. Não há banco de dados, autenticação, leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.0, conexão com o Supabase.** Esta versão é uma demonstração somente leitura, com dados fictícios. A conexão com o Supabase pode ser testada, mas não há tabelas, autenticação, leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -26,6 +26,18 @@ Abra <http://localhost:5173>.
 | `npm run build` | Build de produção em `dist/` |
 | `npm run preview` | Serve o build localmente |
 | `npm run verify` | Lint, tipos, testes e build |
+| `npm run diagnostico` | Testa a conexão real com o Supabase |
+
+### Supabase (opcional)
+
+A demonstração funciona sem configuração. Para testar a conexão localmente:
+
+```bash
+cp .env.example .env.local   # preencha com a URL e a chave publicável do projeto
+npm run diagnostico
+```
+
+Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas variáveis ficam em **Settings → Secrets and variables → Actions → Variables**. Nunca use a Secret Key, a Service Role Key ou a senha do banco.
 
 ## O que já funciona
 
@@ -37,15 +49,16 @@ Abra <http://localhost:5173>.
 - Obras como centro de custos, com previsto, comprometido e realizado
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
+- Diagnóstico da conexão com o Supabase
 - Temas claro e escuro
 
 ## O que ainda não existe
 
-Cadastro ou edição de qualquer informação, importação e leitura de arquivos, banco de dados, login, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
+Cadastro ou edição de qualquer informação, importação e leitura de arquivos, tabelas no banco de dados, login, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
 
 ## Tecnologias
 
-React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3 e Lucide React. Testes com Vitest, Testing Library e axe.
+React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3, Lucide React e cliente do Supabase. Testes com Vitest, Testing Library e axe.
 
 ## Publicação no GitHub Pages
 

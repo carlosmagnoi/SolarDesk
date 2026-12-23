@@ -13,7 +13,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Workflow de publicação no GitHub Pages
 - [x] Primeira publicação no GitHub Pages
 
-## Fase 1.1 — Consolidação (aguardando aprovação)
+## Fase 1.1 — Consolidação (concluída)
 
 - [x] Menu por departamentos, com 14 módulos e identificação do que está em desenvolvimento
 - [x] Dashboard com filtros por período e por obra
@@ -22,6 +22,16 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Indicadores mês a mês e lucratividade por obra e cliente, somente consulta
 - [x] Dados demonstrativos com estoque mínimo e garantias
 - [x] Recuperação automática quando o navegador guarda uma versão antiga do site
+
+## Fase 2.0 — Conexão com o Supabase (aguardando aprovação)
+
+- [x] Cliente centralizado, carregado sob demanda
+- [x] Variáveis no build do GitHub Actions e `.env.example`
+- [x] Validação da configuração e recusa de chave privilegiada
+- [x] Diagnóstico em Configurações e no GitHub Actions, sem tabelas
+- [x] Contrato e tratamento de erros da fonte remota
+
+Nenhuma tabela, política ou autenticação foi criada. A modelagem do banco depende de aprovação.
 
 ## Fase 2 — Dados reais e acesso
 

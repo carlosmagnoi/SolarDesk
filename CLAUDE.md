@@ -13,12 +13,14 @@ npm ci
 npm run dev        # http://localhost:5173
 npm run verify     # lint + typecheck + testes + build; obrigatório antes de concluir
 npx vitest run src/domain/calculations   # só uma pasta
+npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 ```
 
 ## Limites de escopo
 
-- Fase atual: **1.1 — consolidação** (dashboard, navegação e dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
-- Não conecte banco, autenticação, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Fase atual: **2.0 — conexão com o Supabase** (só cliente e diagnóstico; os módulos seguem nos dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Não crie tabelas, autenticação, APIs ou pagamentos até a fase correspondente ser aprovada.
+- `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
 - Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
 
