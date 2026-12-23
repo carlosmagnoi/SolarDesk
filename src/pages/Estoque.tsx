@@ -1,6 +1,9 @@
 import { Selo } from '@/components/ui/Selo'
 import type { Coluna } from '@/components/ui/Tabela'
+import { useAmbiente } from '@/hooks/ambiente'
 import { formatarMoeda, formatarMoedaCompacta, formatarQuantidade } from '@/lib/formatar'
+import { ListaDeMateriais } from '@/modules/cadastros/Materiais'
+import { PaginaDeCadastro } from '@/modules/cadastros/PaginaDeCadastro'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import { CLASSIFICACAO_MATERIAL } from '@/modules/rotulos'
 import type { Servicos } from '@/services'
@@ -20,7 +23,7 @@ const colunas: Coluna<Linha>[] = [
   { titulo: 'Valor em estoque', celula: ({ posicao }) => formatarMoeda(posicao.valorEmEstoque), numerica: true },
 ]
 
-export default function Estoque() {
+function Demonstracao() {
   return (
     <PaginaConsulta
       modulo="estoque" buscar={buscar} tituloTabela="Posição por material" colunas={colunas} chave={(linha) => linha.material.id}
@@ -31,5 +34,17 @@ export default function Estoque() {
         { rotulo: 'Abaixo do mínimo', valor: String(dados.abaixoDoMinimo), apoio: `de ${dados.linhas.length} materiais` },
       ]}
     />
+  )
+}
+
+export default function Estoque() {
+  if (useAmbiente().tipo === 'demo') return <Demonstracao />
+  return (
+    <PaginaDeCadastro
+      modulo="estoque" recurso="materiais" rota="/estoque/materiais" rotuloNovo="Novo material"
+      descricao="Catálogo do que a empresa compra e instala. O saldo virá das movimentações de estoque, ainda não disponíveis, e nunca será digitado."
+    >
+      <ListaDeMateriais />
+    </PaginaDeCadastro>
   )
 }

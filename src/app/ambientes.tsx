@@ -5,6 +5,7 @@ import type { VinculoEmpresa } from '@/domain/types'
 import { AmbienteContext } from '@/hooks/ambiente'
 import { useAplicacao } from '@/hooks/aplicacao'
 import { gravarPreferencia, lerPreferencia } from '@/hooks/armazenamento'
+import { CadastrosContext } from '@/hooks/cadastros'
 import { ServicosContext } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { LayoutPrincipal } from '@/layouts/LayoutPrincipal'
@@ -22,9 +23,10 @@ export function AmbienteDemo() {
 }
 
 function Empresa({ vinculo, vinculos, recarregar }: { vinculo: VinculoEmpresa; vinculos: VinculoEmpresa[]; recarregar: () => void }) {
-  const { servicosDaEmpresa } = useAplicacao()
+  const { servicosDaEmpresa, cadastrosDaEmpresa } = useAplicacao()
   const { empresaId } = vinculo
   const servicos = useMemo(() => servicosDaEmpresa(empresaId), [servicosDaEmpresa, empresaId])
+  const cadastros = useMemo(() => cadastrosDaEmpresa(empresaId), [cadastrosDaEmpresa, empresaId])
   const ambiente = useMemo(
     () => ({ tipo: 'empresa' as const, prefixo: `/empresa/${empresaId}`, vinculo, vinculos, recarregar }),
     [empresaId, vinculo, vinculos, recarregar],
@@ -32,7 +34,9 @@ function Empresa({ vinculo, vinculos, recarregar }: { vinculo: VinculoEmpresa; v
   useEffect(() => gravarPreferencia(CHAVE_EMPRESA, empresaId), [empresaId])
   return (
     <AmbienteContext value={ambiente}>
-      <ServicosContext value={servicos}><LayoutPrincipal /></ServicosContext>
+      <ServicosContext value={servicos}>
+        <CadastrosContext value={cadastros}><LayoutPrincipal /></CadastrosContext>
+      </ServicosContext>
     </AmbienteContext>
   )
 }

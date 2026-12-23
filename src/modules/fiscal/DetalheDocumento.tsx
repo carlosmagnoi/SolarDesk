@@ -4,7 +4,7 @@ import { Selo } from '@/components/ui/Selo'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import { AUSENTE, formatarData, formatarMoeda, formatarQuantidade } from '@/lib/formatar'
 import type { DocumentoFiscal } from '@/services/fiscal'
-import { CLASSIFICACAO_MATERIAL, STATUS_VALIDACAO } from '../rotulos'
+import { CLASSIFICACAO_MATERIAL, SEGMENTO_FORNECEDOR, STATUS_VALIDACAO } from '../rotulos'
 import { SeloStatus } from '../SeloStatus'
 
 type Item = DocumentoFiscal['itens'][number]
@@ -64,7 +64,7 @@ export function DetalheDocumento({ documento }: { documento: DocumentoFiscal }) 
         <div className="grid gap-6 sm:grid-cols-2">
           <Dados
             titulo={entrada ? 'Fornecedor' : 'Cliente'}
-            linhas={[['Nome', participante], ...(fornecedor ? [['Segmento', fornecedor.segmento] as [string, string]] : [])]}
+            linhas={[['Nome', participante], ...(fornecedor ? [['Segmento', fornecedor.segmento && SEGMENTO_FORNECEDOR[fornecedor.segmento]] as [string, string]] : [])]}
           />
           <Dados
             titulo="Informações tributárias"

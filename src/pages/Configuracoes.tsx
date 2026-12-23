@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { Cartao } from '@/components/ui/Cartao'
 import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import { Selo } from '@/components/ui/Selo'
 import { ehDirecao } from '@/domain/calculations/acesso'
 import { useAmbiente } from '@/hooks/ambiente'
+import { usePermissao } from '@/hooks/permissao'
 import { useUsuario } from '@/hooks/sessao'
 import { type PreferenciaTema, useTema } from '@/hooks/tema'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
@@ -39,6 +41,7 @@ function MinhaConta() {
 export default function Configuracoes() {
   const modulo = moduloPorId('configuracoes')
   const ambiente = useAmbiente()
+  const pode = usePermissao()
   const { preferencia, definir } = useTema()
   return (
     <div className="space-y-6">
@@ -50,6 +53,11 @@ export default function Configuracoes() {
         <>
           <DadosDaEmpresa ambiente={ambiente} />
           {ehDirecao(ambiente.vinculo.perfil) && <Equipe vinculo={ambiente.vinculo} />}
+          {pode('ler', 'categorias_custo') && (
+            <Cartao titulo="Categorias de custo" descricao="Custos diretos, indiretos e despesas, do jeito que a empresa os separa.">
+              <LinkInterno to="/configuracoes/categorias" className="inline-flex min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Abrir categorias de custo</LinkInterno>
+            </Cartao>
+          )}
         </>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
