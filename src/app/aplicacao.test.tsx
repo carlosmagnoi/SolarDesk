@@ -4,6 +4,8 @@ import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { GRUPOS, modulos } from '@/modules/catalogo'
 import { criarRepositoriosDemo } from '@/repositories/demo'
+import { ErroDeConexao } from '@/repositories/erros'
+import { fonteRemotaFalsa } from '@/test/fonteRemota'
 import { renderizarApp } from '@/test/renderizar'
 
 const ESPERA = { timeout: 5000 }
@@ -143,6 +145,37 @@ describe('central de notas fiscais', () => {
     expect(within(screen.getByRole('list', { name: 'Documentos' })).getAllByRole('button')).toHaveLength(1)
     expect(screen.getByText('Sem classificação')).toBeInTheDocument()
     expect(screen.getByRole('table', { name: 'Vínculos da nota 7340' })).toHaveTextContent('Condomínio Mirante — bloco B')
+  })
+})
+
+describe('conexão com o Supabase', () => {
+  const testar = async () => userEvent.click(await screen.findByRole('button', { name: 'Testar conexão' }, ESPERA))
+
+  it('só chama o Supabase quando o usuário pede e mostra o resultado', async () => {
+    const verificarAcesso = vi.fn(async () => {})
+    renderizarApp('/configuracoes', {}, fonteRemotaFalsa({ verificarAcesso }))
+    await screen.findByRole('button', { name: 'Testar conexão' }, ESPERA)
+    expect(verificarAcesso).not.toHaveBeenCalled()
+    await testar()
+    expect(await screen.findByText('Conectado')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Respondeu em/)).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Testar novamente' })).toHaveFocus()
+  })
+
+  it('explica a falha sem afetar os módulos', async () => {
+    const recusar = async () => { throw new ErroDeConexao('chave_recusada', 'HTTP 401') }
+    renderizarApp('/configuracoes', {}, fonteRemotaFalsa({ verificarAcesso: recusar, verificarDados: recusar }))
+    await testar()
+    expect(await screen.findByText('Sem conexão')).toBeInTheDocument()
+    expect(screen.getAllByText(/recusou a chave.*HTTP 401/)).toHaveLength(2)
+    await userEvent.click(screen.getByRole('link', { name: 'Obras' }))
+    expect(await screen.findByRole('table', { name: 'Obras' }, ESPERA)).toBeInTheDocument()
+  })
+
+  it('avisa quando faltam as variáveis', async () => {
+    renderizarApp('/configuracoes', {}, fonteRemotaFalsa({ endereco: () => { throw new ErroDeConexao('nao_configurado') } }))
+    await testar()
+    expect(await screen.findByText('A conexão não está configurada corretamente')).toBeInTheDocument()
   })
 })
 

@@ -34,3 +34,13 @@ export interface Repositorios {
   chamados: RepositorioLeitura<ChamadoPosObra>
   garantias: RepositorioLeitura<Garantia>
 }
+
+/** Banco remoto. Nesta etapa só é possível verificar a comunicação; nenhum dado é lido ou gravado. */
+export interface FonteRemota {
+  /** Endereço do projeto. Lança `ErroDeConexao` se a configuração não puder ser usada. */
+  endereco(): string
+  /** O projeto existe, responde e aceita a chave. */
+  verificarAcesso(): Promise<void>
+  /** A API de dados responde e alcança o banco. Não exige tabela. */
+  verificarDados(): Promise<void>
+}
