@@ -53,4 +53,9 @@ export default defineConfig([
       message: 'Páginas e módulos acessam dados por um serviço.',
     }),
   },
+  {
+    // Exporta a configuração de rotas, e não um componente.
+    files: ['src/app/rotas.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

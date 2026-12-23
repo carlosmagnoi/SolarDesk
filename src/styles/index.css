@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-tema='escuro'], [data-tema='escuro'] *));
+
+:root {
+  color-scheme: light;
+  --fundo: #f1f5f9;
+  --superficie: #ffffff;
+  --superficie-2: #f8fafc;
+  --borda: #dce3ec;
+  --texto: #111827;
+  --texto-suave: #526074;
+  --acao: #15803d;
+  --sobre-acao: #ffffff;
+  --positivo: #166534;
+  --positivo-fundo: #e7f6ec;
+  --alerta: #92400e;
+  --alerta-fundo: #fef3c7;
+  --critico: #b91c1c;
+  --critico-fundo: #fdeaea;
+  --info: #1d4ed8;
+  --info-fundo: #e8effd;
+  --grafico-1: #16a34a;
+  --grafico-2: #2563eb;
+  --grafico-previsto: #94a3b8;
+  --grafico-negativo: #dc2626;
+}
+
+[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #0b1220;
+  --superficie: #111827;
+  --superficie-2: #1a2435;
+  --borda: #2a3648;
+  --texto: #f1f5f9;
+  --texto-suave: #a3b0c2;
+  --acao: #4ade80;
+  --sobre-acao: #142d27;
+  --positivo: #4ade80;
+  --positivo-fundo: #143324;
+  --alerta: #fbbf24;
+  --alerta-fundo: #3a2a0c;
+  --critico: #fca5a5;
+  --critico-fundo: #451a1e;
+  --info: #93c5fd;
+  --info-fundo: #17294d;
+  --grafico-2: #3b82f6;
+  --grafico-previsto: #64748b;
+  --grafico-negativo: #f87171;
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-acao: var(--acao);
+  --color-sobre-acao: var(--sobre-acao);
+  --color-positivo: var(--positivo);
+  --color-positivo-fundo: var(--positivo-fundo);
+  --color-alerta: var(--alerta);
+  --color-alerta-fundo: var(--alerta-fundo);
+  --color-critico: var(--critico);
+  --color-critico-fundo: var(--critico-fundo);
+  --color-info: var(--info);
+  --color-info-fundo: var(--info-fundo);
+  --color-grafico-1: var(--grafico-1);
+  --color-grafico-2: var(--grafico-2);
+  --color-grafico-previsto: var(--grafico-previsto);
+  --color-grafico-negativo: var(--grafico-negativo);
+  --color-marca-escura: #142d27;
+  --color-marca: #16a34a;
+  --color-marca-destaque: #4ade80;
+}
+
+@layer base {
+  body {
+    @apply bg-fundo text-texto text-sm antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acao);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.menu-lateral :focus-visible {
+  outline-color: var(--color-marca-destaque);
+}
+
+.recharts-surface:focus-visible {
+  outline-offset: -2px;
+}

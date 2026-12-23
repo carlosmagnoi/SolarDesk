@@ -1,0 +1,32 @@
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const moedaCompacta = new Intl.NumberFormat('pt-BR', {
+  style: 'currency', currency: 'BRL', notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1,
+})
+const moedaDeEixo = new Intl.NumberFormat('pt-BR', {
+  style: 'currency', currency: 'BRL', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1,
+})
+const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+const mesCurto = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+const mesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export const AUSENTE = '—'
+
+/** Conversões apenas para exibição; cálculos usam inteiros. */
+export const formatarMoeda = (centavos: number) => moeda.format(centavos / 100)
+export const formatarMoedaCompacta = (centavos: number) => moedaCompacta.format(centavos / 100)
+export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(centavos / 100)
+export const formatarPercentual = (pontosBase: number | null) =>
+  pontosBase === null ? AUSENTE : percentual.format(pontosBase / 10_000)
+export const formatarQuantidade = (milesimos: number) => numero.format(milesimos / 1000)
+export const formatarPotencia = (wp: number) => `${numero.format(wp / 1000)} kWp`
+
+/** AAAA-MM-DD → DD/MM/AAAA, sem passar por fuso horário. */
+export const formatarData = (data: string | null) =>
+  data ? data.split('-').reverse().join('/') : AUSENTE
+
+const dataDaCompetencia = (competencia: string) => new Date(`${competencia}-01T00:00:00Z`)
+/** 2026-01 → jan/26 */
+export const formatarMesCurto = (competencia: string) =>
+  `${mesCurto.format(dataDaCompetencia(competencia)).replace('.', '')}/${competencia.slice(2, 4)}`
+export const formatarMesLongo = (competencia: string) => mesLongo.format(dataDaCompetencia(competencia))

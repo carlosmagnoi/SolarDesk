@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SolarDesk: gestão, controle e lucratividade para integradoras de energia solar. Demonstração com dados fictícios." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <script>
+      // Aplica o tema antes da primeira pintura. Mesma chave de src/hooks/tema.ts.
+      try {
+        var tema = localStorage.getItem('solardesk:tema')
+      } catch (erro) {}
+      var escuro = tema === 'escuro' || (tema !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro'
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
