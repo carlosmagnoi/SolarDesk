@@ -1,6 +1,8 @@
-import type { Centavos, DataISO, OrigemTitulo, Periodo, TituloFinanceiro } from '../types'
+import type {
+  Centavos, ChamadoPosObra, DataISO, Despesa, NotaFiscal, OrigemTitulo, Periodo, TituloFinanceiro,
+} from '../types'
 import { noPeriodo } from './datas'
-import { somar, somarPor, subtrair } from './dinheiro'
+import { ratear, somar, somarPor, subtrair, ZERO } from './dinheiro'
 
 export type SituacaoTitulo = 'quitado' | 'vencido' | 'a_vencer'
 
@@ -62,4 +64,43 @@ export function totalBaixado(
       .filter((baixa) => noPeriodo(baixa.data, periodo))
       .map((baixa) => baixa.valor),
   )
+}
+
+export interface OrigensDosTitulos {
+  notas: NotaFiscal[]
+  despesas: Despesa[]
+  chamados: ChamadoPosObra[]
+}
+
+/**
+ * Parte de cada título que cabe à obra (RN-17). A nota segue seu rateio; despesa direta e
+ * chamado pertencem a uma única obra. Folha e tributo são da empresa e não entram.
+ */
+export function titulosDaObra(titulos: TituloFinanceiro[], obraId: string, origens: OrigensDosTitulos): TituloFinanceiro[] {
+  const rateios = new Map(origens.notas.map((nota) => [nota.id, nota.rateios]))
+  const inteiros = new Set([
+    ...origens.despesas.filter((despesa) => despesa.obraId === obraId).map((despesa) => `despesa:${despesa.id}`),
+    ...origens.chamados
+      .filter((chamado) => chamado.obraId === obraId)
+      .flatMap((chamado) => chamado.custos.map((custo) => `chamado:${custo.id}`)),
+  ])
+
+  return titulos.flatMap((titulo) => {
+    const { tipo, id } = titulo.origem
+    if (inteiros.has(`${tipo}:${id}`)) return [titulo]
+    const destinos = tipo === 'nota_fiscal' ? rateios.get(id) : undefined
+    if (!destinos?.some((destino) => destino.obraId === obraId)) return []
+
+    const pesos = destinos.map((destino) => destino.valor)
+    const parte = (valor: Centavos) =>
+      somar(ratear(valor, pesos).filter((_, indice) => destinos[indice]?.obraId === obraId))
+    // As baixas são rateadas pelo acumulado: título quitado na empresa fica quitado também na obra.
+    let acumulado = ZERO
+    const baixas = titulo.baixas.map((baixa) => {
+      const anterior = parte(acumulado)
+      acumulado = somar([acumulado, baixa.valor])
+      return { ...baixa, valor: subtrair(parte(acumulado), anterior) }
+    })
+    return [{ ...titulo, valor: parte(titulo.valor), baixas }]
+  })
 }

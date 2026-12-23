@@ -48,6 +48,7 @@ Nenhum é calculado a partir do outro no painel.
 | Faturamento bruto | Σ notas de saída válidas | Emissão |
 | Tributos sobre a receita | Σ tributos destacados nas mesmas notas | Emissão |
 | Receita líquida | Faturamento bruto − tributos sobre a receita | — |
+| Custos diretos | Materiais consumidos + mão de obra + serviços de terceiros + logística | Data do custo |
 | Recebimentos | Σ baixas de títulos a receber | Baixa |
 | Pagamentos | Σ baixas de títulos a pagar | Baixa |
 | Contas a receber / a pagar | Σ saldo em aberto dos títulos | Data de referência |
@@ -101,3 +102,27 @@ Margem líquida = resultado ÷ receita líquida
 **RN-14 — Nota cancelada** não entra em faturamento, tributos nem títulos, mas permanece no histórico.
 
 **RN-15 — Só nota validada alimenta o sistema.** Nota de entrada pendente, em conferência ou divergente fica no histórico, mas não movimenta estoque, não gera título e não aproveita crédito.
+
+## Alertas e filtros
+
+**RN-16 — Central de alertas.** Mostra a posição na data de referência, sem depender do período do painel. Nenhum alerta é digitado: todos derivam dos registros.
+
+| Alerta | Condição | Crítico quando |
+| --- | --- | --- |
+| Obras acima do orçamento | Assumido > previsto (RN-02) | Sempre |
+| Obras com margem negativa | Resultado acumulado < 0 | Sempre |
+| Contas vencidas ou a vencer | Título em aberto, exceto tributo, vencido ou que vence em até 15 dias | Vencido |
+| Impostos pendentes | Título de tributo em aberto, em qualquer prazo | Vencido |
+| Materiais com estoque baixo | Saldo < estoque mínimo | Saldo zerado |
+| Notas aguardando conferência | Nota autorizada e ainda não validada (RN-15) | Divergente |
+| Garantias perto do fim | Termina em até 90 dias | — |
+| Manutenções pendentes | Chamado de pós-obra não resolvido, de qualquer tipo | — |
+
+O título de tributo aparece só em "Impostos pendentes", para não ser contado duas vezes. Os prazos serão configuráveis por empresa.
+
+**RN-17 — Filtro por obra.** Usa as mesmas fórmulas da empresa sobre a parte dos registros que cabe à obra:
+
+- Nota e título de nota seguem o rateio (RN-04). As baixas são rateadas pelo valor acumulado, de modo que um título quitado na empresa também fica quitado na obra.
+- Despesa direta e custo de chamado pertencem por inteiro à sua obra.
+- Despesas operacionais, folha, tributos e estoque são da empresa. Não há critério de rateio aprovado, então aparecem como "—" ou ficam de fora, com aviso na tela.
+- A soma de faturamento, tributos destacados, custos, recebimentos e contas a receber de todas as obras é igual ao total da empresa.

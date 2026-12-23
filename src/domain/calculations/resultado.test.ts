@@ -35,7 +35,7 @@ describe('RN-09: resultado líquido gerencial', () => {
   it('segue a fórmula e respeita período, cancelamento (RN-14) e tipo da nota', () => {
     expect(calcularResultado(fontes, janeiro)).toEqual({
       faturamentoBruto: 100_000, tributosSobreReceita: 8_000, receitaLiquida: 92_000, materiais: 40_000,
-      maoDeObra: 10_000, outrosDiretos: 4_000, posObra: 500, despesasOperacionais: 5_000,
+      maoDeObra: 10_000, outrosDiretos: 4_000, custosDiretos: 54_000, posObra: 500, despesasOperacionais: 5_000,
       tributosSobreResultado: 2_000, custosTotais: 59_500, resultadoLiquido: 30_500, margemLiquida: 3315,
     })
   })
