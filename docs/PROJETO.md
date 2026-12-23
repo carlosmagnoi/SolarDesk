@@ -30,25 +30,26 @@ Responder, com números rastreáveis até o documento de origem:
 
 ## Módulos
 
-| # | Módulo | Rota | Pergunta que responde |
+| Departamento | Módulo | Rota | Pergunta que responde |
 | --- | --- | --- | --- |
-| 1 | Dashboard executivo | `/` | Como está a empresa? |
-| 2 | Clientes | `/clientes` | Para quem trabalhamos? |
-| 3 | Comercial e contratos | `/comercial` | O que foi vendido e por quanto? |
-| 4 | Gestão de obras | `/obras` | Quanto cada obra custa e rende? |
-| 5 | Central de notas fiscais | `/notas-fiscais` | Que documentos sustentam os números? |
-| 6 | Materiais e estoque | `/estoque` | O que há em estoque e o que foi consumido? |
-| 7 | Compras e fornecedores | `/compras` | O que está comprometido e com quem? |
-| 8 | Mão de obra e produtividade | `/mao-de-obra` | Quantas horas cada obra consumiu? |
-| 9 | Financeiro | `/financeiro` | O que falta pagar e receber? |
-| 10 | Gestão tributária | `/tributario` | O que é devido e o que foi pago? |
-| 11 | Pós-obra e manutenção | `/pos-obra` | Quanto custam garantia e retrabalho? |
-| 12 | Relatórios e inteligência gerencial | `/relatorios` | Que padrões se repetem? |
-| 13 | Configurações | `/configuracoes` | Como o sistema se comporta? |
+| Visão gerencial | Dashboard | `/` | Como está a empresa? |
+| Visão gerencial | Indicadores e relatórios | `/relatorios` | Como cada mês contribuiu? |
+| Comercial | Clientes | `/clientes` | Para quem trabalhamos? |
+| Comercial | Propostas e contratos | `/comercial` | O que foi vendido e por quanto? |
+| Operacional | Obras | `/obras` | Quanto cada obra custa e rende? |
+| Operacional | Mão de obra | `/mao-de-obra` | Quantas horas cada obra consumiu? |
+| Operacional | Materiais e estoque | `/estoque` | O que há em estoque e o que foi consumido? |
+| Operacional | Compras e fornecedores | `/compras` | O que está comprometido e com quem? |
+| Operacional | Pós-obra e manutenção | `/pos-obra` | Quanto custam garantia e retrabalho? |
+| Financeiro e fiscal | Financeiro | `/financeiro` | O que falta pagar e receber? |
+| Financeiro e fiscal | Notas fiscais | `/notas-fiscais` | Que documentos sustentam os números? |
+| Financeiro e fiscal | Tributário | `/tributario` | O que é devido e o que foi pago? |
+| Financeiro e fiscal | Lucratividade | `/lucratividade` | Quais obras e clientes dão lucro? |
+| Administração | Configurações | `/configuracoes` | Como o sistema se comporta? |
 
-## Escopo da fase 1 (atual)
+## Escopo das fases 1 e 1.1 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 13 módulos, camada de dados demonstrativa, cálculos testados, dashboard, estrutura visual da central fiscal e preparação para o GitHub Pages.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal e preparação para o GitHub Pages.
 
 Fora do escopo: banco de dados, autenticação, serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastros editáveis e qualquer cálculo de tributo com valor legal.
 

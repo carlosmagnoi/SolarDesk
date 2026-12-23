@@ -64,6 +64,8 @@ O isolamento entre empresas (multiempresa) será feito por `empresa_id` com Row 
 | `createBrowserRouter` com `404.html` | URLs limpas no GitHub Pages |
 | Páginas carregadas sob demanda | Recharts só é baixado onde há gráfico |
 | TypeScript 6.0 em vez do 7 | `typescript-eslint` ainda não aceita o TypeScript 7 |
+| Filtros do dashboard na URL (`?periodo=3m&obra=obra-07`) | Podem ser compartilhados e sobrevivem ao recarregar |
+| Gráficos do dashboard em arquivo separado | Os indicadores aparecem sem esperar a biblioteca de gráficos |
 | Data de referência fixa na demonstração | O painel mostra o mesmo resultado em qualquer dia |
 
 ## Rotas e GitHub Pages
@@ -71,6 +73,8 @@ O isolamento entre empresas (multiempresa) será feito por `empresa_id` com Row 
 O site é servido em `/<repositório>/`. O caminho base vem de `VITE_BASE_PATH` (o workflow o preenche com o nome do repositório) e alimenta tanto o Vite quanto o `basename` do roteador. Fora do workflow a base é `/`.
 
 O GitHub Pages não conhece as rotas da aplicação. O build copia `index.html` para `404.html`, então um acesso direto a `/SolarDesk/obras` carrega a aplicação, que resolve a rota. A resposta HTTP continua sendo 404 nesse primeiro acesso, o que é aceitável em uma demonstração, mas não em produção.
+
+Cada publicação troca o nome dos arquivos JavaScript, e o navegador pode guardar o `index.html` antigo por até dez minutos. Se um arquivo não for encontrado, um script no `index.html` recarrega a página uma vez; se não resolver, mostra uma mensagem em vez de deixar a tela em branco.
 
 ## Testes
 

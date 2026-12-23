@@ -2,7 +2,7 @@
 
 Cada fase começa somente após aprovação do responsável pelo projeto.
 
-## Fase 1 — Fundação (concluída nesta entrega)
+## Fase 1 — Fundação (concluída)
 
 - [x] Documentação e instruções permanentes
 - [x] Arquitetura em camadas com repositórios substituíveis
@@ -11,7 +11,17 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Dashboard executivo
 - [x] Estrutura visual da central fiscal
 - [x] Workflow de publicação no GitHub Pages
-- [ ] Primeira publicação no GitHub Pages (depende da configuração do repositório)
+- [x] Primeira publicação no GitHub Pages
+
+## Fase 1.1 — Consolidação (aguardando aprovação)
+
+- [x] Menu por departamentos, com 14 módulos e identificação do que está em desenvolvimento
+- [x] Dashboard com filtros por período e por obra
+- [x] Oito gráficos gerenciais, com tabela equivalente
+- [x] Central de alertas (RN-16)
+- [x] Indicadores mês a mês e lucratividade por obra e cliente, somente consulta
+- [x] Dados demonstrativos com estoque mínimo e garantias
+- [x] Recuperação automática quando o navegador guarda uma versão antiga do site
 
 ## Fase 2 — Dados reais e acesso
 
@@ -45,14 +55,15 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 
 - Chamados, garantias e contratos de manutenção
 - Relatórios exportáveis, comparação entre obras, equipes e fornecedores
-- Alertas de desvio de orçamento
+- Alertas configuráveis, com aviso por e-mail ou celular
 
 ## Decisões em aberto
 
 | Tema | Pergunta | Quem decide |
 | --- | --- | --- |
 | Reconhecimento de receita | Por faturamento (atual) ou por avanço da obra? | Direção e contabilidade |
-| Despesas operacionais | Ratear entre obras? Por qual critério? | Direção |
+| Despesas operacionais | Ratear entre obras? Por qual critério? Hoje o filtro por obra não as mostra (RN-17) | Direção |
+| Alertas | 15 dias para contas e 90 para garantias são prazos adequados? | Direção |
 | Regime tributário | Quais regimes atender primeiro? | Contabilidade |
 | Custo da hora | Quais encargos compõem o custo? | Direção e RH |
 | Valoração do estoque | Custo médio móvel ou PEPS? | Contabilidade |

@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: fundação.** Esta versão é uma demonstração somente leitura, com dados fictícios. Não há banco de dados, autenticação, leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 1.1, consolidação.** Esta versão é uma demonstração somente leitura, com dados fictícios. Não há banco de dados, autenticação, leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -29,8 +29,11 @@ Abra <http://localhost:5173>.
 
 ## O que já funciona
 
-- Navegação entre os 13 módulos, com menu recolhível e gaveta no celular
-- Dashboard executivo com período de 3, 6 ou 12 meses, indicadores e seis gráficos com tabela equivalente
+- Menu por departamentos com 14 módulos, recolhível e em gaveta no celular
+- Dashboard executivo com 14 indicadores e oito gráficos interativos, cada um com tabela equivalente
+- Filtros por período (3, 6 ou 12 meses, ou um único mês) e por obra, guardados no endereço da página
+- Central de alertas com oito tipos de situação que pedem ação
+- Indicadores mês a mês e lucratividade por obra e por cliente
 - Obras como centro de custos, com previsto, comprometido e realizado
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
@@ -38,7 +41,7 @@ Abra <http://localhost:5173>.
 
 ## O que ainda não existe
 
-Cadastro ou edição de qualquer informação, importação e leitura de arquivos, banco de dados, login, baixas financeiras, relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
+Cadastro ou edição de qualquer informação, importação e leitura de arquivos, banco de dados, login, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
 
 ## Tecnologias
 
@@ -64,7 +67,7 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | --- | --- |
 | [PROJETO](docs/PROJETO.md) | Objetivo, módulos, escopo e glossário |
 | [ARQUITETURA](docs/ARQUITETURA.md) | Camadas, decisões e integração futura |
-| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-15 e fórmulas |
+| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-17 e fórmulas |
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
 | [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |
