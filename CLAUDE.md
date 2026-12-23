@@ -17,7 +17,7 @@ npx vitest run src/domain/calculations   # só uma pasta
 
 ## Limites de escopo
 
-- Fase atual: **1 — fundação**. Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Fase atual: **1.1 — consolidação** (dashboard, navegação e dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
 - Não conecte banco, autenticação, APIs ou pagamentos até a fase correspondente ser aprovada.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
 - Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
@@ -32,7 +32,7 @@ npx vitest run src/domain/calculations   # só uma pasta
 - TypeScript estrito, sem `any`. Sem `console.log`.
 - Nova regra ou fórmula: teste com o código RN e atualização de `REGRAS_DE_NEGOCIO.md` no mesmo commit.
 - Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
-- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu e rotas derivam dele.
+- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu (por departamento) e rotas derivam dele. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
 - Nova dependência só com justificativa em `ARQUITETURA.md`.
 
 ## Regras de interface

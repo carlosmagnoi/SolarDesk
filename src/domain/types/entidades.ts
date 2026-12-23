@@ -67,6 +67,8 @@ export interface Material extends Entidade {
   descricao: string
   unidade: 'un' | 'm' | 'kit'
   classificacao: 'gerador' | 'inversor' | 'estrutura' | 'eletrico'
+  /** Abaixo deste saldo o material entra na central de alertas (RN-16). */
+  estoqueMinimo: Milesimos
 }
 
 export interface MovimentoEstoque extends Entidade {
@@ -191,6 +193,14 @@ export interface ChamadoPosObra extends Entidade {
   abertura: DataISO
   status: 'aberto' | 'em_atendimento' | 'resolvido'
   custos: CustoChamado[]
+}
+
+/** Cobertura contratada, contada da conclusão da obra. */
+export interface Garantia extends Entidade {
+  obraId: string
+  cobertura: 'instalacao' | 'inversor'
+  inicio: DataISO
+  fim: DataISO
 }
 
 export type OrigemLancamento = 'movimento_estoque' | 'apontamento' | 'despesa' | 'custo_chamado'

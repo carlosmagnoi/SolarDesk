@@ -1,3 +1,4 @@
+import { Selo } from '@/components/ui/Selo'
 import type { Coluna } from '@/components/ui/Tabela'
 import { formatarMoeda, formatarMoedaCompacta, formatarQuantidade } from '@/lib/formatar'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
@@ -14,6 +15,8 @@ const colunas: Coluna<Linha>[] = [
   { titulo: 'Comprado', celula: ({ posicao }) => formatarQuantidade(posicao.comprado), numerica: true },
   { titulo: 'Consumido', celula: ({ posicao }) => formatarQuantidade(posicao.consumido), numerica: true },
   { titulo: 'Saldo', celula: ({ material, posicao }) => `${formatarQuantidade(posicao.saldo)} ${material.unidade}`, numerica: true },
+  { titulo: 'Mínimo', celula: ({ material }) => formatarQuantidade(material.estoqueMinimo), numerica: true },
+  { titulo: 'Situação', celula: ({ baixo }) => (baixo ? <Selo tom="alerta">Estoque baixo</Selo> : <Selo tom="positivo">Regular</Selo>) },
   { titulo: 'Valor em estoque', celula: ({ posicao }) => formatarMoeda(posicao.valorEmEstoque), numerica: true },
 ]
 
@@ -25,6 +28,7 @@ export default function Estoque() {
         { rotulo: 'Comprado', valor: formatarMoedaCompacta(dados.comprado), apoio: 'Não é custo de obra' },
         { rotulo: 'Consumido pelas obras', valor: formatarMoedaCompacta(dados.consumido), apoio: 'Vira custo da obra' },
         { rotulo: 'Em estoque', valor: formatarMoedaCompacta(dados.emEstoque), apoio: 'Comprado menos consumido' },
+        { rotulo: 'Abaixo do mínimo', valor: String(dados.abaixoDoMinimo), apoio: `de ${dados.linhas.length} materiais` },
       ]}
     />
   )

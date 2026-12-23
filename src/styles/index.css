@@ -22,6 +22,8 @@
   --info-fundo: #e8effd;
   --grafico-1: #16a34a;
   --grafico-2: #2563eb;
+  --grafico-3: #d97706;
+  --grafico-4: #0d9488;
   --grafico-previsto: #94a3b8;
   --grafico-negativo: #dc2626;
 }
@@ -69,11 +71,24 @@
   --color-info-fundo: var(--info-fundo);
   --color-grafico-1: var(--grafico-1);
   --color-grafico-2: var(--grafico-2);
+  --color-grafico-3: var(--grafico-3);
+  --color-grafico-4: var(--grafico-4);
   --color-grafico-previsto: var(--grafico-previsto);
   --color-grafico-negativo: var(--grafico-negativo);
   --color-marca-escura: #142d27;
   --color-marca: #16a34a;
   --color-marca-destaque: #4ade80;
+}
+
+@theme {
+  --animate-surgir: surgir 200ms ease-out;
+
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
 }
 
 @layer base {

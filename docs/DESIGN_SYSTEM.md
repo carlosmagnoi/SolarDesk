@@ -40,10 +40,13 @@ Estado nunca é comunicado só por cor: há sempre texto ou ícone.
 | --- | --- | --- |
 | Série 1 (receita, realizado) | `#16A34A` | `#16A34A` |
 | Série 2 (custo, comprometido) | `#2563EB` | `#3B82F6` |
+| Série 3 (retrabalho) | `#D97706` | `#D97706` |
+| Série 4 (manutenção) | `#0D9488` | `#0D9488` |
+| Linha de resultado | `texto` | `texto` |
 | Referência (previsto) | `#94A3B8` | `#64748B` |
 | Resultado negativo | `#DC2626` | `#F87171` |
 
-O par verde e azul foi verificado para daltonismo e contraste nas duas superfícies. A cor segue o significado, nunca a posição no ranking.
+As séries 3 e 4 só aparecem junto da 2, nos custos de pós-obra por tipo. O par verde e azul e o trio azul, âmbar e turquesa foram verificados para daltonismo e contraste nas duas superfícies. A cor segue o significado, nunca a posição no ranking.
 
 ## Tipografia
 
@@ -53,7 +56,7 @@ Fonte do sistema (sem download). Corpo 14 px, apoio 12 px (mínimo), título de 
 
 - Espaçamento em múltiplos de 4 px; cartões com 20 px de respiro e raio de 12 px.
 - Bordas de 1 px separam superfícies; sombra só em elementos flutuantes.
-- Transições de até 200 ms em cor e largura. `prefers-reduced-motion` desliga todas.
+- Transições de até 200 ms em cor e largura; o conteúdo surge em 200 ms ao terminar de carregar. `prefers-reduced-motion` desliga todas.
 
 ## Responsividade
 
@@ -70,7 +73,8 @@ A página nunca rola na horizontal.
 | Componente | Uso |
 | --- | --- |
 | `Cartao` | Superfície padrão com título e ações |
-| `Indicador` | Rótulo, valor e nota de apoio |
+| `Indicador` | Rótulo, valor e nota de apoio; `GrupoIndicadores` reúne até quatro em uma só superfície |
+| `CampoSelecao` | Lista nativa com rótulo, para filtros |
 | `Selo` | Estado curto: neutro, positivo, alerta, crítico, info |
 | `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio |
 | `Aviso` | Mensagem contextual |
@@ -82,6 +86,12 @@ A página nunca rola na horizontal.
 ## Gráficos
 
 Um eixo por gráfico, grade discreta, barras de até 24 px, legenda a partir de duas séries, dica ao passar o cursor. **Todo gráfico tem uma tabela equivalente** com os mesmos dados.
+
+Nos gráficos por obra, clicar em uma barra aplica o filtro ou abre a obra. O campo "Obra" e a lista de obras fazem o mesmo pelo teclado.
+
+## Menu
+
+Cinco departamentos, na ordem de `GRUPOS`: Visão gerencial, Comercial, Operacional, Financeiro e fiscal e Administração. A página ativa tem fundo, ícone e marcador verdes, além de `aria-current`. Recolhido, o menu separa os departamentos por linhas e mostra o nome ao passar o cursor.
 
 ## Acessibilidade (WCAG 2.2 AA)
 

@@ -7,6 +7,25 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <script>
+      // Logo após uma publicação, o navegador pode guardar um index.html que aponta para arquivos já
+      // substituídos. Recarrega uma vez para buscar a versão nova; se não bastar, explica em vez de ficar em branco.
+      addEventListener('error', function (evento) {
+        var alvo = evento.target
+        if (!alvo || (alvo.tagName !== 'SCRIPT' && alvo.tagName !== 'LINK')) return
+        try {
+          if (!sessionStorage.getItem('solardesk:recarregou')) {
+            sessionStorage.setItem('solardesk:recarregou', '1')
+            location.reload()
+            return
+          }
+        } catch (erro) {}
+        addEventListener('DOMContentLoaded', function () {
+          document.getElementById('root').textContent =
+            'O SolarDesk não pôde ser carregado. Verifique a conexão e recarregue a página.'
+        })
+      }, true)
+    </script>
+    <script>
       // Aplica o tema antes da primeira pintura. Mesma chave de src/hooks/tema.ts.
       try {
         var tema = localStorage.getItem('solardesk:tema')

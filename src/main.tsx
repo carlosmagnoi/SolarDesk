@@ -11,6 +11,13 @@ import '@/styles/index.css'
 const router = createBrowserRouter(rotas, { basename: import.meta.env.BASE_URL })
 const servicos = criarServicos(criarRepositorios())
 
+// A aplicação carregou: libera uma nova tentativa automática em uma publicação futura (ver index.html).
+try {
+  sessionStorage.removeItem('solardesk:recarregou')
+} catch {
+  // Sem armazenamento não há recarga automática.
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TemaProvider>

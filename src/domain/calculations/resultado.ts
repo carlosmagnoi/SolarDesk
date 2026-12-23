@@ -26,6 +26,8 @@ export interface ResultadoGerencial {
   materiais: Centavos
   maoDeObra: Centavos
   outrosDiretos: Centavos
+  /** Materiais + mão de obra + outros diretos; pós-obra é apresentado à parte. */
+  custosDiretos: Centavos
   posObra: Centavos
   despesasOperacionais: Centavos
   tributosSobreResultado: Centavos
@@ -68,7 +70,8 @@ export function calcularResultado(fontes: FontesDoResultado, periodo: Periodo): 
     ),
     (apuracao) => apuracao.devido,
   )
-  const custosTotais = somar([materiais, maoDeObra, outrosDiretos, posObra, despesasOperacionais])
+  const custosDiretos = somar([materiais, maoDeObra, outrosDiretos])
+  const custosTotais = somar([custosDiretos, posObra, despesasOperacionais])
   const resultadoLiquido = subtrair(receitaLiquida, custosTotais, tributosSobreResultado)
 
   return {
@@ -78,6 +81,7 @@ export function calcularResultado(fontes: FontesDoResultado, periodo: Periodo): 
     materiais,
     maoDeObra,
     outrosDiretos,
+    custosDiretos,
     posObra,
     despesasOperacionais,
     tributosSobreResultado,
@@ -112,6 +116,27 @@ function tributosNaObra(nota: NotaFiscal, obraId: string): Centavos {
   )
   return somar(partes.filter((_, indice) => nota.rateios[indice]?.obraId === obraId))
 }
+
+/** Recorta cada nota na parte que cabe à obra, para que os mesmos cálculos sirvam à empresa e à obra (RN-17). */
+export const notasDaObra = (notas: NotaFiscal[], obraId: string): NotaFiscal[] =>
+  notas
+    .filter((nota) => nota.rateios.some((rateio) => rateio.obraId === obraId))
+    .map((nota) => ({
+      ...nota,
+      valorTotal: valorNaObra(nota, obraId),
+      tributosDestacados: tributosNaObra(nota, obraId),
+    }))
+
+/**
+ * Fontes do resultado de uma única obra (RN-17). Despesas operacionais e apurações
+ * são da empresa e ficam de fora, porque não há critério de rateio aprovado.
+ */
+export const fontesDaObra = (fontes: FontesDoResultado, obraId: string): FontesDoResultado => ({
+  notas: notasDaObra(fontes.notas, obraId),
+  lancamentos: fontes.lancamentos.filter((item) => item.obraId === obraId),
+  despesas: [],
+  apuracoes: [],
+})
 
 /** Resultado acumulado da obra desde o início até a data de referência. */
 export function calcularResultadoDaObra(

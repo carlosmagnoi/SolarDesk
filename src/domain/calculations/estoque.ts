@@ -1,4 +1,4 @@
-import type { Centavos, Milesimos, MovimentoEstoque } from '../types'
+import type { Centavos, Material, Milesimos, MovimentoEstoque } from '../types'
 import { milesimos, somarPor, subtrair, valorDaQuantidade } from './dinheiro'
 
 export interface PosicaoEstoque {
@@ -7,6 +7,8 @@ export interface PosicaoEstoque {
   saldo: Milesimos
   valorEmEstoque: Centavos
 }
+
+export const estoqueBaixo = (material: Material, posicao: PosicaoEstoque) => posicao.saldo < material.estoqueMinimo
 
 /** Posição de um material. Compra e consumo são somados separadamente (RN-03). */
 export function posicaoDoMaterial(

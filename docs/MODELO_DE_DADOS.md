@@ -19,6 +19,7 @@ erDiagram
   EQUIPE ||--o{ APONTAMENTO_MAO_DE_OBRA : registra
   OBRA ||--o{ DESPESA : "despesa direta"
   OBRA ||--o{ CHAMADO_POS_OBRA : gera
+  OBRA ||--o{ GARANTIA : cobre
   NOTA_FISCAL ||--|{ ITEM_NOTA_FISCAL : contem
   NOTA_FISCAL ||--o{ RATEIO_NOTA_FISCAL : distribui
   OBRA ||--o{ RATEIO_NOTA_FISCAL : recebe
@@ -51,7 +52,7 @@ Toda entidade tem `id` e `empresaId`. No banco serão acrescentados `criado_em`,
 | `ItemOrcamento` | Custo previsto | obraId, categoria, valorPrevisto |
 | `Fornecedor` | Origem de compras | nome, segmento |
 | `PedidoCompra` | Custo comprometido | fornecedorId, obraId, categoria, valor, status |
-| `Material` | Item de estoque | codigo, descricao, unidade, categoria |
+| `Material` | Item de estoque | codigo, descricao, unidade, classificacao, estoqueMinimo |
 | `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
 | `Equipe` | Mão de obra | nome, custoHora |
 | `ApontamentoMaoDeObra` | Horas por obra | equipeId, obraId, data, horas, custoHora |
@@ -60,6 +61,9 @@ Toda entidade tem `id` e `empresaId`. No banco serão acrescentados `criado_em`,
 | `TituloFinanceiro` | A pagar ou a receber | tipo, origem, parcela, valor, vencimento, baixas |
 | `ApuracaoTributaria` | Tributo por competência | incidencia, debitos, creditos, devido |
 | `ChamadoPosObra` | Garantia, retrabalho ou manutenção | obraId, tipo, status, custos |
+| `Garantia` | Cobertura contada da conclusão da obra | obraId, cobertura, inicio, fim |
+
+A **receita** não é uma entidade própria: faturamento é a `NotaFiscal` de saída, e recebimento é a baixa do título a receber.
 
 ## Entidade derivada: `LancamentoCusto`
 

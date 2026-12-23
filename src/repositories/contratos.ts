@@ -1,6 +1,6 @@
 import type {
   ApontamentoMaoDeObra, ApuracaoTributaria, ChamadoPosObra, Cliente, Contrato, DataISO, Despesa, Entidade,
-  Equipe, Fornecedor, ItemOrcamento, Material, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
+  Equipe, Fornecedor, Garantia, ItemOrcamento, Material, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
   TituloFinanceiro,
 } from '@/domain/types'
 
@@ -32,4 +32,5 @@ export interface Repositorios {
   titulos: RepositorioLeitura<TituloFinanceiro>
   apuracoes: RepositorioLeitura<ApuracaoTributaria>
   chamados: RepositorioLeitura<ChamadoPosObra>
+  garantias: RepositorioLeitura<Garantia>
 }

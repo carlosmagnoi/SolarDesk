@@ -5,12 +5,12 @@ import {
 import { notaValida } from '@/domain/calculations/notas'
 import type {
   ApontamentoMaoDeObra, ApuracaoTributaria, Baixa, CategoriaCusto, Centavos, ChamadoPosObra, Contrato,
-  Despesa, ItemNotaFiscal, ItemOrcamento, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
+  Despesa, Garantia, ItemNotaFiscal, ItemOrcamento, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
   RateioNotaFiscal, TituloFinanceiro,
 } from '@/domain/types'
 import {
   clientes, CUSTO_HORA_EQUIPE, DATA_REFERENCIA, despesasMensais, EMPRESA_ID, equipes, fornecedores,
-  lotesDeCompra, materiais, type MaterialId, PERCENTUAIS_FICTICIOS, PRECO_NOTA, premissasObras,
+  lotesDeCompra, materiais, type MaterialId, MESES_DE_GARANTIA, PERCENTUAIS_FICTICIOS, PRECO_NOTA, premissasObras,
   type PremissaObra, premissasPosObra, PRIMEIRA_COMPETENCIA,
 } from './parametros'
 
@@ -318,6 +318,15 @@ export function gerarDadosDemonstrativos() {
     })),
   }))
 
+  const garantias: Garantia[] = obras.flatMap(({ id: obraId, dataConclusao }) =>
+    dataConclusao === null
+      ? []
+      : (['instalacao', 'inversor'] as const).map((cobertura) => ({
+          id: `gar-${obraId}-${cobertura}`, empresaId, obraId, cobertura, inicio: dataConclusao,
+          fim: `${somarMeses(competenciaDe(dataConclusao), MESES_DE_GARANTIA[cobertura])}${dataConclusao.slice(7)}`,
+        })),
+  )
+
   // Títulos a pagar das demais origens.
   for (const despesa of despesas) {
     lancarTitulo('pagar', { tipo: 'despesa', id: despesa.id }, despesa.descricao, 1, despesa.valor, somarDias(despesa.data, 10))
@@ -365,7 +374,7 @@ export function gerarDadosDemonstrativos() {
 
   return {
     clientes, contratos, obras, orcamento, fornecedores, pedidos, materiais, movimentos, equipes,
-    apontamentos, despesas, notas, titulos, apuracoes, chamados,
+    apontamentos, despesas, notas, titulos, apuracoes, chamados, garantias,
   }
 }
 

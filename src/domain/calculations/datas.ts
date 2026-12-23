@@ -10,6 +10,9 @@ export function somarDias(data: DataISO, dias: number): DataISO {
   return instante.toISOString().slice(0, 10)
 }
 
+export const diasEntre = (de: DataISO, ate: DataISO) =>
+  Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000)
+
 export function somarMeses(competencia: Competencia, meses: number): Competencia {
   const [ano, mes] = competencia.split('-').map(Number) as [number, number]
   return new Date(Date.UTC(ano, mes - 1 + meses, 1)).toISOString().slice(0, 7)

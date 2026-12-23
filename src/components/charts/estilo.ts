@@ -1,6 +1,9 @@
 export const COR = {
   primaria: 'var(--grafico-1)',
   secundaria: 'var(--grafico-2)',
+  terciaria: 'var(--grafico-3)',
+  quaternaria: 'var(--grafico-4)',
+  destaque: 'var(--texto)',
   previsto: 'var(--grafico-previsto)',
   negativo: 'var(--grafico-negativo)',
   superficie: 'var(--superficie)',

@@ -1,7 +1,8 @@
-import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
 import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
+import { Selo } from '@/components/ui/Selo'
 import { type PreferenciaTema, useTema } from '@/hooks/tema'
+import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 
@@ -23,7 +24,7 @@ export default function Configuracoes() {
   const { preferencia, definir } = useTema()
   return (
     <div className="space-y-6">
-      <CabecalhoPagina titulo={modulo.titulo} descricao={modulo.descricao} />
+      <CabecalhoModulo modulo={modulo} acoes={<Selo tom="info">Em desenvolvimento: só o tema pode ser alterado</Selo>} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Cartao titulo="Tema" descricao="A escolha fica salva neste navegador.">
           <div className="flex"><GrupoOpcoes legenda="Tema da interface" opcoes={TEMAS} valor={preferencia} aoMudar={definir} /></div>

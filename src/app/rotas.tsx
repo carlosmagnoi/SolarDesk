@@ -16,6 +16,7 @@ const paginas: Record<ModuloId, ComponentType> = {
   'mao-de-obra': lazy(() => import('@/pages/MaoDeObra')),
   financeiro: lazy(() => import('@/pages/Financeiro')),
   tributario: lazy(() => import('@/pages/Tributario')),
+  lucratividade: lazy(() => import('@/pages/Lucratividade')),
   'pos-obra': lazy(() => import('@/pages/PosObra')),
   relatorios: lazy(() => import('@/pages/Relatorios')),
   configuracoes: lazy(() => import('@/pages/Configuracoes')),

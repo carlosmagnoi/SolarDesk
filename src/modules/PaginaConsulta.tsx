@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { GrupoIndicadores, Indicador, type IndicadorProps } from '@/components/ui/Indicador'
@@ -7,6 +6,7 @@ import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import type { Servicos } from '@/services'
+import { CabecalhoModulo } from './CabecalhoModulo'
 import { type ModuloId, moduloPorId } from './catalogo'
 import { ProximasEtapas } from './ProximasEtapas'
 
@@ -30,7 +30,7 @@ export function PaginaConsulta<D extends { linhas: L[] }, L>({
   const estado = useConsulta(useCallback(() => buscar(servicos), [buscar, servicos]))
   return (
     <div className="space-y-6">
-      <CabecalhoPagina titulo={modulo.titulo} descricao={modulo.descricao} />
+      <CabecalhoModulo modulo={modulo} />
       <Consulta estado={estado}>
         {(dados) => (
           <>

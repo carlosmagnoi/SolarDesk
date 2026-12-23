@@ -1,74 +1,87 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback } from 'react'
+import { useSearchParams } from 'react-router'
+import { Botao } from '@/components/ui/Botao'
 import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
+import { CampoSelecao } from '@/components/ui/CampoSelecao'
 import { Consulta } from '@/components/ui/Consulta'
-import { GrupoIndicadores, Indicador } from '@/components/ui/Indicador'
-import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
+import { EstadoCarregando } from '@/components/ui/Estados'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
-import { formatarData, formatarMoedaCompacta } from '@/lib/formatar'
+import { formatarData, formatarMesLongo } from '@/lib/formatar'
 import { moduloPorId } from '@/modules/catalogo'
+import { CentralDeAlertas } from '@/modules/dashboard/CentralDeAlertas'
 import { Demonstrativo } from '@/modules/dashboard/Demonstrativo'
-import { DistribuicaoCustos, LucratividadePorObra, PrevistoVersusRealizado } from '@/modules/dashboard/graficosDeCusto'
-import { EvolucaoFaturamento, EvolucaoMargem, ReceitasVersusCustos } from '@/modules/dashboard/graficosMensais'
+import { Indicadores } from '@/modules/dashboard/Indicadores'
+import { type Painel, PERIODO_PADRAO, PERIODOS_ACUMULADOS } from '@/services/painel'
 
-const PERIODOS = [3, 6, 12].map((meses) => ({ valor: meses, rotulo: `${meses} meses` }))
+const Graficos = lazy(() => import('@/modules/dashboard/Graficos'))
+
+type Parametro = 'periodo' | 'obra'
+
+function Filtros({ painel, aoMudar, aoLimpar }: { painel: Painel; aoMudar: (parametro: Parametro, valor: string) => void; aoLimpar: () => void }) {
+  const { filtro, opcoes } = painel
+  const obraId = filtro.obra?.obra.id ?? ''
+  return (
+    <div role="group" aria-label="Filtros do dashboard" className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+      <CampoSelecao rotulo="Período" className="w-full sm:w-48" value={filtro.periodo} onChange={(evento) => aoMudar('periodo', evento.target.value)}>
+        <optgroup label="Acumulado">
+          {PERIODOS_ACUMULADOS.map((meses) => <option key={meses} value={`${meses}m`}>Últimos {meses} meses</option>)}
+        </optgroup>
+        <optgroup label="Um mês">
+          {opcoes.competencias.map((competencia) => <option key={competencia} value={competencia}>{formatarMesLongo(competencia)}</option>)}
+        </optgroup>
+      </CampoSelecao>
+      <CampoSelecao rotulo="Obra" className="w-full sm:w-64" value={obraId} onChange={(evento) => aoMudar('obra', evento.target.value)}>
+        <option value="">Todas as obras</option>
+        {opcoes.obras.map((obra) => <option key={obra.id} value={obra.id}>{obra.codigo} · {obra.nome}</option>)}
+      </CampoSelecao>
+      {(obraId || filtro.periodo !== PERIODO_PADRAO) && <Botao variante="discreto" onClick={aoLimpar}>Limpar filtros</Botao>}
+    </div>
+  )
+}
 
 export default function Dashboard() {
   const modulo = moduloPorId('dashboard')
   const servicos = useServicos()
-  const [meses, setMeses] = useState(12)
-  const estado = useConsulta(useCallback(() => servicos.painel.obter(meses), [servicos, meses]))
+  // O filtro fica no endereço: pode ser compartilhado e sobrevive a recarregar a página.
+  const [parametros, setParametros] = useSearchParams()
+  const periodo = parametros.get('periodo')
+  const obraId = parametros.get('obra')
+  const estado = useConsulta(useCallback(() => servicos.painel.obter({ periodo, obraId }), [servicos, periodo, obraId]))
+
+  const filtrar = (parametro: Parametro, valor: string) =>
+    setParametros(
+      (atuais) => {
+        const novos = new URLSearchParams(atuais)
+        if (valor && valor !== PERIODO_PADRAO) novos.set(parametro, valor)
+        else novos.delete(parametro)
+        return novos
+      },
+      { preventScrollReset: true },
+    )
+
   return (
     <div className="space-y-6">
       <CabecalhoPagina
         titulo={modulo.titulo}
         descricao={
           estado.status === 'sucesso'
-            ? `De ${formatarData(estado.dados.periodo.inicio)} a ${formatarData(estado.dados.periodo.fim)}, data de referência da demonstração.`
+            ? `De ${formatarData(estado.dados.periodo.inicio)} a ${formatarData(estado.dados.periodo.fim)}. Dados fictícios, com posição em ${formatarData(estado.dados.referencia)}.`
             : modulo.descricao
         }
-        acoes={<GrupoOpcoes legenda="Período" opcoes={PERIODOS} valor={meses} aoMudar={setMeses} />}
+        acoes={estado.status === 'sucesso' && <Filtros painel={estado.dados} aoMudar={filtrar} aoLimpar={() => setParametros({}, { preventScrollReset: true })} />}
       />
       <Consulta estado={estado}>
-        {(painel) => {
-          const { resultado } = painel
-          return (
-            <>
-              <Demonstrativo resultado={resultado} />
-
-              <GrupoIndicadores titulo="Faturamento e caixa">
-                <Indicador rotulo="Faturamento bruto" valor={formatarMoedaCompacta(resultado.faturamentoBruto)} apoio={`${formatarMoedaCompacta(painel.recebimentos)} recebidos no período`} para="/notas-fiscais" />
-                <Indicador rotulo="Receita líquida" valor={formatarMoedaCompacta(resultado.receitaLiquida)} apoio="Menos tributos sobre a receita" />
-                <Indicador rotulo="Contas a receber" valor={formatarMoedaCompacta(painel.contasAReceber.total)} apoio={`${formatarMoedaCompacta(painel.contasAReceber.vencido)} em atraso`} para="/financeiro" />
-                <Indicador rotulo="Contas a pagar" valor={formatarMoedaCompacta(painel.contasAPagar.total)} apoio={`${formatarMoedaCompacta(painel.contasAPagar.vencido)} em atraso`} para="/financeiro" />
-              </GrupoIndicadores>
-
-              <GrupoIndicadores titulo="Custos e tributos" porLinha={3}>
-                <Indicador rotulo="Materiais" valor={formatarMoedaCompacta(resultado.materiais)} apoio="Consumidos pelas obras" para="/estoque" />
-                <Indicador rotulo="Mão de obra" valor={formatarMoedaCompacta(resultado.maoDeObra)} apoio="Horas apropriadas" para="/mao-de-obra" />
-                <Indicador rotulo="Despesas operacionais" valor={formatarMoedaCompacta(resultado.despesasOperacionais)} apoio="Sem vínculo com obra" />
-                <Indicador rotulo="Pós-obra" valor={formatarMoedaCompacta(resultado.posObra)} apoio="Garantia e retrabalho" para="/pos-obra" />
-                <Indicador rotulo="Impostos devidos" valor={formatarMoedaCompacta(painel.impostosDevidos)} apoio="Por competência" para="/tributario" />
-                <Indicador rotulo="Impostos pagos" valor={formatarMoedaCompacta(painel.impostosPagos)} apoio="Por data de pagamento" para="/tributario" />
-              </GrupoIndicadores>
-
-              <GrupoIndicadores titulo="Obras" porLinha={3}>
-                <Indicador rotulo="Em andamento" valor={String(painel.obrasEmAndamento)} apoio="Na data de referência" para="/obras" />
-                <Indicador rotulo="Concluídas" valor={String(painel.obrasConcluidas)} apoio="No período" para="/obras" />
-                <Indicador rotulo="Acima do orçamento" valor={String(painel.obrasAcimaDoOrcamento)} apoio={`de ${painel.obras.length} obras ativas no período`} para="/obras" />
-              </GrupoIndicadores>
-
-              <div className="grid items-start gap-4 xl:grid-cols-2">
-                <EvolucaoFaturamento serie={painel.serieMensal} />
-                <ReceitasVersusCustos serie={painel.serieMensal} />
-                <EvolucaoMargem serie={painel.serieMensal} />
-                <DistribuicaoCustos fatias={painel.distribuicaoDeCustos} />
-                <LucratividadePorObra obras={painel.obras} />
-                <PrevistoVersusRealizado obras={painel.obras} />
-              </div>
-            </>
-          )
-        }}
+        {(painel) => (
+          <>
+            <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
+            <Indicadores painel={painel} />
+            <CentralDeAlertas obraId={painel.filtro.obra?.obra.id ?? null} />
+            <Suspense fallback={<EstadoCarregando rotulo="Carregando gráficos" />}>
+              <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
+            </Suspense>
+          </>
+        )}
       </Consulta>
     </div>
   )

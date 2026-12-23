@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CampoSelecao } from '@/components/ui/CampoSelecao'
 import { Cartao } from '@/components/ui/Cartao'
 import { EstadoVazio } from '@/components/ui/Estados'
 import { Selo } from '@/components/ui/Selo'
@@ -13,8 +14,6 @@ import { DetalheDocumento } from './DetalheDocumento'
 type FiltroTipo = 'todos' | 'entrada' | 'saida'
 type FiltroStatus = 'todos' | StatusValidacao
 
-const CAMPO = 'mt-1 block min-h-10 w-full rounded-lg border border-borda bg-superficie px-3 text-texto'
-
 export function HistoricoDocumentos({ documentos }: { documentos: DocumentoFiscal[] }) {
   const [tipo, setTipo] = useState<FiltroTipo>('todos')
   const [status, setStatus] = useState<FiltroStatus>('todos')
@@ -28,22 +27,16 @@ export function HistoricoDocumentos({ documentos }: { documentos: DocumentoFisca
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[26rem_1fr]">
       <Cartao titulo="Histórico de documentos" descricao={`${filtrados.length} de ${documentos.length} documentos`}>
-        <div className="mb-4 grid grid-cols-2 gap-3 text-xs text-texto-suave">
-          <label>
-            Tipo
-            <select className={CAMPO} value={tipo} onChange={(evento) => setTipo(evento.target.value as FiltroTipo)}>
-              <option value="todos">Todos</option>
-              <option value="entrada">Entrada</option>
-              <option value="saida">Saída</option>
-            </select>
-          </label>
-          <label>
-            Validação
-            <select className={CAMPO} value={status} onChange={(evento) => setStatus(evento.target.value as FiltroStatus)}>
-              <option value="todos">Todas</option>
-              {Object.entries(STATUS_VALIDACAO).map(([valor, { texto }]) => <option key={valor} value={valor}>{texto}</option>)}
-            </select>
-          </label>
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          <CampoSelecao rotulo="Tipo" value={tipo} onChange={(evento) => setTipo(evento.target.value as FiltroTipo)}>
+            <option value="todos">Todos</option>
+            <option value="entrada">Entrada</option>
+            <option value="saida">Saída</option>
+          </CampoSelecao>
+          <CampoSelecao rotulo="Validação" value={status} onChange={(evento) => setStatus(evento.target.value as FiltroStatus)}>
+            <option value="todos">Todas</option>
+            {Object.entries(STATUS_VALIDACAO).map(([valor, { texto }]) => <option key={valor} value={valor}>{texto}</option>)}
+          </CampoSelecao>
         </div>
         {filtrados.length === 0 ? (
           <EstadoVazio titulo="Nenhum documento com estes filtros" />

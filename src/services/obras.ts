@@ -36,11 +36,16 @@ export function criarServicoObras(repositorios: Repositorios) {
   return {
     listar,
     async obter(id: string) {
-      const [obras, chamados] = await Promise.all([listar(), repositorios.chamados.listar()])
+      const [obras, chamados, garantias] = await Promise.all([
+        listar(),
+        repositorios.chamados.listar(),
+        repositorios.garantias.listar(),
+      ])
       const encontrada = obras.find((item) => item.obra.id === id)
       return encontrada
         ? {
             ...encontrada,
+            garantias: garantias.filter((garantia) => garantia.obraId === id),
             chamados: chamados
               .filter((chamado) => chamado.obraId === id)
               .map((chamado) => ({ chamado, custo: somarPor(chamado.custos, (custo) => custo.valor) })),

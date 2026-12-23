@@ -1,15 +1,13 @@
 import { NavLink } from 'react-router'
 import { classes } from '@/lib/classes'
-import { type Modulo, modulos } from '@/modules/catalogo'
-
-const GRUPOS: Modulo['grupo'][] = ['Visão geral', 'Operação', 'Suprimentos', 'Gestão']
+import { GRUPOS, modulos } from '@/modules/catalogo'
 
 export function Navegacao({ recolhida = false }: { recolhida?: boolean }) {
   return (
-    <nav aria-label="Módulos" className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+    <nav aria-label="Módulos" className={classes('flex-1 overflow-y-auto px-3 pb-4', recolhida ? 'space-y-2' : 'space-y-4')}>
       {GRUPOS.map((grupo) => (
-        <div key={grupo}>
-          <p className={recolhida ? 'sr-only' : 'px-3 pb-1 text-xs whitespace-nowrap text-white/65'}>{grupo}</p>
+        <div key={grupo} className={classes(recolhida && 'border-t border-white/12 pt-2 first:border-0 first:pt-0')}>
+          <p className={recolhida ? 'sr-only' : 'px-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-white/65 uppercase'}>{grupo}</p>
           <ul className="space-y-0.5">
             {modulos.filter((modulo) => modulo.grupo === grupo).map(({ id, rota, titulo, icone: Icone }) => (
               <li key={id}>
@@ -19,8 +17,10 @@ export function Navegacao({ recolhida = false }: { recolhida?: boolean }) {
                   title={recolhida ? titulo : undefined}
                   className={({ isActive }) =>
                     classes(
-                      'flex min-h-10 items-center whitespace-nowrap gap-3 rounded-lg px-3 transition-colors',
-                      isActive ? 'bg-white/12 font-medium text-white [&_svg]:text-marca-destaque' : 'text-white/80 hover:bg-white/6 hover:text-white',
+                      'relative flex min-h-10 items-center gap-3 rounded-lg px-3 whitespace-nowrap transition-colors',
+                      isActive
+                        ? 'bg-white/12 font-medium text-white before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-marca-destaque [&_svg]:text-marca-destaque'
+                        : 'text-white/80 hover:bg-white/6 hover:text-white',
                     )
                   }
                 >

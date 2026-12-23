@@ -1,7 +1,8 @@
 import type { TomSelo } from '@/components/ui/Selo'
+import type { TipoAlerta } from '@/domain/calculations/alertas'
 import type { SituacaoTitulo } from '@/domain/calculations/financeiro'
 import type {
-  CategoriaCusto, ChamadoPosObra, Contrato, Material, PedidoCompra, StatusObra, StatusValidacao,
+  CategoriaCusto, ChamadoPosObra, Contrato, Garantia, Material, PedidoCompra, StatusObra, StatusValidacao,
 } from '@/domain/types'
 
 type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
@@ -48,4 +49,17 @@ export const CATEGORIA_CUSTO: Record<CategoriaCusto, string> = {
 }
 export const CLASSIFICACAO_MATERIAL: Record<Material['classificacao'], string> = {
   gerador: 'Gerador', inversor: 'Inversor', estrutura: 'Estrutura', eletrico: 'Elétrico',
+}
+export const COBERTURA_GARANTIA: Record<Garantia['cobertura'], string> = {
+  instalacao: 'Instalação', inversor: 'Inversor',
+}
+export const TIPO_ALERTA: Record<TipoAlerta, string> = {
+  obra_acima_do_orcamento: 'Obras acima do orçamento',
+  obra_com_prejuizo: 'Obras com margem negativa',
+  conta_a_vencer: 'Contas vencidas ou a vencer',
+  imposto_pendente: 'Impostos pendentes',
+  estoque_baixo: 'Materiais com estoque baixo',
+  nota_em_conferencia: 'Notas aguardando conferência',
+  garantia_a_vencer: 'Garantias perto do fim',
+  manutencao_pendente: 'Manutenções pendentes',
 }
