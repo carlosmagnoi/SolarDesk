@@ -89,7 +89,7 @@ Margem líquida = resultado ÷ receita líquida
 
 **RN-11 — Determinismo.** Funções de cálculo são puras. Data de referência e período são parâmetros; nenhuma função consulta o relógio.
 
-**RN-12 — Auditoria.** Todo lançamento de custo guarda a origem (`tipo` e `id` do documento). No futuro, lançamentos não serão editados nem apagados: correções serão estornos.
+**RN-12 — Auditoria.** Todo lançamento de custo guarda a origem (`tipo` e `id` do documento). No banco, toda criação, alteração ou exclusão fica em `eventos_auditoria`, que não pode ser editada. No futuro, lançamentos não serão editados nem apagados: correções serão estornos.
 
 **RN-13 — Sem duplicidade.**
 
@@ -102,6 +102,12 @@ Margem líquida = resultado ÷ receita líquida
 **RN-14 — Nota cancelada** não entra em faturamento, tributos nem títulos, mas permanece no histórico.
 
 **RN-15 — Só nota validada alimenta o sistema.** Nota de entrada pendente, em conferência ou divergente fica no histórico, mas não movimenta estoque, não gera título e não aproveita crédito.
+
+## Empresas e acesso
+
+**RN-18 — Isolamento entre empresas.** Todo registro pertence a uma única empresa, que nunca muda. Nenhuma empresa lê, altera, exclui ou referencia registros de outra. Quem garante é o banco, e não a interface. Uma pessoa pode participar de várias empresas, com um perfil em cada uma; empresa suspensa ou vínculo inativo bloqueiam o acesso imediatamente.
+
+**RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo.
 
 ## Alertas e filtros
 
