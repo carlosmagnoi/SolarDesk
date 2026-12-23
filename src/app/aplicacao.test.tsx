@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
-import { modulos } from '@/modules/catalogo'
+import { GRUPOS, modulos } from '@/modules/catalogo'
 import { criarRepositoriosDemo } from '@/repositories/demo'
 import { renderizarApp } from '@/test/renderizar'
 
@@ -15,12 +15,32 @@ describe('navegação', () => {
     const usuario = userEvent.setup()
     renderizarApp()
     const menu = screen.getByRole('navigation', { name: 'Módulos' })
-    expect(within(menu).getAllByRole('link')).toHaveLength(13)
+    expect(within(menu).getAllByRole('link')).toHaveLength(14)
     for (const modulo of modulos) {
       const link = within(menu).getByRole('link', { name: modulo.titulo })
       await usuario.click(link)
       await titulo(modulo.titulo)
       expect(link).toHaveAttribute('aria-current', 'page')
+    }
+  }, 20_000)
+
+  it('separa o menu por departamentos, na ordem definida', () => {
+    renderizarApp()
+    const menu = screen.getByRole('navigation', { name: 'Módulos' })
+    for (const grupo of GRUPOS) {
+      const lista = within(menu).getByText(grupo).nextElementSibling as HTMLElement
+      expect(within(lista).getAllByRole('link').map((link) => link.textContent)).toEqual(
+        modulos.filter((modulo) => modulo.grupo === grupo).map((modulo) => modulo.titulo),
+      )
+    }
+  })
+
+  it('avisa em cada módulo o que ainda está em desenvolvimento', async () => {
+    for (const modulo of modulos.filter((item) => item.previsto)) {
+      const { unmount } = renderizarApp(modulo.rota)
+      await titulo(modulo.titulo)
+      expect(screen.getByText(/^Em desenvolvimento:/)).toBeInTheDocument()
+      unmount()
     }
   }, 20_000)
 
@@ -34,7 +54,7 @@ describe('navegação', () => {
 })
 
 describe('acessibilidade', () => {
-  it.each([...modulos.map((modulo) => modulo.rota), '/obras/obra-07'])('%s não tem violações do axe', async (rota) => {
+  it.each([...modulos.map((modulo) => modulo.rota), '/obras/obra-07', '/?periodo=3m&obra=obra-14'])('%s não tem violações do axe', async (rota) => {
     const { container } = renderizarApp(rota)
     await screen.findByRole('heading', { level: 1 }, ESPERA)
     await carregado()
@@ -74,16 +94,38 @@ describe('dashboard', () => {
     const demonstrativo = async () =>
       (await screen.findByText('Faturamento bruto', { selector: 'dt:not(:has(a))' }, ESPERA)).parentElement!.textContent
     const doAno = await demonstrativo()
-    await userEvent.click(screen.getByRole('radio', { name: '3 meses' }))
+    await userEvent.selectOptions(screen.getByLabelText('Período'), '3m')
     await waitFor(async () => expect(await demonstrativo()).not.toBe(doAno), ESPERA)
+  })
+
+  it('filtra por obra, mostra o que é só da empresa como ausente e limpa o filtro', async () => {
+    renderizarApp()
+    await userEvent.selectOptions(await screen.findByLabelText('Obra', {}, ESPERA), 'obra-07')
+    expect(await screen.findByRole('heading', { name: 'Resultado da obra no período' }, ESPERA)).toBeInTheDocument()
+    expect(screen.getByText('Despesas operacionais', { selector: 'a' }).closest('div')).toHaveTextContent('—')
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+    expect(await screen.findByRole('heading', { name: 'Resultado líquido gerencial' }, ESPERA)).toBeInTheDocument()
+  })
+
+  it('lê o filtro do endereço', async () => {
+    renderizarApp('/?periodo=2026-05&obra=obra-07')
+    expect(await screen.findByLabelText('Período', {}, ESPERA)).toHaveValue('2026-05')
+    expect(screen.getByLabelText('Obra')).toHaveValue('obra-07')
+  })
+
+  it('troca o tipo mostrado na central de alertas', async () => {
+    renderizarApp()
+    await userEvent.click(await screen.findByRole('button', { name: /^Notas aguardando conferência/ }, ESPERA))
+    const lista = screen.getByRole('list', { name: 'Alertas: Notas aguardando conferência' })
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('oferece tabela equivalente para cada gráfico', async () => {
     renderizarApp()
     const botoes = await screen.findAllByRole('button', { name: /^Tabela/ }, ESPERA)
-    expect(botoes).toHaveLength(6)
+    expect(botoes).toHaveLength(8)
     for (const botao of botoes) await userEvent.click(botao)
-    expect(screen.getAllByRole('table')).toHaveLength(6)
+    expect(screen.getAllByRole('table')).toHaveLength(8)
   })
 })
 
@@ -116,6 +158,6 @@ describe('preferências', () => {
     renderizarApp('/configuracoes')
     await userEvent.click(screen.getByRole('button', { name: 'Recolher menu' }))
     expect(screen.getByRole('button', { name: 'Expandir menu' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Gestão de obras' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Obras' })).toBeInTheDocument()
   })
 })
