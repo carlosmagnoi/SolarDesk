@@ -27,9 +27,29 @@ jobs:
         env:
           # O site fica em https://<usuário>.github.io/<repositório>/
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # Públicas por natureza: acabam no JavaScript do site. Nunca use uma chave secreta aqui.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
+  # Fala com o Supabase de verdade. Separado para que uma queda do banco apareça sem impedir o restante.
+  conexao:
+    name: Conexão com o Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run diagnostico
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
   publicar:
     needs: build
