@@ -25,6 +25,8 @@ export const MENSAGENS: Record<Falha, string> = {
   nao_permitido: 'Seu perfil não permite fazer isto nesta empresa.',
   arquivo_recusado: 'Envie uma imagem PNG, JPEG ou WebP de até 1 MB.',
   logotipo_indisponivel: 'O logotipo não pôde ser gravado. O armazenamento de arquivos pode não estar configurado.',
+  cadastro_repetido: 'Já existe um registro com esta identificação nesta empresa. Procure também entre os inativos.',
+  registro_indisponivel: 'Um dos registros escolhidos não existe mais nesta empresa. Recarregue a página.',
   nao_configurado: 'O acesso ainda não foi configurado nesta publicação. A demonstração funciona normalmente.',
   url_invalida: 'O endereço do banco de dados está configurado de forma incorreta.',
   chave_invalida: 'A chave do banco de dados está configurada de forma incorreta.',

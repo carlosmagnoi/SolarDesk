@@ -2,8 +2,8 @@ import type { TomSelo } from '@/components/ui/Selo'
 import type { TipoAlerta } from '@/domain/calculations/alertas'
 import type { SituacaoTitulo } from '@/domain/calculations/financeiro'
 import type {
-  CategoriaCusto, ChamadoPosObra, Contrato, Garantia, Material, PedidoCompra, PerfilAcesso, RegimeTributario, StatusObra,
-  StatusValidacao,
+  CategoriaCusto, ChamadoPosObra, ClassificacaoCusto, Cliente, Contrato, Garantia, GrupoDeCusto, Material, PedidoCompra, PerfilAcesso,
+  RegimeTributario, SegmentoFornecedor, StatusObra, StatusValidacao, TipoContratacao, TipoInteracao, UnidadeMedida,
 } from '@/domain/types'
 
 type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
@@ -49,7 +49,34 @@ export const CATEGORIA_CUSTO: Record<CategoriaCusto, string> = {
   logistica: 'Logística', pos_obra: 'Pós-obra',
 }
 export const CLASSIFICACAO_MATERIAL: Record<Material['classificacao'], string> = {
-  gerador: 'Gerador', inversor: 'Inversor', estrutura: 'Estrutura', eletrico: 'Elétrico',
+  modulos: 'Módulos fotovoltaicos', inversores: 'Inversores', microinversores: 'Microinversores', estruturas: 'Estruturas de fixação',
+  mini_trilhos: 'Mini trilhos', grampos: 'Grampos intermediários e finais', cabos: 'Cabos solares', conectores: 'Conectores MC4',
+  disjuntores: 'Disjuntores', dps: 'DPS', string_boxes: 'String boxes', aterramento: 'Aterramento', eletrodutos: 'Eletrodutos',
+  ferramentas: 'Ferramentas', diversos: 'Materiais diversos',
+}
+export const UNIDADE_MEDIDA: Record<UnidadeMedida, string> = {
+  un: 'Unidade (un)', pc: 'Peça (pc)', par: 'Par (par)', kit: 'Kit (kit)', cx: 'Caixa (cx)', rl: 'Rolo (rl)', m: 'Metro (m)',
+  kg: 'Quilograma (kg)', l: 'Litro (l)',
+}
+export const TIPO_CLIENTE: Record<Cliente['tipo'], string> = { pessoa_fisica: 'Pessoa física', pessoa_juridica: 'Pessoa jurídica' }
+export const SEGMENTO_FORNECEDOR: Record<SegmentoFornecedor, string> = {
+  equipamentos: 'Equipamentos fotovoltaicos', estruturas: 'Estruturas de fixação', material_eletrico: 'Material elétrico',
+  ferragens: 'Ferragens e consumíveis', ferramentas: 'Ferramentas e EPI', engenharia: 'Engenharia e homologação',
+  transporte: 'Transporte e logística', locacao: 'Locação de equipamentos', servicos: 'Outros serviços', outros: 'Outros materiais',
+}
+export const TIPO_CONTRATACAO: Record<TipoContratacao, string> = {
+  proprio: 'Funcionário próprio', autonomo: 'Autônomo', terceirizado: 'Prestador terceirizado',
+}
+export const TIPO_INTERACAO: Record<TipoInteracao, string> = {
+  ligacao: 'Ligação', whatsapp: 'WhatsApp', email: 'E-mail', reuniao: 'Reunião', visita: 'Visita', outro: 'Outro',
+}
+export const CLASSIFICACAO_CUSTO: Record<ClassificacaoCusto, string> = {
+  custo_direto: 'Custo direto', custo_indireto: 'Custo indireto', despesa_fixa: 'Despesa fixa', despesa_variavel: 'Despesa variável',
+}
+export const GRUPO_CUSTO: Record<GrupoDeCusto, string> = {
+  materiais: 'Materiais', mao_de_obra: 'Mão de obra', servicos_terceiros: 'Serviços de terceiros', logistica: 'Logística', pos_obra: 'Pós-obra',
+  administrativa: 'Despesas administrativas', comercial: 'Despesas comerciais', veiculos: 'Veículos', tecnologia: 'Tecnologia',
+  financeira: 'Despesas financeiras', tributos: 'Tributos',
 }
 export const COBERTURA_GARANTIA: Record<Garantia['cobertura'], string> = {
   instalacao: 'Instalação', inversor: 'Inversor',

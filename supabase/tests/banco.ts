@@ -41,11 +41,11 @@ export interface Banco {
   fechar(): Promise<void>
 }
 
-/** PostgreSQL de verdade, em memória, com todas as migrations aplicadas em ordem. */
-export async function abrirBanco(): Promise<Banco> {
+/** PostgreSQL de verdade, em memória, com as migrations aplicadas em ordem. `ate` limita quantas. */
+export async function abrirBanco(ate = migrations.length): Promise<Banco> {
   const pg = new PGlite()
   await pg.exec(AMBIENTE_SUPABASE)
-  for (const nome of migrations) await pg.exec(lerSql(`migrations/${nome}`))
+  for (const nome of migrations.slice(0, ate)) await pg.exec(lerSql(`migrations/${nome}`))
   return {
     executar: (sql) => pg.exec(sql),
     consultar: async (sql, valores) => (await pg.query<Linha>(sql, valores)).rows,

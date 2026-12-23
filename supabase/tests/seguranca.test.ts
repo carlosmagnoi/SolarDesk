@@ -12,7 +12,10 @@ const DONO_B = uuid('b', 1)
 const NAS_DUAS = uuid('c', 1)
 const SEM_EMPRESA = uuid('d', 1)
 
-const CADASTROS = ['clientes', 'fornecedores', 'materiais', 'funcionarios', 'categorias_custo', 'obras'] as const
+const CADASTROS = [
+  'clientes', 'fornecedores', 'materiais', 'funcionarios', 'categorias_custo', 'obras',
+  'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores',
+] as const
 type Cadastro = (typeof CADASTROS)[number]
 const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', ...CADASTROS]
 
@@ -33,22 +36,37 @@ const MATRIZ: Record<Cadastro, Record<Acao, Perfil[]>> = {
     ler: [...direcao, 'financeiro', 'gestor_obras', 'contador'],
     criar: [...direcao, 'financeiro'], atualizar: [...direcao, 'financeiro'], excluir: direcao,
   },
+  interacoes_cliente: {
+    ler: [...direcao, 'financeiro', 'comercial', 'gestor_obras'], criar: [...direcao, 'financeiro', 'comercial'], atualizar: [], excluir: [],
+  },
+  remuneracoes: { ler: [...direcao, 'financeiro'], criar: direcao, atualizar: direcao, excluir: [] },
+  materiais_fornecedores: {
+    ler: [...direcao, 'financeiro', 'gestor_obras', 'almoxarife', 'contador'],
+    criar: [...direcao, 'almoxarife'], atualizar: [], excluir: [...direcao, 'almoxarife'],
+  },
   obras: { ler: [...PERFIS], criar: [...direcao, 'gestor_obras'], atualizar: [...direcao, 'gestor_obras'], excluir: direcao },
 }
 
 let banco: Banco
 let empresaA: string
 let empresaB: string
+/** Registros de apoio de cada empresa, criados antes dos testes. */
+const idDe: Record<string, Partial<Record<Cadastro, string>>> = {}
 const clienteDe: Record<string, string> = {}
+/** Cada pessoa tem uma só remuneração: estes funcionários ainda não a têm. */
+const semValor: Record<string, string[]> = {}
 
 /** Comando que cria um registro válido. `n` evita repetir chaves únicas. */
 const inserir = (tabela: Cadastro, empresa: string, n: number | string): string => {
   const comandos: Record<Cadastro, string> = {
     clientes: `(empresa_id, nome, tipo, cidade, uf) values ('${empresa}', 'Cliente ${n}', 'pessoa_fisica', 'Cidade', 'SP')`,
     fornecedores: `(empresa_id, nome) values ('${empresa}', 'Fornecedor ${n}')`,
-    materiais: `(empresa_id, codigo, descricao, unidade, classificacao) values ('${empresa}', 'MAT-${n}', 'Material', 'un', 'gerador')`,
-    funcionarios: `(empresa_id, nome, custo_hora) values ('${empresa}', 'Pessoa ${n}', 4500)`,
-    categorias_custo: `(empresa_id, codigo, nome, grupo) values ('${empresa}', 'extra_${n}', 'Extra', 'logistica')`,
+    materiais: `(empresa_id, codigo, descricao, unidade, classificacao) values ('${empresa}', 'MAT-${n}', 'Material', 'un', 'modulos')`,
+    funcionarios: `(empresa_id, nome) values ('${empresa}', 'Pessoa ${n}')`,
+    categorias_custo: `(empresa_id, codigo, nome, grupo, classificacao) values ('${empresa}', 'extra_${n}', 'Extra', 'logistica', 'custo_direto')`,
+    interacoes_cliente: `(empresa_id, cliente_id, tipo, descricao, ocorrido_em) values ('${empresa}', '${clienteDe[empresa]}', 'visita', 'Conversa ${n}', '2026-01-10')`,
+    remuneracoes: `(empresa_id, funcionario_id, valor_hora) values ('${empresa}', '${semValor[empresa]?.[n === 'base' ? 0 : n === 'alvo' ? 1 : 2]}', 4500)`,
+    materiais_fornecedores: `(empresa_id, material_id, fornecedor_id, codigo) values ('${empresa}', '${idDe[empresa]?.materiais}', '${idDe[empresa]?.fornecedores}', 'F-${n}')`,
     obras: `(empresa_id, codigo, nome, cliente_id, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao)
       values ('${empresa}', 'OB-${n}', 'Obra', '${clienteDe[empresa]}', 5850, 'Cidade', 'SP', '2026-01-10', '2026-02-10')`,
   }
@@ -56,7 +74,12 @@ const inserir = (tabela: Cadastro, empresa: string, n: number | string): string 
 }
 const COLUNA_EDITAVEL: Record<Cadastro, string> = {
   clientes: 'nome', fornecedores: 'nome', materiais: 'descricao', funcionarios: 'nome', categorias_custo: 'nome', obras: 'nome',
+  interacoes_cliente: 'descricao', remuneracoes: 'valor_hora', materiais_fornecedores: 'descricao',
 }
+const novoValor = (tabela: Cadastro) => `${COLUNA_EDITAVEL[tabela]} = ${tabela === 'remuneracoes' ? 1 : `'Novo'`}`
+/** Alteração sem permissão alguma na tabela dá erro; com permissão, mas fora do alcance do perfil, não acha a linha. */
+const SEM_EDICAO: Cadastro[] = ['interacoes_cliente', 'materiais_fornecedores']
+const SEM_EXCLUSAO: Cadastro[] = ['interacoes_cliente', 'remuneracoes']
 
 /** Troca a identidade da transação, como a Data API faz a cada chamada. */
 async function como(usuario: string | null, metadados: object = {}) {
@@ -115,8 +138,15 @@ beforeAll(async () => {
   await banco.executar(vinculo(empresaA, NAS_DUAS, 'instalador'))
   await banco.executar(vinculo(empresaB, NAS_DUAS, 'financeiro'))
   for (const empresa of [empresaA, empresaB]) {
+    idDe[empresa] = {}
     for (const tabela of CADASTROS) {
+      if (tabela === 'remuneracoes') {
+        const pessoas = await banco.consultar(
+          `insert into public.funcionarios (empresa_id, nome) select $1, 'Sem valor ' || n from generate_series(1, 3) n returning id`, [empresa])
+        semValor[empresa] = pessoas.map((pessoa) => String(pessoa.id))
+      }
       const [linha] = await banco.consultar(`${inserir(tabela, empresa, 'base')} returning id`)
+      idDe[empresa][tabela] = String(linha?.id)
       if (tabela === 'clientes') clienteDe[empresa] = String(linha?.id)
     }
   }
@@ -153,18 +183,18 @@ describe('estrutura', () => {
       [empresaA],
     )
     expect(linhas).toEqual([
-      { natureza: 'custo_direto', n: 4 }, { natureza: 'despesa_operacional', n: 4 }, { natureza: 'pos_obra', n: 3 },
+      { natureza: 'custo_direto', n: 8 }, { natureza: 'despesa_operacional', n: 3 }, { natureza: 'pos_obra', n: 3 }, { natureza: 'tributo', n: 1 },
     ])
   })
 
   it('RN-10: guarda centavos sem perda e recusa fração ou valor além do inteiro exato', async () => {
-    const definir = (valor: string) => `update public.funcionarios set custo_hora = ${valor} where empresa_id = '${empresaA}'`
+    const definir = (valor: string) => `update public.remuneracoes set valor_hora = ${valor} where empresa_id = '${empresaA}'`
     expect(await erroDe(definir('9007199254740991'))).toBeNull()
-    expect(await contar('funcionarios', 'custo_hora = 9007199254740991')).toBe(1)
+    expect(await contar('remuneracoes', 'valor_hora = 9007199254740991')).toBe(1)
     expect(await erroDe(definir('9007199254740992'))).toBe(RESTRICAO)
     expect(await erroDe(definir('-1'))).toBe(RESTRICAO)
     const [coluna] = await banco.consultar(
-      `select data_type from information_schema.columns where table_schema = 'public' and table_name = 'funcionarios' and column_name = 'custo_hora'`,
+      `select data_type from information_schema.columns where table_schema = 'public' and table_name = 'remuneracoes' and column_name = 'valor_hora'`,
     )
     expect(coluna?.data_type).toBe('bigint')
   })
@@ -181,11 +211,11 @@ describe('integridade dos relacionamentos', () => {
   })
 
   it('só liga funcionário a membro da mesma empresa e o preserva quando o membro sai', async () => {
-    const ligar = (usuario: string) => `update public.funcionarios set usuario_id = '${usuario}' where empresa_id = '${empresaA}'`
+    const ligar = (usuario: string) => `update public.funcionarios set usuario_id = '${usuario}' where id = '${idDe[empresaA]?.funcionarios}'`
     expect(await erroDe(ligar(DONO_B))).toBe(CHAVE_ESTRANGEIRA)
     expect(await erroDe(ligar(membroDeA('instalador')))).toBeNull()
     await banco.executar(`delete from public.membros_empresa where usuario_id = '${membroDeA('instalador')}'`)
-    expect(await contar('funcionarios', `empresa_id = '${empresaA}' and usuario_id is null`)).toBe(1)
+    expect(await contar('funcionarios', `id = '${idDe[empresaA]?.funcionarios}' and usuario_id is null`)).toBe(1)
   })
 
   it('não exclui o que está em uso', async () => {
@@ -228,8 +258,12 @@ describe('RN-18: isolamento entre empresas', () => {
     expect(await contar(tabela, `empresa_id = '${empresaA}'`)).toBeGreaterThan(0)
     expect(await contar(tabela, `empresa_id = '${empresaB}'`)).toBe(0)
     expect(await erroDe(inserir(tabela, empresaB, 'x'))).toBe(NEGADO)
-    expect(await afetadas(`update public.${tabela} set ${COLUNA_EDITAVEL[tabela]} = 'Invasão' where empresa_id = '${empresaB}'`)).toBe(0)
-    expect(await afetadas(`delete from public.${tabela} where empresa_id = '${empresaB}'`)).toBe(0)
+    const alterar = `update public.${tabela} set ${novoValor(tabela)} where empresa_id = '${empresaB}'`
+    const excluir = `delete from public.${tabela} where empresa_id = '${empresaB}'`
+    if (SEM_EDICAO.includes(tabela)) expect(await erroDe(alterar)).toBe(NEGADO)
+    else expect(await afetadas(alterar)).toBe(0)
+    if (SEM_EXCLUSAO.includes(tabela)) expect(await erroDe(excluir)).toBe(NEGADO)
+    else expect(await afetadas(excluir)).toBe(0)
   })
 
   it('não vê empresa, membros, usuários nem auditoria de B', async () => {
@@ -284,8 +318,12 @@ describe('RN-19: permissões por perfil', () => {
     await como(membroDeA(perfil))
     expect(await contar(tabela, alvo)).toBe(pode('ler') ? 1 : 0)
     expect(await erroDe(inserir(tabela, empresaA, 'x'))).toBe(pode('criar') ? null : NEGADO)
-    expect(await afetadas(`update public.${tabela} set ${COLUNA_EDITAVEL[tabela]} = 'Novo' where ${alvo}`)).toBe(pode('atualizar') ? 1 : 0)
-    expect(await afetadas(`delete from public.${tabela} where ${alvo}`)).toBe(pode('excluir') ? 1 : 0)
+    const alterar = `update public.${tabela} set ${novoValor(tabela)} where ${alvo}`
+    const excluir = `delete from public.${tabela} where ${alvo}`
+    if (SEM_EDICAO.includes(tabela)) expect(await erroDe(alterar)).toBe(NEGADO)
+    else expect(await afetadas(alterar)).toBe(pode('atualizar') ? 1 : 0)
+    if (SEM_EXCLUSAO.includes(tabela)) expect(await erroDe(excluir)).toBe(NEGADO)
+    else expect(await afetadas(excluir)).toBe(pode('excluir') ? 1 : 0)
   })
 
   it('não aceita autoria, datas de controle ou identificador enviados pela aplicação', async () => {

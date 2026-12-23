@@ -1,6 +1,9 @@
 import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { Coluna } from '@/components/ui/Tabela'
+import { useAmbiente } from '@/hooks/ambiente'
 import { formatarMoeda, formatarMoedaCompacta, formatarPotencia, formatarQuantidade } from '@/lib/formatar'
+import { ListaDePessoas } from '@/modules/cadastros/MaoDeObra'
+import { PaginaDeCadastro } from '@/modules/cadastros/PaginaDeCadastro'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import type { Servicos } from '@/services'
 
@@ -15,7 +18,7 @@ const colunas: Coluna<Linha>[] = [
   { titulo: 'Custo', celula: ({ custo }) => formatarMoeda(custo), numerica: true },
 ]
 
-export default function MaoDeObra() {
+function Demonstracao() {
   return (
     <PaginaConsulta
       modulo="mao-de-obra" buscar={buscar} tituloTabela="Horas por obra" colunas={colunas} chave={(linha) => linha.obra.id}
@@ -25,5 +28,17 @@ export default function MaoDeObra() {
         { rotulo: 'Equipes', valor: String(dados.equipes) },
       ]}
     />
+  )
+}
+
+export default function MaoDeObra() {
+  if (useAmbiente().tipo === 'demo') return <Demonstracao />
+  return (
+    <PaginaDeCadastro
+      modulo="mao-de-obra" recurso="funcionarios" rota="/mao-de-obra/pessoas" rotuloNovo="Nova pessoa"
+      descricao="Funcionários próprios, autônomos e terceirizados. Equipes e horas por obra ainda não estão disponíveis."
+    >
+      <ListaDePessoas />
+    </PaginaDeCadastro>
   )
 }

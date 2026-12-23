@@ -68,6 +68,23 @@ Páginas, serviços e cálculos não mudam. Quando o volume exigir, consultas po
 
 O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ver [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md)). `AcessoEmpresas` lista as empresas da pessoa e abre os cadastros de uma delas; `AdministracaoEmpresas` cuida do cadastro, da equipe, dos convites e do logotipo. A demonstração e os dados reais nunca se misturam.
 
+## Cadastros
+
+`RepositoriosCadastro` lê listas inteiras, para os cálculos. `GestaoCadastros` atende às telas: página, ficha, criação, edição e situação, só em uma empresa real.
+
+| Parte | Onde | Papel |
+| --- | --- | --- |
+| Conferência dos campos | `domain/calculations/cadastros.ts` | Valida e normaliza; mesma regra das restrições do banco |
+| Gravação | `repositories/supabase/cadastros.ts` | Uma definição por cadastro (tabela, colunas e campos da lista) e métodos comuns |
+| Casos de uso | `services/cadastros.ts` | Nome de categoria sem repetição, opções de fornecedor, primeiros passos |
+| Lista e ficha | `modules/cadastros/ListaDeCadastro.tsx` e `FichaDeCadastro.tsx` | Tudo o que é igual nos cinco cadastros |
+| Campos | `modules/cadastros/*.tsx` | O que é próprio de cada um |
+
+- Pesquisa, filtro, ordem e página são resolvidos no banco. A lista pede só as colunas que mostra.
+- Filtros, ordem e página ficam no endereço; o termo pesquisado, no histórico da aba, porque pode ser um CPF.
+- Uma alteração que não alcança nenhuma linha é tratada como recusa: o RLS não dá erro.
+- `usePermissao` esconde o que o perfil não pode fazer. Quem recusa é o banco.
+
 ## Conexão com o Supabase
 
 | Arquivo | Papel |
@@ -79,6 +96,8 @@ O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ve
 | `repositories/supabase/conexao.ts` | Um único cliente por aplicação, compartilhado por todos |
 | `repositories/supabase/autenticacao.ts` | Implementa `Autenticacao` e traduz os erros de acesso |
 | `repositories/supabase/administracao.ts` | Implementa `AdministracaoEmpresas` |
+| `repositories/supabase/cadastros.ts` | Implementa `GestaoCadastros` |
+| `repositories/supabase/chamadas.ts` | Limite de tempo e tradução das recusas, comum às gravações |
 | `repositories/supabase/empresa.ts` | Implementa `Repositorios` para uma empresa real |
 | `repositories/supabase/linhas.ts` | Tabela, colunas e conversão de cada cadastro |
 | `repositories/supabase/falhas.ts` | Traduz respostas da API para `ErroDeConexao` |

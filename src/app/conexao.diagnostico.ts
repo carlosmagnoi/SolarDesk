@@ -29,7 +29,7 @@ const consultarSemLogin = async (tabela: string, cabecalhos: Record<string, stri
 // 42501 = a tabela existe e o acesso foi negado. Tabela inexistente (PGRST205) também é falha: falta migration.
 it.each([
   'usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', 'clientes', 'fornecedores', 'materiais',
-  'funcionarios', 'categorias_custo', 'obras',
+  'funcionarios', 'categorias_custo', 'obras', 'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores',
 ])('visitante sem login não lê %s', async (tabela) => {
   expect(await consultarSemLogin(tabela)).toMatchObject({ code: '42501' })
 })

@@ -37,6 +37,9 @@ export function criarAcessoDemo(): AcessoEmpresas {
   const dados = gerarDadosDemonstrativos()
   return {
     vinculos: async () => [{ empresaId: EMPRESA_ID, empresaNome: 'Empresa demonstrativa', perfil: 'proprietario', logotipoEm: null }],
+    gestao: () => {
+      throw new Error('A demonstração não grava cadastros.')
+    },
     cadastros: (empresaId) => {
       const daEmpresa = <T extends Entidade>(itens: T[]) => emMemoria(itens.filter((item) => item.empresaId === empresaId))
       return {

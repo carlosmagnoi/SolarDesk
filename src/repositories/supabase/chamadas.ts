@@ -1,0 +1,58 @@
+import type { PostgrestError } from '@supabase/supabase-js'
+import { ErroDeAcesso, type MotivoRecusa } from '../erros'
+import type { ClienteSupabase } from './cliente'
+import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
+
+/** Motivos que as funções do banco informam em HINT. */
+const MOTIVOS_DO_BANCO: readonly string[] = [
+  'email_nao_confirmado', 'dados_invalidos', 'empresa_repetida', 'limite_de_empresas', 'convite_invalido', 'ja_participa',
+] satisfies MotivoRecusa[]
+
+export const DUPLICADO = '23505'
+export const RESTRICAO = '23514'
+export const CHAVE_ESTRANGEIRA = '23503'
+const SEM_PERMISSAO = '42501'
+
+interface Resposta {
+  data: unknown
+  error: PostgrestError | null
+  status: number
+  count?: number | null
+}
+type Chamar = (cliente: ClienteSupabase, sinal: AbortSignal) => PromiseLike<Resposta>
+type PorCodigo = Record<string, MotivoRecusa>
+
+/** Chamadas à API com limite de tempo e falhas traduzidas. */
+export function criarChamadas(obterCliente: () => Promise<ClienteSupabase>) {
+  /** `porCodigo` dá sentido a erros do PostgreSQL. */
+  async function chamarApi(chamar: Chamar, porCodigo: PorCodigo): Promise<Resposta> {
+    const cliente = await obterCliente()
+    const sinal = AbortSignal.timeout(LIMITE_MS)
+    const resposta = await chamar(cliente, sinal)
+    const { error, status } = resposta
+    if (status === 0) throw erroDeRede(sinal)
+    if (!error) return resposta
+    if (error.hint && MOTIVOS_DO_BANCO.includes(error.hint)) throw new ErroDeAcesso(error.hint as MotivoRecusa)
+    const motivo = porCodigo[error.code] ?? (error.code === SEM_PERMISSAO ? 'nao_permitido' : undefined)
+    throw motivo ? new ErroDeAcesso(motivo) : erroDaResposta(status, error.code)
+  }
+
+  async function executar<T>(chamar: Chamar, porCodigo: PorCodigo = {}): Promise<T> {
+    return (await chamarApi(chamar, porCodigo)).data as T
+  }
+
+  /** Com o total de registros que atendem ao filtro, além dos devolvidos. */
+  async function executarContando<T>(chamar: Chamar): Promise<{ linhas: T[]; total: number }> {
+    const { data, count } = await chamarApi(chamar, {})
+    const linhas = data as T[]
+    return { linhas, total: count ?? linhas.length }
+  }
+
+  /** O RLS não dá erro ao recusar uma alteração: apenas não encontra a linha. */
+  async function alterarUma(chamar: Chamar, porCodigo: PorCodigo = {}) {
+    const alteradas = await executar<unknown[]>(chamar, porCodigo)
+    if (alteradas.length === 0) throw new ErroDeAcesso('nao_permitido')
+  }
+
+  return { executar, executarContando, alterarUma }
+}

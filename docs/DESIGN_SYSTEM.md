@@ -76,15 +76,24 @@ A página nunca rola na horizontal.
 | `Indicador` | Rótulo, valor e nota de apoio; `GrupoIndicadores` reúne até quatro em uma só superfície |
 | `CampoSelecao` | Lista nativa com rótulo, para filtros e formulários |
 | `CampoTexto` | Campo de formulário com rótulo, dica e erro; mostra ou oculta a senha |
+| `CampoArea` | Texto longo, com os mesmos rótulo, dica e erro |
 | `BotaoEnvio` | Botão principal de formulário; não envia duas vezes |
 | `LinkInterno` | Link que mantém o ambiente (demonstração ou empresa) |
 | `Selo` | Estado curto: neutro, positivo, alerta, crítico, info |
-| `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio |
+| `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio. Coluna com `ordenacao` tem botão no título e `aria-sort` |
+| `Paginacao` | Intervalo exibido, total e botões Anterior e Próxima |
 | `Aviso` | Mensagem contextual: informação, alerta, confirmação ou falha. `anunciar` a lê em voz alta |
 | `Botao` | Primário, secundário e discreto |
 | `Estado*` | Carregando, erro com nova tentativa e vazio |
 | `CabecalhoPagina` | Título, descrição e ações |
 | `CartaoGrafico` | Gráfico com alternância para tabela |
+
+## Cadastros
+
+- A lista tem pesquisa, filtros, situação e o botão de criar. O nome abre a ficha.
+- A ficha serve para consultar e editar. Sem permissão, os campos ficam bloqueados e o botão não aparece.
+- Ao enviar com erro, cada campo diz o que corrigir e o foco vai ao primeiro deles. O que foi digitado nunca se perde.
+- Inativar pede confirmação no próprio cartão e explica o efeito.
 
 ## Gráficos
 

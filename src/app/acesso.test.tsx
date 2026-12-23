@@ -4,7 +4,8 @@ import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import type { PerfilAcesso, VinculoEmpresa } from '@/domain/types'
 import { ErroDeAcesso, ErroDeConexao } from '@/repositories/erros'
-import { acessoFalso, administracaoFalsa, autenticacaoFalsa, cadastrosVazios, PESSOA } from '@/test/acesso'
+import { acessoFalso, administracaoFalsa, autenticacaoFalsa, PESSOA } from '@/test/acesso'
+import { cadastroFalso, CLIENTE, gestaoFalsa } from '@/test/cadastros'
 import { renderizar } from '@/test/renderizar'
 
 const ESPERA = { timeout: 5000 }
@@ -182,10 +183,12 @@ describe('empresas', () => {
 
   it('troca de empresa sem levar dados de uma para a outra', async () => {
     const lidas: string[] = []
-    const cliente = (id: string) => ({ id, empresaId: id, nome: `Cliente de ${id}`, tipo: 'pessoa_fisica' as const, cidade: 'Cidade', uf: 'SP' })
     const acesso = {
       ...acessoFalso([vinculo('a', 'Empresa A'), vinculo('b', 'Empresa B')]),
-      cadastros: (id: string) => ({ ...cadastrosVazios, clientes: { listar: async () => { lidas.push(id); return [cliente(id)] }, obterPorId: async () => null } }),
+      gestao: (id: string) => {
+        lidas.push(id)
+        return gestaoFalsa({ clientes: cadastroFalso([{ ...CLIENTE, id, nome: `Cliente de ${id}` }]) })
+      },
     }
     const { router } = renderizar('/empresa/a/clientes', { autenticacao: autenticado(), acesso })
     expect(await screen.findByText('Cliente de a', {}, ESPERA)).toBeInTheDocument()

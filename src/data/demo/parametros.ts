@@ -37,10 +37,10 @@ export const clientes: Cliente[] = (
 
 export const fornecedores: Fornecedor[] = (
   [
-    ['for-01', 'Distribuidora Solar Norte (fictícia)', 'Equipamentos fotovoltaicos'],
-    ['for-02', 'Equipamentos Prisma (fictícia)', 'Equipamentos fotovoltaicos'],
-    ['for-03', 'Projetos & Homologação Delta (fictícia)', 'Engenharia'],
-    ['for-04', 'Ferragens Planalto (fictícia)', 'Ferragens e consumíveis'],
+    ['for-01', 'Distribuidora Solar Norte (fictícia)', 'equipamentos'],
+    ['for-02', 'Equipamentos Prisma (fictícia)', 'equipamentos'],
+    ['for-03', 'Projetos & Homologação Delta (fictícia)', 'engenharia'],
+    ['for-04', 'Ferragens Planalto (fictícia)', 'ferragens'],
   ] as const
 ).map(([id, nome, segmento]) => ({ id, empresaId: EMPRESA_ID, nome, segmento }))
 
@@ -53,40 +53,48 @@ export const equipes: Equipe[] = (
 
 export const funcionarios: Funcionario[] = (
   [
-    ['fun-01', 'Funcionário A (fictício)', 'Encarregado de instalação', 58],
-    ['fun-02', 'Funcionário B (fictício)', 'Eletricista', 46],
-    ['fun-03', 'Funcionário C (fictício)', 'Auxiliar de instalação', 28],
-    ['fun-04', 'Funcionário D (fictício)', 'Almoxarife', null],
+    ['fun-01', 'Funcionário A (fictício)', 'Encarregado de instalação'],
+    ['fun-02', 'Funcionário B (fictício)', 'Eletricista'],
+    ['fun-03', 'Funcionário C (fictício)', 'Auxiliar de instalação'],
+    ['fun-04', 'Funcionário D (fictício)', 'Almoxarife'],
   ] as const
-).map(([id, nome, funcao, custoHora]) => ({ id, empresaId: EMPRESA_ID, nome, funcao, custoHora: custoHora === null ? null : reais(custoHora) }))
+).map(([id, nome, funcao]) => ({ id, empresaId: EMPRESA_ID, nome, funcao }))
 
-/** As mesmas que `privado.criar_empresa` cria no banco. */
+/** As mesmas de `privado.criar_categorias_padrao`, mais as que só a demonstração usa. */
 export const categoriasCusto: CategoriaDeCusto[] = (
   [
-    ['materiais', 'Materiais', 'materiais', 'custo_direto'],
-    ['mao_de_obra', 'Mão de obra', 'mao_de_obra', 'custo_direto'],
-    ['servicos_terceiros', 'Serviços de terceiros', 'servicos_terceiros', 'custo_direto'],
-    ['logistica', 'Logística', 'logistica', 'custo_direto'],
-    ['garantia', 'Garantia', 'pos_obra', 'pos_obra'],
-    ['retrabalho', 'Retrabalho', 'pos_obra', 'pos_obra'],
-    ['manutencao', 'Manutenção', 'pos_obra', 'pos_obra'],
-    ['administrativa', 'Administrativa', 'administrativa', 'despesa_operacional'],
-    ['comercial', 'Comercial', 'comercial', 'despesa_operacional'],
-    ['veiculos', 'Veículos', 'veiculos', 'despesa_operacional'],
-    ['tecnologia', 'Tecnologia', 'tecnologia', 'despesa_operacional'],
+    ['equipamentos', 'Equipamentos', 'materiais', 'custo_direto', 'custo_direto'],
+    ['materiais', 'Materiais', 'materiais', 'custo_direto', 'custo_direto'],
+    ['mao_de_obra', 'Mão de obra', 'mao_de_obra', 'custo_direto', 'custo_direto'],
+    ['engenharia', 'Engenharia', 'servicos_terceiros', 'custo_direto', 'custo_direto'],
+    ['transporte', 'Transporte', 'logistica', 'custo_direto', 'custo_direto'],
+    ['combustivel', 'Combustível', 'logistica', 'custo_direto', 'custo_direto'],
+    ['alimentacao', 'Alimentação', 'logistica', 'custo_direto', 'custo_direto'],
+    ['hospedagem', 'Hospedagem', 'logistica', 'custo_direto', 'custo_direto'],
+    ['comissoes', 'Comissões', 'comercial', 'despesa_operacional', 'despesa_variavel'],
+    ['tributos', 'Tributos', 'tributos', 'tributo', 'despesa_variavel'],
+    ['administrativa', 'Despesas administrativas', 'administrativa', 'despesa_operacional', 'despesa_fixa'],
+    ['financeira', 'Despesas financeiras', 'financeira', 'despesa_operacional', 'despesa_variavel'],
+    ['garantia', 'Garantias', 'pos_obra', 'pos_obra', 'custo_direto'],
+    ['retrabalho', 'Retrabalho', 'pos_obra', 'pos_obra', 'custo_direto'],
+    ['manutencao', 'Manutenção', 'pos_obra', 'pos_obra', 'custo_direto'],
+    ['veiculos', 'Veículos', 'veiculos', 'despesa_operacional', 'despesa_variavel'],
+    ['tecnologia', 'Tecnologia', 'tecnologia', 'despesa_operacional', 'despesa_fixa'],
   ] as const
-).map(([codigo, nome, grupo, natureza]) => ({ id: `cat-${codigo}`, empresaId: EMPRESA_ID, codigo, nome, grupo, natureza }))
+).map(([codigo, nome, grupo, natureza, classificacao]) => ({
+  id: `cat-${codigo}`, empresaId: EMPRESA_ID, codigo, nome, grupo, natureza, classificacao,
+}))
 
 /** Custo da hora da equipe completa. */
 export const CUSTO_HORA_EQUIPE = { 'eq-01': reais(132), 'eq-02': reais(148) } as const
 
 export const materiais: Material[] = (
   [
-    ['mat-modulo', 'MOD-585', 'Módulo fotovoltaico 585 W', 'un', 'gerador', 40],
-    ['mat-inversor', 'INV-10K', 'Inversor string 10 kW', 'un', 'inversor', 4],
-    ['mat-estrutura', 'EST-04', 'Estrutura de fixação para 4 módulos', 'kit', 'estrutura', 30],
-    ['mat-cabo', 'CAB-CC6', 'Cabo solar CC 6 mm²', 'm', 'eletrico', 1500],
-    ['mat-quadro', 'QDP-CA', 'Quadro de proteção CA/CC', 'un', 'eletrico', 3],
+    ['mat-modulo', 'MOD-585', 'Módulo fotovoltaico 585 W', 'un', 'modulos', 40],
+    ['mat-inversor', 'INV-10K', 'Inversor string 10 kW', 'un', 'inversores', 4],
+    ['mat-estrutura', 'EST-04', 'Estrutura de fixação para 4 módulos', 'kit', 'estruturas', 30],
+    ['mat-cabo', 'CAB-CC6', 'Cabo solar CC 6 mm²', 'm', 'cabos', 1500],
+    ['mat-quadro', 'QDP-CA', 'Quadro de proteção CA/CC', 'un', 'string_boxes', 3],
   ] as const
 ).map(([id, codigo, descricao, unidade, classificacao, minimo]) => ({
   id,

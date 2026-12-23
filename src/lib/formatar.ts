@@ -37,3 +37,16 @@ export const formatarMesLongo = (competencia: string) => mesLongo.format(dataDaC
 const dataDoInstante = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 /** Instante ISO 8601 → data no fuso de quem lê. */
 export const formatarInstante = (instante: string) => dataDoInstante.format(new Date(instante))
+
+/** 11 números viram CPF, 14 caracteres viram CNPJ. */
+export const formatarDocumento = (documento: string) => {
+  if (!documento) return AUSENTE
+  return documento.length === 11
+    ? documento.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
+    : documento.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')
+}
+/** Em listas o CPF aparece incompleto: quem consulta reconhece a pessoa sem expor o documento (LGPD). */
+export const formatarDocumentoNaLista = (documento: string) =>
+  documento.length === 11 ? `***.${documento.slice(3, 6)}.${documento.slice(6, 9)}-**` : formatarDocumento(documento)
+export const formatarTelefone = (telefone: string) =>
+  telefone ? telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3') : AUSENTE

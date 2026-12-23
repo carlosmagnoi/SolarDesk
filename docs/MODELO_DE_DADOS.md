@@ -57,8 +57,8 @@ Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_po
 | `Material` | Item de estoque | codigo, descricao, unidade, classificacao, estoqueMinimo |
 | `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
 | `Equipe` | Mão de obra | nome, especialidade |
-| `Funcionario` | Pessoa da empresa | nome, funcao, custoHora |
-| `CategoriaDeCusto` | Classificação dos custos | codigo, nome, grupo, natureza |
+| `Funcionario` | Pessoa da empresa | nome, funcao |
+| `CategoriaDeCusto` | Classificação dos custos | codigo, nome, grupo, natureza, classificacao |
 | `ApontamentoMaoDeObra` | Horas por obra | equipeId, obraId, data, horas, custoHora |
 | `Despesa` | Direta (com obra) ou operacional (sem obra) | obraId, categoria, valor, data, pedidoId |
 | `NotaFiscal` | Documento fiscal | tipo, numero, itens, rateios, tributos, status de validação |
@@ -68,6 +68,20 @@ Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_po
 | `Garantia` | Cobertura contada da conclusão da obra | obraId, cobertura, inicio, fim |
 
 A **receita** não é uma entidade própria: faturamento é a `NotaFiscal` de saída, e recebimento é a baixa do título a receber.
+
+## Fichas dos cadastros
+
+As entidades acima são o que os cálculos e as listas usam. A ficha completa, que só a tela de cadastro lê e grava, tem tipo próprio em `src/domain/types/cadastros.ts`. Nela, texto não informado é `''`, e o banco guarda nulo.
+
+| Tipo | Papel |
+| --- | --- |
+| `FichaCliente`, `FichaFornecedor`, `FichaFuncionario`, `FichaMaterial`, `FichaCategoria` | Campos editáveis de cada cadastro |
+| `Remuneracao` | Valores de uma pessoa, com permissão própria (RN-23) |
+| `Interacao` | Contato com o cliente: tipo, data e descrição (RN-22) |
+| `CodigoNoFornecedor` | Código e descrição que um fornecedor usa para um material (RN-25) |
+| `ConsultaCadastro` | Pesquisa, filtros, ordem e página de uma lista |
+
+`Remuneracao`, `Interacao` e `CodigoNoFornecedor` existem só no banco: a demonstração é uma consulta sem gravação e não tem dados fictícios deles. A formação de equipes não tem tabela: a pessoa já tem função, especialidade e a chave composta que a futura `equipes` usará.
 
 ## Entidade derivada: `LancamentoCusto`
 

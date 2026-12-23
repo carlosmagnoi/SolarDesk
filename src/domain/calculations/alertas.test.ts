@@ -40,7 +40,7 @@ describe('RN-16: central de alertas', () => {
 
   it('compara o saldo com o mínimo do material', () => {
     const material = (id: string, minimo: number): Material => ({
-      id, empresaId: 'e', codigo: id, descricao: id, unidade: 'un', classificacao: 'eletrico', estoqueMinimo: milesimos(minimo),
+      id, empresaId: 'e', codigo: id, descricao: id, unidade: 'un', classificacao: 'cabos', estoqueMinimo: milesimos(minimo),
     })
     const entrada = (materialId: string): MovimentoEstoque => ({
       id: materialId, empresaId: 'e', materialId, tipo: 'entrada', data: HOJE, quantidade: milesimos(5_000), custoUnitario: centavos(1),

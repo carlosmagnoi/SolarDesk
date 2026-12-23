@@ -5,13 +5,9 @@ import { CampoTexto } from '@/components/ui/CampoTexto'
 import { type ErrosEmpresa, normalizarEmpresa, validarEmpresa } from '@/domain/calculations/acesso'
 import type { DadosEmpresa, RegimeTributario } from '@/domain/types'
 import { useEnvio } from '@/hooks/useEnvio'
+import { UFS } from '@/lib/ufs'
 import { AvisoDeFalha } from '@/modules/acesso/AvisoDeFalha'
 import { REGIME_TRIBUTARIO } from '@/modules/rotulos'
-
-const UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS',
-  'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-]
 
 interface Props {
   inicial: DadosEmpresa

@@ -103,11 +103,32 @@ Margem líquida = resultado ÷ receita líquida
 
 **RN-15 — Só nota validada alimenta o sistema.** Nota de entrada pendente, em conferência ou divergente fica no histórico, mas não movimenta estoque, não gera título e não aproveita crédito.
 
+## Cadastros
+
+**RN-22 — Inativar, e não excluir.** Cliente, fornecedor, pessoa, material e categoria não têm exclusão na tela. Inativar retira o registro das listas e das novas escolhas, e o histórico ligado a ele continua. O banco recusa excluir o que está em uso. O histórico de relacionamento com o cliente só cresce: correção é um novo registro. O grupo de uma categoria não muda depois de criado, porque mudaria resultados passados.
+
+**RN-23 — Valores de mão de obra são restritos.** Diária, hora, valor por módulo, salário mensal, encargos e benefícios ficam separados da ficha da pessoa. Direção e financeiro leem; só a direção altera. Campo vazio é "não informado", diferente de zero. Encargos (percentual) e benefícios (valor mensal) são informados pela empresa: o sistema não sugere percentual legal (RN-07) e não calcula folha de pagamento.
+
+**RN-24 — Classificação da categoria de custo.** Cada categoria tem um grupo, que define a linha do resultado (RN-09), e uma classificação gerencial.
+
+| Grupo | Linha do resultado | Classificações aceitas |
+| --- | --- | --- |
+| Materiais, mão de obra, serviços de terceiros, logística | Custo direto | Custo direto, custo indireto |
+| Pós-obra | Pós-obra | Custo direto, custo indireto |
+| Administrativa, comercial, veículos, tecnologia, financeira | Despesa operacional | Despesa fixa, despesa variável, custo indireto |
+| Tributos | Tributo | Despesa fixa, despesa variável, custo indireto |
+
+A classificação é uma leitura à parte e nunca muda a linha do resultado. A categoria "Tributos" tem natureza própria e não soma nas despesas: devido e pago vêm da apuração (RN-06).
+
+**RN-25 — Identificação de fornecedor e material.** Na empresa, o CNPJ do fornecedor e o código interno do material são únicos; fornecedor sem CNPJ não repete o nome. Cada código usado por um fornecedor aponta para um único material, e um material pode ter vários códigos. A futura leitura de notas usará essas chaves e exigirá conferência antes de criar qualquer registro.
+
+O material não tem campo de saldo nem de custo. O saldo virá só das movimentações (RN-03), e o custo, das compras, uma a uma, sem sobrescrever o histórico.
+
 ## Empresas e acesso
 
 **RN-18 — Isolamento entre empresas.** Todo registro pertence a uma única empresa, que nunca muda. Nenhuma empresa lê, altera, exclui ou referencia registros de outra. Quem garante é o banco, e não a interface. Uma pessoa pode participar de várias empresas, com um perfil em cada uma; empresa suspensa ou vínculo inativo bloqueiam o acesso imediatamente.
 
-**RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo. A tela mostra só os módulos do perfil, por clareza; quem autoriza é o banco. Dashboard, relatórios e módulos financeiros aparecem para direção, financeiro e contador.
+**RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo. A tela mostra só os módulos do perfil, por clareza; quem autoriza é o banco. Um teste compara a matriz da tela com a do banco. Dashboard, relatórios e módulos financeiros aparecem para direção, financeiro e contador.
 
 **RN-20 — Cadastro de empresa.** Quem tem e-mail confirmado cadastra a empresa e se torna proprietário na mesma transação: ou tudo é gravado, ou nada. Razão social, CNPJ válido (numérico ou alfanumérico), município e estado são obrigatórios. Cada pessoa pode ser proprietária de até cinco empresas e não repete o mesmo CNPJ. Se o CNPJ já for de outra pessoa, o cadastro segue, sem revelar isso nem dar acesso à outra empresa. O regime tributário é informativo e não aciona cálculo (RN-07).
 

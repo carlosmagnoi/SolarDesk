@@ -37,6 +37,16 @@ const NovaSenha = lazy(() => import('@/pages/acesso/NovaSenha'))
 const Empresas = lazy(() => import('@/pages/empresas/Empresas'))
 const NovaEmpresa = lazy(() => import('@/pages/empresas/NovaEmpresa'))
 
+/** Fichas dos cadastros: criação em `<rota>/novo` e registro em `<rota>/<id>`. */
+const fichas: { modulo: ModuloId; rota: string; Pagina: ComponentType }[] = [
+  { modulo: 'clientes', rota: 'clientes', Pagina: lazy(() => import('@/pages/cadastros/Cliente')) },
+  { modulo: 'compras', rota: 'compras/fornecedores', Pagina: lazy(() => import('@/pages/cadastros/Fornecedor')) },
+  { modulo: 'mao-de-obra', rota: 'mao-de-obra/pessoas', Pagina: lazy(() => import('@/pages/cadastros/Pessoa')) },
+  { modulo: 'estoque', rota: 'estoque/materiais', Pagina: lazy(() => import('@/pages/cadastros/Material')) },
+  { modulo: 'configuracoes', rota: 'configuracoes/categorias', Pagina: lazy(() => import('@/pages/cadastros/Categoria')) },
+]
+const Categorias = lazy(() => import('@/pages/cadastros/Categorias'))
+
 function Raiz() {
   return (
     <Suspense fallback={<div className="mx-auto max-w-3xl p-6"><EstadoCarregando rotulo="Carregando página" /></div>}>
@@ -46,14 +56,22 @@ function Raiz() {
 }
 
 /** As mesmas páginas servem à demonstração e às empresas; o que muda é o ambiente em volta. */
-const rotasDosModulos: RouteObject[] = [
+const rotasDosModulos = (extras: RouteObject[] = []): RouteObject[] => [
   ...modulos.map(({ id, rota }): RouteObject => {
     const Pagina = paginas[id]
     const element = <RotaModulo modulo={id}><Pagina /></RotaModulo>
     return rota === '/' ? { index: true, element } : { path: rota.slice(1), element }
   }),
   { path: 'obras/:obraId', element: <RotaModulo modulo="obras"><ObraDetalhe /></RotaModulo> },
+  ...extras,
   { path: '*', element: <NaoEncontrada /> },
+]
+/** Só em uma empresa real: a demonstração não grava nada. */
+const rotasDosCadastros: RouteObject[] = [
+  { path: 'configuracoes/categorias', element: <RotaModulo modulo="configuracoes"><Categorias /></RotaModulo> },
+  ...fichas.flatMap(({ modulo, rota, Pagina }) => [`${rota}/novo`, `${rota}/:registroId`].map((path): RouteObject => (
+    { path, element: <RotaModulo modulo={modulo}><Pagina key={path} /></RotaModulo> }
+  ))),
 ]
 
 export const rotas: RouteObject[] = [
@@ -61,7 +79,7 @@ export const rotas: RouteObject[] = [
     element: <Raiz />,
     errorElement: <ErroDaAplicacao />,
     children: [
-      { path: '/demo', element: <AmbienteDemo />, children: rotasDosModulos },
+      { path: '/demo', element: <AmbienteDemo />, children: rotasDosModulos() },
       {
         element: <ProvedorSessao />,
         children: [
@@ -92,7 +110,7 @@ export const rotas: RouteObject[] = [
                   { path: '/empresas/nova', element: <NovaEmpresa /> },
                 ],
               },
-              { path: '/empresa/:empresaId', element: <AmbienteEmpresa />, children: rotasDosModulos },
+              { path: '/empresa/:empresaId', element: <AmbienteEmpresa />, children: rotasDosModulos(rotasDosCadastros) },
             ],
           },
         ],

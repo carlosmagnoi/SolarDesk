@@ -2,11 +2,11 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** os arquivos 1 a 4 foram executados no projeto do Supabase em 23/12/2026, com as nove conferências em `OK`. Não os execute de novo nesse projeto. **Faltam os arquivos 5 e 6** e a [configuração da autenticação](#configurar-a-autenticação), que precisam vir antes da publicação da fase 2.2.
+> **Situação:** os arquivos 1 a 6 foram executados no projeto do Supabase em 23/12/2026, com as 17 conferências em `OK`. Não os execute de novo nesse projeto. **Falta o arquivo 7**, que precisa vir antes da publicação da fase 2.3: sem ele, as telas de cadastro mostram erro ao carregar.
 
 ## Como executar no Supabase
 
-Nenhum script apaga ou altera tabelas existentes. Cada migration é uma transação: se algo falhar, nada dela é gravado.
+Nenhum script apaga tabelas ou registros. Cada migration é uma transação: se algo falhar, nada dela é gravado.
 
 1. **Desligue a tradução automática do navegador** na página do Supabase: ela altera o código colado no editor.
 2. **Execute as migrations, nesta ordem.** Em **SQL Editor → New query**, cole o conteúdo inteiro de um arquivo, clique em **Run**, espere "Success" e só então passe ao próximo, em uma nova consulta:
@@ -19,9 +19,10 @@ Nenhum script apaga ou altera tabelas existentes. Cada migration é uma transaç
    | 4 | `20261223190300_criacao_de_empresa.sql` | Função administrativa que cria uma empresa |
    | 5 | `20261223200000_autenticacao_e_empresas.sql` | Dados cadastrais da empresa, cadastro pela própria pessoa, convites |
    | 6 | `20261223200100_logotipos.sql` | Espaço privado para logotipos. Sem ele, só o envio do logotipo não funciona |
+   | 7 | `20261223210000_cadastros_fundamentais.sql` | Campos novos dos cadastros, histórico de clientes, valores de mão de obra, códigos nos fornecedores, 15 categorias |
 
-   O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS.
-3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas) e `supabase/verificacao/conferir_autenticacao.sql` (oito linhas). Eles só leem, e todas as linhas devem dizer `OK`.
+   O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS. No arquivo 7, o aviso de operação destrutiva se deve a comandos `drop`: eles trocam listas de valores aceitos e refazem a coluna `natureza`, que é calculada. Nenhum dado digitado se perde.
+3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas) e `supabase/verificacao/conferir_cadastros.sql` (sete linhas). Eles só leem, e todas as linhas devem dizer `OK`.
 4. **Confira os esquemas expostos.** Nas configurações da **Data API**, deixe `public` e nunca acrescente `privado`.
 5. **Confira o acesso sem login.** Execute `npm run diagnostico`, ou veja a tarefa "Conexão com o Supabase" no GitHub Actions.
 
@@ -59,6 +60,14 @@ Os dois caminhos criam a empresa, o vínculo de proprietário e onze categorias 
 - O Supabase não libera mais tabelas novas à API automaticamente ([mudança de 2026](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)): o `grant` explícito é obrigatório.
 - Ao adotar a Supabase CLI, marque as migrations executadas à mão com `supabase migration repair --status applied <versão>`.
 
+### O que o arquivo 7 faz com o que já existe
+
+- **Site publicado:** a versão anterior continua funcionando depois dele. Por isso, execute-o antes de publicar a nova.
+- **Categorias:** cada empresa recebe as que faltam das 15 iniciais. As 11 antigas e os nomes alterados continuam; uma empresa anterior fica com 20 e pode inativar as que não usa.
+- **Fornecedores:** o segmento era texto livre e vira uma lista. O texto antigo vai para as observações.
+- **Custo da hora:** passa de `funcionarios.custo_hora` para `remuneracoes.valor_hora`, e a API deixa de alcançar a coluna antiga.
+- **Materiais:** as quatro classificações antigas viram as novas; `eletrico` vira `diversos`.
+
 ## Modelo
 
 ```mermaid
@@ -75,6 +84,10 @@ erDiagram
   empresas ||--o{ eventos_auditoria : registra
   clientes ||--o{ obras : "mesma empresa"
   empresas ||--o{ convites : autoriza
+  clientes ||--o{ interacoes_cliente : "mesma empresa"
+  funcionarios ||--o| remuneracoes : "mesma empresa"
+  materiais ||--o{ materiais_fornecedores : "mesma empresa"
+  fornecedores ||--o{ materiais_fornecedores : "mesma empresa"
   membros_empresa |o--o| funcionarios : "mesma empresa"
 ```
 
@@ -84,18 +97,22 @@ erDiagram
 | profiles | `usuarios` | nome |
 | company_members | `membros_empresa` | empresa_id, usuario_id, perfil, ativo |
 | invitations | `convites` | empresa_id, email, perfil, expira_em, aceito_em |
-| customers | `clientes` | nome, tipo, documento, email, telefone, cidade, uf, ativo |
-| suppliers | `fornecedores` | nome, segmento, documento, email, telefone, ativo |
+| customers | `clientes` | tipo, nome, nome_fantasia, documento, email, telefone, whatsapp, cep, endereco, cidade, uf, observacoes, ativo |
+| suppliers | `fornecedores` | nome, nome_fantasia, documento, inscricao_estadual, segmento, contato, email, telefone, whatsapp, cep, endereco, cidade, uf, condicoes_pagamento, observacoes, ativo |
 | projects | `obras` | codigo, nome, cliente_id, status, potencia_wp, cidade, uf, datas |
-| products | `materiais` | codigo, descricao, unidade, classificacao, estoque_minimo, ativo |
-| employees | `funcionarios` | usuario_id, nome, funcao, custo_hora, ativo |
-| cost_categories | `categorias_custo` | codigo, nome, grupo, natureza (derivada), ativa |
+| products | `materiais` | codigo, descricao, classificacao, fabricante, modelo, unidade, ncm, especificacoes, estoque_minimo, ativo |
+| employees | `funcionarios` | usuario_id, nome, tipo_contratacao, funcao, especialidade, telefone, whatsapp, email, observacoes, ativo |
+| cost_categories | `categorias_custo` | codigo, nome, grupo, natureza (derivada), classificacao, ativa |
+| histórico do cliente | `interacoes_cliente` | cliente_id, tipo, descricao, ocorrido_em |
+| valores de mão de obra | `remuneracoes` | funcionario_id, valor_diaria, valor_hora, valor_modulo, salario_mensal, encargos, beneficios_mensais |
+| código no fornecedor | `materiais_fornecedores` | material_id, fornecedor_id, codigo, descricao |
 | audit_logs | `eventos_auditoria` | usuario_id, tabela, registro_id, operacao, antes, depois |
 
 Todas têm `id uuid` e `criado_em`. Exceto a auditoria, todas têm `atualizado_em`. As tabelas da empresa têm `empresa_id`, e quase todas, `criado_por`.
 
 - **Relacionamento entre empresas é impossível.** As chaves estrangeiras são compostas: `obras (empresa_id, cliente_id)` aponta para `clientes (empresa_id, id)`. Vale até para quem ignora o RLS.
 - **Precisão.** Dinheiro em centavos e quantidade em milésimos, sempre `bigint` (RN-10).
+- **Pesquisa.** Os cinco cadastros têm a coluna `busca`, calculada pelo banco sem acentos e em minúsculas por `privado.normalizar`. Ela não entra na auditoria.
 - **Exclusão restrita.** Registro em uso não é apagado; prefira `ativo = false`.
 - **`criado_por` e o autor da auditoria não são chaves estrangeiras**, para que o histórico sobreviva à exclusão do usuário.
 - **Obra sem contrato.** O vínculo ficará em `contratos.obra_id`, quando essa tabela existir.
@@ -142,13 +159,25 @@ L = ler, C = criar, A = atualizar, E = excluir.
 | Instalador | L | ² | — | — | L | L | — | — | — |
 | Contador | L | ² | L | L | L | L | L | L | — |
 
+Tabelas ligadas aos cadastros:
+
+| Perfil | Histórico de clientes | Valores de mão de obra | Códigos nos fornecedores |
+| --- | --- | --- | --- |
+| Proprietário e administrador | LC | LCA | LCE |
+| Financeiro | LC | L | L |
+| Comercial | LC | — | — |
+| Gestor de obras | L | — | L |
+| Almoxarife | — | — | LCE |
+| Instalador | — | — | — |
+| Contador | — | — | L |
+
 ¹ Exceto vínculos de proprietário e administrador, que só o proprietário gerencia. ² Vê só o próprio vínculo. Ninguém altera ou remove o próprio. ³ A entrada é só por convite; a direção cria e cancela convites, com o mesmo limite da nota ¹.
 
-Quem lê funcionários vê também o custo da hora. Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
+O RLS protege linhas, e não colunas. Por isso os valores ficam em tabela própria: quem lê funcionários não vê quanto ganham (RN-23). Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
 
 ### Auditoria
 
-Gravada por gatilho em empresas, membros, convites, cadastros e obras. Só a direção lê. `UPDATE`, `DELETE` e `TRUNCATE` são recusados para todos. O limite é o administrador do banco, que pode desativar gatilhos: a senha do banco e o acesso ao painel precisam ficar restritos.
+Gravada por gatilho em empresas, membros, convites, cadastros, tabelas ligadas a eles e obras. Só a direção lê. `UPDATE`, `DELETE` e `TRUNCATE` são recusados para todos. O limite é o administrador do banco, que pode desativar gatilhos: a senha do banco e o acesso ao painel precisam ficar restritos.
 
 Os registros copiam dados pessoais dos cadastros. O prazo de guarda e o atendimento a pedidos de exclusão pela LGPD estão em aberto no [roadmap](./ROADMAP.md).
 
@@ -170,8 +199,30 @@ Os módulos futuros se ligam à obra sem mudar o que existe. Cada tabela terá `
 
 `categorias_custo.grupo` usa os mesmos códigos dos cálculos atuais. A empresa cria categorias livres dentro de um grupo sem afetar as fórmulas.
 
+### Preparação para a leitura fiscal
+
+O leitor não existe. O que os cadastros já deixam pronto para ele:
+
+| Dado do XML | Onde será procurado |
+| --- | --- |
+| CNPJ do emitente | `fornecedores (empresa_id, documento)`, único |
+| Código do produto (`cProd`) | `materiais_fornecedores (empresa_id, fornecedor_id, codigo)`, único |
+| Descrição do produto | `materiais_fornecedores.descricao` e `materiais.busca`, como sugestão |
+| NCM e unidade | `materiais.ncm` e `materiais.unidade`, para acusar divergência |
+| Preço por fornecedor e data | Itens das compras, em tabela futura: cada compra é uma linha, sem sobrescrever a anterior |
+| Obra de destino | Rateio (RN-04) e movimentação de estoque (RN-03) |
+
+Material ou fornecedor não encontrado será uma sugestão a conferir, nunca um registro criado sozinho.
+
+### Dados pessoais (LGPD)
+
+- Só nome, município e estado do cliente são obrigatórios. De quem trabalha na empresa não se pede CPF, endereço nem data de nascimento.
+- A lista mostra o CPF parcialmente e não busca observações, e-mail e endereço.
+- O termo pesquisado, que pode ser um nome ou CPF, não vai para o endereço da página.
+- Os campos de observação avisam para não registrar dados sensíveis.
+
 ## Testes
 
-`npm test` aplica as migrations em um PostgreSQL em memória (PGlite) e verifica integridade, isolamento, visitante sem login, os 48 cruzamentos de perfil e cadastro nas quatro operações, elevação de privilégios e auditoria.
+`npm test` aplica as migrations em um PostgreSQL em memória (PGlite) e verifica integridade, isolamento, visitante sem login, os cruzamentos de perfil e cadastro nas quatro operações, elevação de privilégios e auditoria.
 
-O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma tabela, não executa as funções e que o esquema `privado` não está exposto. Na fase 2.2, o fluxo completo e o isolamento entre duas empresas foram testados com os serviços do Supabase (banco, autenticação, API e arquivos) executados localmente, com dados fictícios. No projeto real, o teste com duas contas fica para depois da configuração.
+O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma tabela, não executa as funções e que o esquema `privado` não está exposto. Na fase 2.3, os cadastros também foram testados assim, pela API e pelo navegador. O arquivo 7 é testado ainda sobre um banco que já tem registros. Na fase 2.2, o fluxo completo e o isolamento entre duas empresas foram testados com os serviços do Supabase (banco, autenticação, API e arquivos) executados localmente, com dados fictícios. No projeto real, o teste com duas contas fica para depois da configuração.

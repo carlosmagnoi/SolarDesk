@@ -41,7 +41,7 @@ export const modulos: Modulo[] = [
     id: 'clientes', titulo: 'Clientes', rota: '/clientes', icone: Users, grupo: 'Comercial',
     descricao: 'Quem contratou a empresa e quanto cada cliente representa.',
     perfis: ['financeiro', 'comercial', 'gestor_obras', 'contador'],
-    previsto: { fase: 2, itens: ['Cadastro e edição', 'Contatos e endereços de instalação', 'Histórico de relacionamento'] },
+    previsto: { fase: 3, itens: ['Propostas, contratos e obras na ficha', 'Endereços de instalação'] },
   },
   {
     id: 'comercial', titulo: 'Propostas e contratos', rota: '/comercial', icone: Handshake, grupo: 'Comercial',
@@ -59,7 +59,7 @@ export const modulos: Modulo[] = [
     id: 'mao-de-obra', titulo: 'Mão de obra', rota: '/mao-de-obra', icone: Clock, grupo: 'Operacional',
     descricao: 'Horas de equipe apropriadas a cada obra.',
     perfis: ['financeiro', 'gestor_obras', 'contador'],
-    previsto: { fase: 3, itens: ['Apontamento em campo pelo celular', 'Composição do custo da hora', 'Metas de produtividade'] },
+    previsto: { fase: 3, itens: ['Formação de equipes', 'Apontamento em campo pelo celular', 'Composição do custo da hora'] },
   },
   {
     id: 'estoque', titulo: 'Materiais e estoque', rota: '/estoque', icone: Package, grupo: 'Operacional',
@@ -107,7 +107,7 @@ export const modulos: Modulo[] = [
     id: 'configuracoes', titulo: 'Configurações', rota: '/configuracoes', icone: Settings, grupo: 'Administração',
     descricao: 'Empresa, equipe, aparência e conexão com o banco de dados.',
     perfis: ['financeiro', 'comercial', 'gestor_obras', 'almoxarife', 'instalador', 'contador'],
-    previsto: { fase: 2, itens: ['Categorias de custo', 'Prazos dos alertas', 'Consulta da auditoria'] },
+    previsto: { fase: 3, itens: ['Envio do convite por e-mail', 'Prazos dos alertas', 'Consulta da auditoria'] },
   },
 ]
 

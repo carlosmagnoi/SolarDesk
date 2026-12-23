@@ -1,5 +1,8 @@
 import type { Coluna } from '@/components/ui/Tabela'
+import { useAmbiente } from '@/hooks/ambiente'
 import { formatarMoeda } from '@/lib/formatar'
+import { ListaDeClientes } from '@/modules/cadastros/Clientes'
+import { PaginaDeCadastro } from '@/modules/cadastros/PaginaDeCadastro'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import type { Servicos } from '@/services'
 
@@ -14,7 +17,7 @@ const colunas: Coluna<Linha>[] = [
   { titulo: 'Valor contratado', celula: (linha) => formatarMoeda(linha.valor), numerica: true },
 ]
 
-export default function Clientes() {
+function Demonstracao() {
   return (
     <PaginaConsulta
       modulo="clientes" buscar={buscar} tituloTabela="Carteira de clientes" colunas={colunas} chave={(linha) => linha.cliente.id}
@@ -23,5 +26,17 @@ export default function Clientes() {
         { rotulo: 'Com mais de um contrato', valor: String(dados.recorrentes) },
       ]}
     />
+  )
+}
+
+export default function Clientes() {
+  if (useAmbiente().tipo === 'demo') return <Demonstracao />
+  return (
+    <PaginaDeCadastro
+      modulo="clientes" recurso="clientes" rota="/clientes" rotuloNovo="Novo cliente"
+      descricao="Pessoas e empresas que contratam, com contatos e histórico de relacionamento."
+    >
+      <ListaDeClientes />
+    </PaginaDeCadastro>
   )
 }

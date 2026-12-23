@@ -1,6 +1,9 @@
 import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { Coluna } from '@/components/ui/Tabela'
+import { useAmbiente } from '@/hooks/ambiente'
 import { AUSENTE, formatarData, formatarMoeda, formatarMoedaCompacta } from '@/lib/formatar'
+import { ListaDeFornecedores } from '@/modules/cadastros/Fornecedores'
+import { PaginaDeCadastro } from '@/modules/cadastros/PaginaDeCadastro'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import { CATEGORIA_CUSTO, STATUS_PEDIDO } from '@/modules/rotulos'
 import { SeloStatus } from '@/modules/SeloStatus'
@@ -21,7 +24,7 @@ const colunas: Coluna<Linha>[] = [
   { titulo: 'Comprometido', celula: ({ comprometido }) => (comprometido === null ? AUSENTE : formatarMoeda(comprometido)), numerica: true },
 ]
 
-export default function Compras() {
+function Demonstracao() {
   return (
     <PaginaConsulta
       modulo="compras" buscar={buscar} tituloTabela="Pedidos de compra" colunas={colunas} chave={(linha) => linha.pedido.id}
@@ -31,5 +34,17 @@ export default function Compras() {
         { rotulo: 'Fornecedores', valor: String(dados.fornecedores) },
       ]}
     />
+  )
+}
+
+export default function Compras() {
+  if (useAmbiente().tipo === 'demo') return <Demonstracao />
+  return (
+    <PaginaDeCadastro
+      modulo="compras" recurso="fornecedores" rota="/compras/fornecedores" rotuloNovo="Novo fornecedor"
+      descricao="De quem a empresa compra. Os pedidos de compra ainda não estão disponíveis."
+    >
+      <ListaDeFornecedores />
+    </PaginaDeCadastro>
   )
 }

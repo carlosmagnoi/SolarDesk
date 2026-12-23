@@ -19,10 +19,11 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 
 ## Limites de escopo
 
-- Fase atual: **2.2 — autenticação e empresas** (login, cadastro de empresas, convites e perfis; módulos operacionais somente leitura). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
-- Não crie cadastros operacionais, novas tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Fase atual: **2.3 — cadastros** (clientes, fornecedores, mão de obra, materiais e categorias de custo; obras, compras, estoque, fiscal e financeiro somente leitura). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Não crie novos cadastros, tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
+- Cadastro não tem exclusão, só inativação (RN-22). Saldo e custo de material nunca são digitados (RN-25).
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
 - Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
 
@@ -36,7 +37,7 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 - TypeScript estrito, sem `any`. Sem `console.log`.
 - Nova regra ou fórmula: teste com o código RN e atualização de `REGRAS_DE_NEGOCIO.md` no mesmo commit.
 - Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
-- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu (por departamento) e rotas derivam dele. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
+- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu (por departamento) e rotas derivam dele. Cadastro novo reutiliza `ListaDeCadastro` e `FichaDeCadastro`. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
 - Nova dependência só com justificativa em `ARQUITETURA.md`.
 
 ## Banco de dados

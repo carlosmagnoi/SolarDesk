@@ -1,6 +1,7 @@
 import type { Entidade } from '@/domain/types'
 import type { AcessoEmpresas, RepositorioLeitura } from '../contratos'
 import { ErroDeConexao } from '../erros'
+import { criarGestaoSupabase } from './cadastros'
 import type { ClienteSupabase } from './cliente'
 import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
 import {
@@ -11,7 +12,7 @@ import {
 const LINHAS_POR_PAGINA = 1000
 
 /**
- * Leitura dos cadastros reais. Usa um cliente com a sessão da pessoa: sem login, o banco nega tudo.
+ * Acesso aos cadastros reais. Usa um cliente com a sessão da pessoa: sem login, o banco nega tudo.
  */
 export function criarAcessoSupabase(obterCliente: () => Promise<ClienteSupabase>): AcessoEmpresas {
   function leitura<Linha, T extends Entidade>(mapa: Mapeamento<Linha, T>, empresaId: string): RepositorioLeitura<T> {
@@ -73,5 +74,6 @@ export function criarAcessoSupabase(obterCliente: () => Promise<ClienteSupabase>
       categoriasCusto: leitura(CATEGORIAS_CUSTO, empresaId),
       obras: leitura(OBRAS, empresaId),
     }),
+    gestao: (empresaId) => criarGestaoSupabase(obterCliente, empresaId),
   }
 }
