@@ -14,8 +14,8 @@ Cada regra tem um código estável (RN-xx), usado em testes e comentários. Muda
 | Comprometido | Para cada pedido aprovado: `max(0, valor do pedido − realizado vinculado ao pedido)` | `PedidoCompra` |
 | Realizado | Soma dos lançamentos de custo da obra | `LancamentoCusto` |
 
-- Projetado = realizado + comprometido.
-- Obra acima do orçamento: projetado > previsto. O alerta vale antes de o dinheiro sair.
+- Assumido = realizado + comprometido. Não é uma previsão de custo final: horas e despesas futuras ainda sem pedido não aparecem nele.
+- Obra acima do orçamento: assumido > previsto. O alerta vale antes de o dinheiro sair.
 - Pedido encerrado ou cancelado não gera compromisso. O saldo do pedido diminui conforme o custo é realizado, então o mesmo valor nunca aparece nos dois estágios.
 
 **RN-03 — Compra não é consumo.** Receber material aumenta o estoque; não gera custo de obra. O custo nasce na saída do estoque para a obra (`MovimentoEstoque` do tipo `saida_obra`), pela quantidade consumida e pelo custo unitário registrado no movimento. Devolução da obra gera custo negativo.
@@ -99,3 +99,5 @@ Margem líquida = resultado ÷ receita líquida
 - Nota de entrada gera título a pagar; o consumo gera custo. São fatos diferentes e nunca se somam no mesmo indicador.
 
 **RN-14 — Nota cancelada** não entra em faturamento, tributos nem títulos, mas permanece no histórico.
+
+**RN-15 — Só nota validada alimenta o sistema.** Nota de entrada pendente, em conferência ou divergente fica no histórico, mas não movimenta estoque, não gera título e não aproveita crédito.

@@ -1,0 +1,207 @@
+import type { Centavos, Competencia, DataISO, Entidade, Milesimos } from './base'
+
+export interface Cliente extends Entidade {
+  nome: string
+  tipo: 'pessoa_fisica' | 'pessoa_juridica'
+  cidade: string
+  uf: string
+}
+
+export interface Contrato extends Entidade {
+  numero: string
+  clienteId: string
+  obraId: string
+  valor: Centavos
+  dataAssinatura: DataISO
+  status: 'vigente' | 'encerrado' | 'cancelado'
+}
+
+export type StatusObra = 'planejada' | 'em_andamento' | 'concluida' | 'cancelada'
+
+export interface Obra extends Entidade {
+  /** Identificador legível e único, como OB-2026-001 (RN-01). */
+  codigo: string
+  nome: string
+  clienteId: string
+  contratoId: string
+  status: StatusObra
+  potenciaWp: number
+  cidade: string
+  uf: string
+  dataInicio: DataISO
+  dataPrevistaConclusao: DataISO
+  dataConclusao: DataISO | null
+}
+
+export type CategoriaCusto =
+  | 'materiais'
+  | 'mao_de_obra'
+  | 'servicos_terceiros'
+  | 'logistica'
+  | 'pos_obra'
+
+export interface ItemOrcamento extends Entidade {
+  obraId: string
+  categoria: CategoriaCusto
+  valorPrevisto: Centavos
+}
+
+export interface Fornecedor extends Entidade {
+  nome: string
+  segmento: string
+}
+
+export interface PedidoCompra extends Entidade {
+  numero: string
+  fornecedorId: string
+  obraId: string
+  categoria: CategoriaCusto
+  data: DataISO
+  /** Custo esperado, líquido de tributos recuperáveis. */
+  valor: Centavos
+  status: 'rascunho' | 'aprovado' | 'encerrado' | 'cancelado'
+}
+
+export interface Material extends Entidade {
+  codigo: string
+  descricao: string
+  unidade: 'un' | 'm' | 'kit'
+  classificacao: 'gerador' | 'inversor' | 'estrutura' | 'eletrico'
+}
+
+export interface MovimentoEstoque extends Entidade {
+  materialId: string
+  tipo: 'entrada' | 'saida_obra' | 'devolucao_obra'
+  data: DataISO
+  quantidade: Milesimos
+  /** Líquido de tributos recuperáveis. */
+  custoUnitario: Centavos
+  /** Obrigatório em saída e devolução. */
+  obraId: string | null
+  pedidoId: string | null
+  notaFiscalId: string | null
+}
+
+export interface Equipe extends Entidade {
+  nome: string
+  especialidade: string
+}
+
+export interface ApontamentoMaoDeObra extends Entidade {
+  equipeId: string
+  obraId: string
+  data: DataISO
+  horas: Milesimos
+  custoHora: Centavos
+}
+
+export type CategoriaDespesa =
+  | 'servicos_terceiros'
+  | 'logistica'
+  | 'administrativa'
+  | 'comercial'
+  | 'veiculos'
+  | 'tecnologia'
+
+export interface Despesa extends Entidade {
+  descricao: string
+  categoria: CategoriaDespesa
+  data: DataISO
+  valor: Centavos
+  /** null = despesa operacional da empresa. */
+  obraId: string | null
+  pedidoId: string | null
+}
+
+export interface ItemNotaFiscal {
+  descricao: string
+  /** null enquanto o produto não for classificado. */
+  materialId: string | null
+  quantidade: Milesimos
+  valorUnitario: Centavos
+  valorTotal: Centavos
+}
+
+export interface RateioNotaFiscal {
+  /** null = estoque geral. */
+  obraId: string | null
+  valor: Centavos
+}
+
+export type StatusValidacao = 'pendente' | 'em_conferencia' | 'validada' | 'divergente'
+
+export interface NotaFiscal extends Entidade {
+  tipo: 'entrada' | 'saida'
+  serie: string
+  numero: string
+  emissao: DataISO
+  /** Fornecedor na entrada; null na saída. */
+  fornecedorId: string | null
+  /** Cliente na saída; null na entrada. */
+  clienteId: string | null
+  situacao: 'autorizada' | 'cancelada'
+  statusValidacao: StatusValidacao
+  observacaoValidacao: string | null
+  itens: ItemNotaFiscal[]
+  rateios: RateioNotaFiscal[]
+  valorTotal: Centavos
+  tributosDestacados: Centavos
+  tributosRecuperaveis: Centavos
+}
+
+export interface Baixa {
+  data: DataISO
+  valor: Centavos
+}
+
+export type OrigemTitulo = 'nota_fiscal' | 'despesa' | 'folha' | 'tributo' | 'chamado'
+
+export interface TituloFinanceiro extends Entidade {
+  tipo: 'pagar' | 'receber'
+  descricao: string
+  origem: { tipo: OrigemTitulo; id: string }
+  parcela: number
+  valor: Centavos
+  vencimento: DataISO
+  baixas: Baixa[]
+}
+
+export interface ApuracaoTributaria extends Entidade {
+  competencia: Competencia
+  incidencia: 'receita' | 'resultado'
+  descricao: string
+  debitos: Centavos
+  /** Créditos aproveitados na competência. */
+  creditos: Centavos
+  devido: Centavos
+}
+
+export interface CustoChamado {
+  id: string
+  descricao: string
+  data: DataISO
+  valor: Centavos
+}
+
+export interface ChamadoPosObra extends Entidade {
+  /** Obra original, que recebe o custo (RN-05). */
+  obraId: string
+  tipo: 'garantia' | 'retrabalho' | 'manutencao'
+  descricao: string
+  abertura: DataISO
+  status: 'aberto' | 'em_atendimento' | 'resolvido'
+  custos: CustoChamado[]
+}
+
+export type OrigemLancamento = 'movimento_estoque' | 'apontamento' | 'despesa' | 'custo_chamado'
+
+/** Derivado dos documentos de origem; nunca digitado. */
+export interface LancamentoCusto {
+  chave: string
+  origem: { tipo: OrigemLancamento; id: string }
+  obraId: string
+  categoria: CategoriaCusto
+  data: DataISO
+  valor: Centavos
+  pedidoId: string | null
+}
