@@ -6,7 +6,7 @@ Aplicação React de página única, sem servidor próprio. As dependências apo
 
 ```
 pages / modules ──► services ──► repositories (contratos) ◄── repositories/demo ──► data/demo
-       │                │                                 ◄── repositories/supabase (só diagnóstico)
+       │                │                                 ◄── repositories/supabase (diagnóstico; cadastros prontos, não ligados)
        ▼                ▼
 components/ui     domain/calculations ──► domain/types
 components/charts
@@ -45,23 +45,26 @@ As fronteiras mais importantes são verificadas pelo ESLint (`no-restricted-impo
 
 `Repositorios` (`src/repositories/contratos.ts`) é a única porta de entrada de dados. Todos os métodos já são assíncronos. Para integrar o banco:
 
-1. Implementar `Repositorios` em `src/repositories/supabase/`, usando o cliente que já existe ali.
-2. Mapear linhas (`snake_case`) para os tipos do domínio dentro dessa pasta, e falhas para `ErroDeConexao`.
+1. Completar `Repositorios` em `src/repositories/supabase/`. Os seis cadastros de `RepositoriosCadastro` já estão em `acesso.ts`; os demais entram com seus módulos.
+2. Mapear linhas (`snake_case`) para os tipos do domínio em `linhas.ts`, e falhas para `ErroDeConexao`.
 3. Trocar a instância criada em `src/app/repositorios.ts`.
 
 Páginas, serviços e cálculos não mudam. Quando o volume exigir, consultas por período serão acrescentadas ao contrato e agregações pesadas poderão virar funções SQL, mantendo os testes de cálculo como referência.
 
-O isolamento entre empresas (multiempresa) será feito por `empresa_id` com Row Level Security. O campo `empresaId` já existe em todas as entidades.
+O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ver [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md)). `AcessoEmpresas` lista as empresas da pessoa e abre os cadastros de uma delas; tem uma implementação demonstrativa e uma do Supabase. `services/empresas.ts` a usa sem saber qual é. Nada disso está ligado à interface: a demonstração e os dados reais nunca se misturam.
 
 ## Conexão com o Supabase
 
-A comunicação está pronta e nenhum módulo a usa ainda: não há tabelas, e todos os dados continuam demonstrativos.
+A comunicação está pronta e nenhum módulo a usa ainda: todos os dados da interface continuam demonstrativos.
 
 | Arquivo | Papel |
 | --- | --- |
 | `repositories/supabase/configuracao.ts` | Valida as variáveis e recusa chave privilegiada |
 | `repositories/supabase/cliente.ts` | Único lugar que cria o cliente. O ESLint impede `@supabase/*` fora desta pasta |
-| `repositories/supabase/index.ts` | Implementa `FonteRemota` e traduz falhas |
+| `repositories/supabase/index.ts` | Implementa `FonteRemota` |
+| `repositories/supabase/acesso.ts` | Implementa `AcessoEmpresas`: vínculos e leitura completa dos cadastros |
+| `repositories/supabase/linhas.ts` | Tabela, colunas e conversão de cada cadastro |
+| `repositories/supabase/falhas.ts` | Traduz respostas da API para `ErroDeConexao` |
 | `repositories/erros.ts` | `ErroDeConexao`, com motivo e código técnico |
 | `services/conexao.ts` | Executa e mede o diagnóstico; falha vira resultado |
 
@@ -89,6 +92,7 @@ O 404 da segunda chamada no console do navegador é, portanto, o resultado esper
 | Sem biblioteca de estado global | Só tema e repositórios são globais; Context basta |
 | Sem biblioteca de cache de dados | Dados locais. Reavaliar na integração com o Supabase |
 | `@supabase/supabase-js` como dependência | Cliente oficial; cobrirá dados, autenticação e arquivos nas próximas etapas. Carregado sob demanda |
+| `@electric-sql/pglite` só em desenvolvimento | PostgreSQL em memória: testa as migrations e o RLS em `npm test`, sem Docker nem acesso ao projeto real |
 | `createBrowserRouter` com `404.html` | URLs limpas no GitHub Pages |
 | Páginas carregadas sob demanda | Recharts só é baixado onde há gráfico |
 | TypeScript 6.0 em vez do 7 | `typescript-eslint` ainda não aceita o TypeScript 7 |
@@ -111,11 +115,12 @@ Cada publicação troca o nome dos arquivos JavaScript, e o navegador pode guard
 | Cálculo | `src/domain/calculations/*.test.ts` | Fórmulas, arredondamento, rateio, duplicidade |
 | Integridade | `src/data/demo/*.test.ts` | Os dados demonstrativos fecham entre si |
 | Serviço | `src/services/*.test.ts` | Indicadores conciliam com os documentos |
-| Conexão real | `src/app/conexao.diagnostico.ts` | O Supabase responde e valida a chave. Usa a rede; fora de `npm test` |
+| Banco | `supabase/tests/*.test.ts` | Migrations, integridade, isolamento e permissões |
+| Conexão real | `src/app/conexao.diagnostico.ts` | O Supabase responde, valida a chave e não entrega tabelas a visitantes. Usa a rede; fora de `npm test` |
 | Interface | `src/app/*.test.tsx` | Navegação, estados e acessibilidade (axe) |
 
 ## Segurança
 
 Variáveis `VITE_*` são públicas por natureza: apenas a chave publicável do Supabase usa esse prefixo, sempre com Row Level Security. Secret Key, Service Role Key e senha do banco nunca entram no frontend: o build é interrompido se uma variável `VITE_*` contiver chave privilegiada, e a aplicação também se recusa a usá-la.
 
-Toda tabela futura nasce com Row Level Security ativo e sem política de acesso público irrestrito.
+Toda tabela nasce com Row Level Security ativo e sem política de acesso público irrestrito.

@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 2.0, conexão com o Supabase.** Esta versão é uma demonstração somente leitura, com dados fictícios. A conexão com o Supabase pode ser testada, mas não há tabelas, autenticação, leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.1, estrutura do banco multiempresa.** Esta versão é uma demonstração somente leitura, com dados fictícios. O banco está modelado em `supabase/migrations`, mas a interface ainda não o usa. Não há autenticação, leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -54,7 +54,7 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 
 ## O que ainda não existe
 
-Cadastro ou edição de qualquer informação, importação e leitura de arquivos, tabelas no banco de dados, login, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
+Cadastro ou edição de qualquer informação, importação e leitura de arquivos, login, uso do banco de dados pela interface, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
 
 ## Tecnologias
 
@@ -80,8 +80,9 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | --- | --- |
 | [PROJETO](docs/PROJETO.md) | Objetivo, módulos, escopo e glossário |
 | [ARQUITETURA](docs/ARQUITETURA.md) | Camadas, decisões e integração futura |
-| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-17 e fórmulas |
+| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-19 e fórmulas |
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
+| [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, segurança, perfis e execução no Supabase |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
 | [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |
 | [CLAUDE.md](CLAUDE.md) | Instruções permanentes de desenvolvimento |
