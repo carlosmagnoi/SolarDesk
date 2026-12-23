@@ -2,6 +2,8 @@
 
 Os tipos ficam em `src/domain/types`. Este documento descreve o modelo compartilhado por todos os módulos e a correspondência prevista com o PostgreSQL (Supabase).
 
+As tabelas já escritas estão em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md).
+
 ## Relações
 
 ```mermaid
@@ -40,7 +42,7 @@ erDiagram
 | Competência | `Competencia` (`AAAA-MM`) | `date` (dia 1) |
 | Enumeração | união de literais | `text` + `CHECK` |
 
-Toda entidade tem `id` e `empresaId`. No banco serão acrescentados `criado_em`, `criado_por` e `atualizado_em`.
+Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_por` e `atualizado_em`.
 
 ## Entidades
 
@@ -54,7 +56,9 @@ Toda entidade tem `id` e `empresaId`. No banco serão acrescentados `criado_em`,
 | `PedidoCompra` | Custo comprometido | fornecedorId, obraId, categoria, valor, status |
 | `Material` | Item de estoque | codigo, descricao, unidade, classificacao, estoqueMinimo |
 | `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
-| `Equipe` | Mão de obra | nome, custoHora |
+| `Equipe` | Mão de obra | nome, especialidade |
+| `Funcionario` | Pessoa da empresa | nome, funcao, custoHora |
+| `CategoriaDeCusto` | Classificação dos custos | codigo, nome, grupo, natureza |
 | `ApontamentoMaoDeObra` | Horas por obra | equipeId, obraId, data, horas, custoHora |
 | `Despesa` | Direta (com obra) ou operacional (sem obra) | obraId, categoria, valor, data, pedidoId |
 | `NotaFiscal` | Documento fiscal | tipo, numero, itens, rateios, tributos, status de validação |
@@ -89,6 +93,12 @@ No banco poderá ser uma visão ou uma tabela alimentada por gatilho, com `UNIQU
 
 Os testes de `src/data/demo` conferem as seis regras no conjunto demonstrativo.
 
+## Acesso
+
+`VinculoEmpresa` diz quais empresas a pessoa pode abrir e com qual `PerfilAcesso`. Usuários, membros e auditoria existem só no banco: a demonstração não tem login, então não há dados fictícios deles.
+
+`ObraCadastrada` é a `Obra` sem `contratoId`, porque o banco ainda não tem contratos.
+
 ## Entidades previstas para fases futuras
 
-`Proposta`, `Usuario`, `PerfilAcesso`, `ArquivoFiscal`, `ParametroTributario`, `ContaBancaria`, `Inventario`, `EventoAuditoria`.
+`Proposta`, `ArquivoFiscal`, `ParametroTributario`, `ContaBancaria`, `Inventario`.

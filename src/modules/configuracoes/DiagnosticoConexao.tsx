@@ -14,6 +14,7 @@ const FALHAS: Record<MotivoFalha, string> = {
   sem_rede: 'O endereço não respondeu. Confira a internet, bloqueadores do navegador e se o projeto ainda existe.',
   tempo_esgotado: 'O Supabase demorou demais para responder. Tente de novo em instantes.',
   chave_recusada: 'O Supabase recusou a chave. Confira se ela pertence a este projeto e não foi revogada.',
+  sem_permissao: 'O banco respondeu, mas não permitiu o acesso a esta informação.',
   servico_indisponivel: 'O projeto está fora do ar ou pausado. Verifique a situação dele no painel do Supabase.',
   resposta_inesperada: 'Houve resposta, mas diferente da esperada. Confira o endereço e se a Data API está ativa no projeto.',
 }

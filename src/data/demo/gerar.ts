@@ -9,8 +9,8 @@ import type {
   RateioNotaFiscal, TituloFinanceiro,
 } from '@/domain/types'
 import {
-  clientes, CUSTO_HORA_EQUIPE, DATA_REFERENCIA, despesasMensais, EMPRESA_ID, equipes, fornecedores,
-  lotesDeCompra, materiais, type MaterialId, MESES_DE_GARANTIA, PERCENTUAIS_FICTICIOS, PRECO_NOTA, premissasObras,
+  categoriasCusto, clientes, CUSTO_HORA_EQUIPE, DATA_REFERENCIA, despesasMensais, EMPRESA_ID, equipes, fornecedores,
+  funcionarios, lotesDeCompra, materiais, type MaterialId, MESES_DE_GARANTIA, PERCENTUAIS_FICTICIOS, PRECO_NOTA, premissasObras,
   type PremissaObra, premissasPosObra, PRIMEIRA_COMPETENCIA,
 } from './parametros'
 
@@ -374,7 +374,7 @@ export function gerarDadosDemonstrativos() {
 
   return {
     clientes, contratos, obras, orcamento, fornecedores, pedidos, materiais, movimentos, equipes,
-    apontamentos, despesas, notas, titulos, apuracoes, chamados, garantias,
+    apontamentos, despesas, notas, titulos, apuracoes, chamados, garantias, funcionarios, categoriasCusto,
   }
 }
 
