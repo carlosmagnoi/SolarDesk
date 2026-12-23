@@ -39,6 +39,7 @@ export function LayoutPrincipal() {
     setPreferencia(nova)
     gravarPreferencia(CHAVE_MENU, nova)
   }
+  const modulo = moduloDoCaminho(pathname)
   const IconeMenu = recolhido ? PanelLeftOpen : PanelLeftClose
   const IconeTema = escuro ? Sun : Moon
 
@@ -72,7 +73,10 @@ export function LayoutPrincipal() {
           >
             <IconeMenu aria-hidden className="size-5" />
           </Botao>
-          <p className="min-w-0 truncate font-medium">{moduloDoCaminho(pathname)?.titulo ?? 'SolarDesk'}</p>
+          <p className="min-w-0 truncate font-medium">
+            {modulo && <span className="font-normal text-texto-suave max-lg:hidden">{modulo.grupo} / </span>}
+            {modulo?.titulo ?? 'SolarDesk'}
+          </p>
           <div className="ml-auto flex items-center gap-2">
             <Selo tom="alerta"><span className="sm:hidden">Demonstração</span><span className="hidden sm:inline">Demonstração com dados fictícios</span></Selo>
             <Botao variante="discreto" aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'} className="-mr-2" onClick={() => definir(escuro ? 'claro' : 'escuro')}>

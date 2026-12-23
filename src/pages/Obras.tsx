@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router'
-import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { Selo } from '@/components/ui/Selo'
@@ -8,6 +7,7 @@ import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { formatarMoeda, formatarPercentual } from '@/lib/formatar'
+import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 import { STATUS_OBRA } from '@/modules/rotulos'
@@ -46,7 +46,7 @@ export default function Obras() {
   const estado = useConsulta(useCallback(() => servicos.obras.listar(), [servicos]))
   return (
     <div className="space-y-6">
-      <CabecalhoPagina titulo={modulo.titulo} descricao={modulo.descricao} />
+      <CabecalhoModulo modulo={modulo} />
       <Consulta estado={estado}>
         {(obras) => (
           <Cartao titulo="Obras" descricao="Somente leitura. O resultado é o acumulado até a data de referência, antes de despesas operacionais.">
