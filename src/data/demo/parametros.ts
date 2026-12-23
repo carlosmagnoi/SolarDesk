@@ -1,4 +1,4 @@
-import { centavos, pontosBase } from '@/domain/calculations/dinheiro'
+import { centavos, milesimos, pontosBase } from '@/domain/calculations/dinheiro'
 import type { CategoriaDespesa, Cliente, Equipe, Fornecedor, Material, Obra } from '@/domain/types'
 
 /**
@@ -56,19 +56,20 @@ export const CUSTO_HORA_EQUIPE = { 'eq-01': reais(132), 'eq-02': reais(148) } as
 
 export const materiais: Material[] = (
   [
-    ['mat-modulo', 'MOD-585', 'Módulo fotovoltaico 585 W', 'un', 'gerador'],
-    ['mat-inversor', 'INV-10K', 'Inversor string 10 kW', 'un', 'inversor'],
-    ['mat-estrutura', 'EST-04', 'Estrutura de fixação para 4 módulos', 'kit', 'estrutura'],
-    ['mat-cabo', 'CAB-CC6', 'Cabo solar CC 6 mm²', 'm', 'eletrico'],
-    ['mat-quadro', 'QDP-CA', 'Quadro de proteção CA/CC', 'un', 'eletrico'],
+    ['mat-modulo', 'MOD-585', 'Módulo fotovoltaico 585 W', 'un', 'gerador', 40],
+    ['mat-inversor', 'INV-10K', 'Inversor string 10 kW', 'un', 'inversor', 4],
+    ['mat-estrutura', 'EST-04', 'Estrutura de fixação para 4 módulos', 'kit', 'estrutura', 30],
+    ['mat-cabo', 'CAB-CC6', 'Cabo solar CC 6 mm²', 'm', 'eletrico', 1500],
+    ['mat-quadro', 'QDP-CA', 'Quadro de proteção CA/CC', 'un', 'eletrico', 3],
   ] as const
-).map(([id, codigo, descricao, unidade, classificacao]) => ({
+).map(([id, codigo, descricao, unidade, classificacao, minimo]) => ({
   id,
   empresaId: EMPRESA_ID,
   codigo,
   descricao,
   unidade,
   classificacao,
+  estoqueMinimo: milesimos(minimo * 1000),
 }))
 
 /** Preço na nota, com tributos recuperáveis incluídos. */
@@ -132,6 +133,9 @@ export const premissasObras: PremissaObra[] = [
   obra(15, 'Condomínio Mirante — bloco B', 'cli-07', 'eq-01', 56, 332, '2026-11-09', 7, 'em_andamento'),
   obra(16, 'Cooperativa Vale Verde — sede', 'cli-09', 'eq-02', 100, 323, '2027-01-11', 8, 'planejada'),
 ]
+
+/** Prazos fictícios, em meses a partir da conclusão. */
+export const MESES_DE_GARANTIA = { instalacao: 12, inversor: 60 } as const
 
 /** Obras cujos materiais chegaram na mesma nota; gera notas rateadas (RN-04). */
 export const lotesDeCompra: number[][] = [

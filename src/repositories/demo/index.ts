@@ -28,5 +28,6 @@ export function criarRepositoriosDemo(): Repositorios {
     titulos: emMemoria(dados.titulos),
     apuracoes: emMemoria(dados.apuracoes),
     chamados: emMemoria(dados.chamados),
+    garantias: emMemoria(dados.garantias),
   }
 }

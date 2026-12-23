@@ -57,6 +57,14 @@ describe('integridade dos dados demonstrativos', () => {
     }
   })
 
+  it('toda obra concluída, e só ela, tem garantia contada da conclusão', () => {
+    for (const obra of dados.obras) {
+      const garantias = dados.garantias.filter((garantia) => garantia.obraId === obra.id)
+      expect(garantias).toHaveLength(obra.dataConclusao ? 2 : 0)
+      expect(garantias.every((garantia) => garantia.inicio === obra.dataConclusao && garantia.fim > garantia.inicio)).toBe(true)
+    }
+  })
+
   it('só aponta para registros existentes', () => {
     const ids = Object.fromEntries(
       Object.entries(dados).map(([nome, lista]) => [nome, new Set<string>(lista.map((item) => item.id))]),
@@ -68,7 +76,7 @@ describe('integridade dos dados demonstrativos', () => {
       existe(ids.contratos, obra.contratoId)
     }
     for (const contrato of dados.contratos) existe(ids.obras, contrato.obraId)
-    for (const item of [...dados.orcamento, ...dados.apontamentos, ...dados.despesas, ...dados.chamados, ...dados.pedidos]) existe(ids.obras, item.obraId)
+    for (const item of [...dados.orcamento, ...dados.apontamentos, ...dados.despesas, ...dados.chamados, ...dados.garantias, ...dados.pedidos]) existe(ids.obras, item.obraId)
     for (const item of [...dados.movimentos, ...dados.despesas]) existe(ids.pedidos, item.pedidoId)
     for (const movimento of dados.movimentos) {
       existe(ids.materiais, movimento.materialId)
