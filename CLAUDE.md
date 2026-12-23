@@ -1,0 +1,51 @@
+# SolarDesk — instruções permanentes
+
+SaaS de gestão para integradoras de energia solar. A **obra é o centro de custos**. Interface, documentação e commits em português do Brasil.
+
+## Antes de alterar
+
+Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
+
+## Comandos
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm run verify     # lint + typecheck + testes + build; obrigatório antes de concluir
+npx vitest run src/domain/calculations   # só uma pasta
+```
+
+## Limites de escopo
+
+- Fase atual: **1 — fundação**. Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Não conecte banco, autenticação, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
+- Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
+
+## Regras de código
+
+- Camadas: `pages/modules → services → repositories (contrato)`; cálculos em `domain/calculations`, puros. `data/demo` só é importado por `repositories/demo` e testes. O ESLint verifica.
+- Nenhum valor financeiro é digitado em componente: indicadores vêm de um serviço.
+- Dinheiro em `Centavos`, quantidade em `Milesimos`, percentual em `PontosBase`, sempre inteiros. Use `src/domain/calculations/dinheiro.ts`; nunca `*`, `/` ou `toFixed` diretamente sobre dinheiro. Divisão entre destinos: `ratear`.
+- Cálculos não leem o relógio: recebem período e data de referência.
+- Domínio nomeado em português sem acento (`Obra`, `calcularResultado`); termos técnicos em inglês (`props`, `router`).
+- TypeScript estrito, sem `any`. Sem `console.log`.
+- Nova regra ou fórmula: teste com o código RN e atualização de `REGRAS_DE_NEGOCIO.md` no mesmo commit.
+- Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
+- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu e rotas derivam dele.
+- Nova dependência só com justificativa em `ARQUITETURA.md`.
+
+## Regras de interface
+
+- Tokens semânticos (`bg-superficie`, `text-texto-suave`), nunca hexadecimal em componente.
+- Reutilize `components/ui`. Toda página trata carregamento, erro e vazio.
+- Todo gráfico usa `CartaoGrafico`, com tabela equivalente.
+- Confira nos dois temas e em 375, 768 e 1440 px, por teclado também.
+
+## Tributos
+
+Não escreva alíquotas ou regras legais no código. Destacado, recuperável, devido e pago são valores separados (RN-06). Regras futuras são parametrizadas e validadas por contador (RN-07).
+
+## Git
+
+Commits pequenos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `chore`, `ci`). Não envie direto à `main`. Ao terminar uma fase, atualize `docs/ROADMAP.md`.

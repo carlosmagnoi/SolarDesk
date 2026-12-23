@@ -1,0 +1,90 @@
+# Modelo de dados
+
+Os tipos ficam em `src/domain/types`. Este documento descreve o modelo compartilhado por todos os módulos e a correspondência prevista com o PostgreSQL (Supabase).
+
+## Relações
+
+```mermaid
+erDiagram
+  EMPRESA ||--o{ OBRA : possui
+  CLIENTE ||--o{ CONTRATO : assina
+  CONTRATO ||--|| OBRA : origina
+  OBRA ||--o{ ITEM_ORCAMENTO : preve
+  OBRA ||--o{ PEDIDO_COMPRA : compromete
+  FORNECEDOR ||--o{ PEDIDO_COMPRA : atende
+  PEDIDO_COMPRA ||--o{ MOVIMENTO_ESTOQUE : "e consumido por"
+  MATERIAL ||--o{ MOVIMENTO_ESTOQUE : movimenta
+  OBRA ||--o{ MOVIMENTO_ESTOQUE : consome
+  OBRA ||--o{ APONTAMENTO_MAO_DE_OBRA : recebe
+  EQUIPE ||--o{ APONTAMENTO_MAO_DE_OBRA : registra
+  OBRA ||--o{ DESPESA : "despesa direta"
+  OBRA ||--o{ CHAMADO_POS_OBRA : gera
+  NOTA_FISCAL ||--|{ ITEM_NOTA_FISCAL : contem
+  NOTA_FISCAL ||--o{ RATEIO_NOTA_FISCAL : distribui
+  OBRA ||--o{ RATEIO_NOTA_FISCAL : recebe
+  NOTA_FISCAL ||--o{ TITULO_FINANCEIRO : gera
+  APURACAO_TRIBUTARIA ||--o{ TITULO_FINANCEIRO : gera
+  TITULO_FINANCEIRO ||--o{ BAIXA : liquida
+```
+
+## Convenções
+
+| Conceito | TypeScript | PostgreSQL previsto |
+| --- | --- | --- |
+| Identificador | `string` | `uuid` |
+| Dinheiro | `Centavos` (inteiro) | `bigint` |
+| Quantidade | `Milesimos` (inteiro) | `bigint` |
+| Percentual | `PontosBase` (inteiro) | `integer` |
+| Data | `DataISO` (`AAAA-MM-DD`) | `date` |
+| Competência | `Competencia` (`AAAA-MM`) | `date` (dia 1) |
+| Enumeração | união de literais | `text` + `CHECK` |
+
+Toda entidade tem `id` e `empresaId`. No banco serão acrescentados `criado_em`, `criado_por` e `atualizado_em`.
+
+## Entidades
+
+| Entidade | Papel | Campos principais |
+| --- | --- | --- |
+| `Cliente` | Contratante | nome, tipo (PF/PJ), cidade, uf |
+| `Contrato` | Venda formalizada | numero, clienteId, obraId, valor, dataAssinatura, status |
+| `Obra` | **Centro de custos** | codigo, contratoId, clienteId, status, potenciaWp, datas |
+| `ItemOrcamento` | Custo previsto | obraId, categoria, valorPrevisto |
+| `Fornecedor` | Origem de compras | nome, segmento |
+| `PedidoCompra` | Custo comprometido | fornecedorId, obraId, categoria, valor, status |
+| `Material` | Item de estoque | codigo, descricao, unidade, categoria |
+| `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
+| `Equipe` | Mão de obra | nome, custoHora |
+| `ApontamentoMaoDeObra` | Horas por obra | equipeId, obraId, data, horas, custoHora |
+| `Despesa` | Direta (com obra) ou operacional (sem obra) | obraId, categoria, valor, data, pedidoId |
+| `NotaFiscal` | Documento fiscal | tipo, numero, itens, rateios, tributos, status de validação |
+| `TituloFinanceiro` | A pagar ou a receber | tipo, origem, parcela, valor, vencimento, baixas |
+| `ApuracaoTributaria` | Tributo por competência | incidencia, debitos, creditos, devido |
+| `ChamadoPosObra` | Garantia, retrabalho ou manutenção | obraId, tipo, status, custos |
+
+## Entidade derivada: `LancamentoCusto`
+
+O razão de custos **não é digitado**: é consolidado por `consolidarCustos` a partir dos documentos de origem.
+
+| Origem | Categoria |
+| --- | --- |
+| Movimento `saida_obra` / `devolucao_obra` | `materiais` |
+| Apontamento de mão de obra | `mao_de_obra` |
+| Despesa com `obraId` | `servicos_terceiros` ou `logistica` |
+| Custo de chamado de pós-obra | `pos_obra` |
+
+No banco poderá ser uma visão ou uma tabela alimentada por gatilho, com `UNIQUE (origem_tipo, origem_id)`.
+
+## Integridade exigida
+
+1. Σ rateios da nota = total da nota = Σ itens.
+2. Σ títulos da nota = total da nota.
+3. Σ baixas ≤ valor do título.
+4. Saída de material ≤ saldo em estoque.
+5. Toda referência (`obraId`, `clienteId`…) existe.
+6. Chaves da RN-13 são únicas.
+
+Os testes de `src/data/demo` conferem as seis regras no conjunto demonstrativo.
+
+## Entidades previstas para fases futuras
+
+`Proposta`, `Usuario`, `PerfilAcesso`, `ArquivoFiscal`, `ParametroTributario`, `ContaBancaria`, `Inventario`, `EventoAuditoria`.

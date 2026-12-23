@@ -1,0 +1,92 @@
+# Design system
+
+Interface sóbria e densa na medida certa: quem usa quer encontrar um número e confiar nele. O verde identifica a marca e a ação principal; o restante é neutro.
+
+## Cores
+
+Definidas como variáveis em `src/styles/index.css` e expostas ao Tailwind. Componentes usam **tokens semânticos**, nunca hexadecimais.
+
+### Marca
+
+| Cor | Hex | Uso |
+| --- | --- | --- |
+| Verde escuro | `#142D27` | Menu lateral, nos dois temas |
+| Verde principal | `#16A34A` | Séries de gráfico, ícones, preenchimentos |
+| Verde de destaque | `#4ADE80` | Destaques sobre fundo escuro |
+| Grafite | `#111827` | Texto no tema claro, superfície no escuro |
+| Cinza claro | `#F1F5F9` | Fundo da página no tema claro |
+| Branco | `#FFFFFF` | Superfície no tema claro |
+
+`#16A34A` sobre branco tem contraste de cerca de 3,3:1, insuficiente para texto. Texto e botões verdes usam o tom derivado `#15803D` (5:1) no tema claro e `#4ADE80` no escuro.
+
+### Tokens
+
+| Token | Claro | Escuro |
+| --- | --- | --- |
+| `fundo` | `#F1F5F9` | `#0B1220` |
+| `superficie` | `#FFFFFF` | `#111827` |
+| `superficie-2` | `#F8FAFC` | `#1A2435` |
+| `borda` | `#DCE3EC` | `#2A3648` |
+| `texto` | `#111827` | `#F1F5F9` |
+| `texto-suave` | `#526074` | `#A3B0C2` |
+| `acao` | `#15803D` | `#4ADE80` |
+| `positivo` / `alerta` / `critico` | `#15803D` / `#92400E` / `#B91C1C` | `#4ADE80` / `#FBBF24` / `#FCA5A5` |
+
+Estado nunca é comunicado só por cor: há sempre texto ou ícone.
+
+### Gráficos
+
+| Papel | Claro | Escuro |
+| --- | --- | --- |
+| Série 1 (receita, realizado) | `#16A34A` | `#16A34A` |
+| Série 2 (custo, comprometido) | `#2563EB` | `#3B82F6` |
+| Referência (previsto) | `#94A3B8` | `#64748B` |
+| Resultado negativo | `#DC2626` | `#F87171` |
+
+O par verde e azul foi verificado para daltonismo e contraste nas duas superfícies. A cor segue o significado, nunca a posição no ranking.
+
+## Tipografia
+
+Fonte do sistema (sem download). Corpo 14 px, apoio 12 px (mínimo), título de página 24 px, número de destaque 48 px. Colunas numéricas usam algarismos tabulares e alinhamento à direita.
+
+## Forma e movimento
+
+- Espaçamento em múltiplos de 4 px; cartões com 20 px de respiro e raio de 12 px.
+- Bordas de 1 px separam superfícies; sombra só em elementos flutuantes.
+- Transições de até 200 ms em cor e largura. `prefers-reduced-motion` desliga todas.
+
+## Responsividade
+
+| Faixa | Comportamento |
+| --- | --- |
+| < 768 px | Menu em gaveta, cartões em uma ou duas colunas, tabelas com rolagem própria |
+| 768–1279 px | Menu recolhido em ícones por padrão |
+| ≥ 1280 px | Menu expandido, gráficos em duas colunas |
+
+A página nunca rola na horizontal.
+
+## Componentes
+
+| Componente | Uso |
+| --- | --- |
+| `Cartao` | Superfície padrão com título e ações |
+| `Indicador` | Rótulo, valor e nota de apoio |
+| `Selo` | Estado curto: neutro, positivo, alerta, crítico, info |
+| `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio |
+| `Aviso` | Mensagem contextual |
+| `Botao` | Primário, secundário e discreto |
+| `Estado*` | Carregando, erro com nova tentativa e vazio |
+| `CabecalhoPagina` | Título, descrição e ações |
+| `CartaoGrafico` | Gráfico com alternância para tabela |
+
+## Gráficos
+
+Um eixo por gráfico, grade discreta, barras de até 24 px, legenda a partir de duas séries, dica ao passar o cursor. **Todo gráfico tem uma tabela equivalente** com os mesmos dados.
+
+## Acessibilidade (WCAG 2.2 AA)
+
+Link para pular ao conteúdo, foco visível, navegação completa por teclado, `aria-current` na rota ativa, título do documento por página, alvos de toque de 40 px, contraste mínimo de 4,5:1 para texto.
+
+## Texto de interface
+
+Frases curtas, em português, com inicial maiúscula apenas na primeira palavra. Botões dizem o que acontece. Funcionalidade inexistente é identificada como tal: nunca há botão que finge funcionar.

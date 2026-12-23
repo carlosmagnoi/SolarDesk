@@ -1,0 +1,86 @@
+# Arquitetura
+
+## Visão geral
+
+Aplicação React de página única, sem servidor nesta fase. As dependências apontam sempre para dentro: a interface conhece os serviços, os serviços conhecem os contratos de repositório e os cálculos, e o domínio não conhece ninguém.
+
+```
+pages / modules ──► services ──► repositories (contratos) ◄── repositories/demo ──► data/demo
+       │                │                                 ◄── repositories/supabase (futuro)
+       ▼                ▼
+components/ui     domain/calculations ──► domain/types
+components/charts
+```
+
+## Pastas
+
+| Pasta | Responsabilidade | Não pode |
+| --- | --- | --- |
+| `src/app` | Rotas, provedores, tratamento de erro global | Conter regra de negócio |
+| `src/layouts` | Estrutura da tela: menu lateral, cabeçalho | Buscar dados de negócio |
+| `src/pages` | Uma página por rota; compõe módulos e trata carregamento, erro e vazio | Calcular valores financeiros |
+| `src/modules` | Catálogo de módulos e partes visuais próprias de um módulo | Importar outro módulo |
+| `src/components/ui` | Componentes visuais genéricos | Conhecer entidades de negócio |
+| `src/components/charts` | Base comum dos gráficos | Conhecer entidades de negócio |
+| `src/hooks` | Hooks genéricos (`useConsulta`, tema) | Conter regra de negócio |
+| `src/domain/types` | Tipos e interfaces do modelo | Importar React ou dados |
+| `src/domain/calculations` | Funções puras de cálculo | Ler relógio, rede ou estado global |
+| `src/services` | Casos de uso: busca nos repositórios e chama os cálculos | Importar `data/demo` |
+| `src/repositories` | Contratos de acesso e implementações | Calcular indicadores |
+| `src/data/demo` | Conjunto demonstrativo fictício | Ser importado fora de `repositories/demo` e testes |
+| `src/lib` | Formatação e utilidades sem domínio | Conter regra de negócio |
+
+As fronteiras mais importantes são verificadas pelo ESLint (`no-restricted-imports`), e não só por convenção.
+
+## Fluxo de uma leitura
+
+1. A página chama `useConsulta(() => servico.metodo(filtro), [filtro])`.
+2. O serviço busca as entidades nos repositórios recebidos por injeção.
+3. O serviço entrega as entidades às funções puras de `domain/calculations`.
+4. A página recebe um modelo de visão pronto e o exibe. Nenhum indicador é digitado em componente.
+
+`useConsulta` devolve um estado explícito (`carregando`, `erro`, `sucesso`) e permite tentar de novo.
+
+## Troca dos dados demonstrativos pelo Supabase
+
+`Repositorios` (`src/repositories/contratos.ts`) é a única porta de entrada de dados. Todos os métodos já são assíncronos. Para integrar o banco:
+
+1. Criar `src/repositories/supabase/` implementando a mesma interface.
+2. Mapear linhas (`snake_case`) para os tipos do domínio dentro dessa pasta.
+3. Trocar a instância criada em `src/app/repositorios.ts`.
+
+Páginas, serviços e cálculos não mudam. Quando o volume exigir, consultas por período serão acrescentadas ao contrato e agregações pesadas poderão virar funções SQL, mantendo os testes de cálculo como referência.
+
+O isolamento entre empresas (multiempresa) será feito por `empresa_id` com Row Level Security. O campo `empresaId` já existe em todas as entidades.
+
+## Decisões
+
+| Decisão | Motivo |
+| --- | --- |
+| Dinheiro em centavos inteiros | Ponto flutuante acumula erro. Ver [REGRAS_DE_NEGOCIO.md](./REGRAS_DE_NEGOCIO.md) |
+| Domínio em português, termos técnicos em inglês | O vocabulário do código é o mesmo da empresa e da contabilidade |
+| Sem biblioteca de estado global | Só tema e repositórios são globais; Context basta |
+| Sem biblioteca de cache de dados | Dados locais. Reavaliar na integração com o Supabase |
+| `createBrowserRouter` com `404.html` | URLs limpas no GitHub Pages |
+| Páginas carregadas sob demanda | Recharts só é baixado onde há gráfico |
+| TypeScript 6.0 em vez do 7 | `typescript-eslint` ainda não aceita o TypeScript 7 |
+| Data de referência fixa na demonstração | O painel mostra o mesmo resultado em qualquer dia |
+
+## Rotas e GitHub Pages
+
+O site é servido em `/<repositório>/`. O caminho base vem de `VITE_BASE_PATH` (o workflow o preenche com o nome do repositório) e alimenta tanto o Vite quanto o `basename` do roteador. Fora do workflow a base é `/`.
+
+O GitHub Pages não conhece as rotas da aplicação. O build copia `index.html` para `404.html`, então um acesso direto a `/SolarDesk/obras` carrega a aplicação, que resolve a rota. A resposta HTTP continua sendo 404 nesse primeiro acesso, o que é aceitável em uma demonstração, mas não em produção.
+
+## Testes
+
+| Nível | Onde | O que garante |
+| --- | --- | --- |
+| Cálculo | `src/domain/calculations/*.test.ts` | Fórmulas, arredondamento, rateio, duplicidade |
+| Integridade | `src/data/demo/*.test.ts` | Os dados demonstrativos fecham entre si |
+| Serviço | `src/services/*.test.ts` | Indicadores conciliam com os documentos |
+| Interface | `src/app/*.test.tsx` | Navegação, estados e acessibilidade (axe) |
+
+## Segurança
+
+Nenhuma credencial é necessária nesta fase. Variáveis `VITE_*` são públicas por natureza: apenas a chave anônima do Supabase poderá usar esse prefixo, sempre com Row Level Security. A chave de serviço nunca entra no frontend.

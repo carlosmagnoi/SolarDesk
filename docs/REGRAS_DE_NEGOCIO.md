@@ -1,0 +1,101 @@
+# Regras de negócio
+
+Cada regra tem um código estável (RN-xx), usado em testes e comentários. Mudança de regra exige atualizar este arquivo no mesmo commit.
+
+## Obra e custos
+
+**RN-01 — Obra como centro de custos.** Toda obra tem `id` único e imutável e um `codigo` legível também único (`OB-2026-001`). Todo custo direto aponta para exatamente uma obra. O que não pertence a obra é despesa operacional.
+
+**RN-02 — Três estágios de custo.**
+
+| Estágio | Definição | Origem |
+| --- | --- | --- |
+| Previsto | Soma dos itens do orçamento | `ItemOrcamento` |
+| Comprometido | Para cada pedido aprovado: `max(0, valor do pedido − realizado vinculado ao pedido)` | `PedidoCompra` |
+| Realizado | Soma dos lançamentos de custo da obra | `LancamentoCusto` |
+
+- Projetado = realizado + comprometido.
+- Obra acima do orçamento: projetado > previsto. O alerta vale antes de o dinheiro sair.
+- Pedido encerrado ou cancelado não gera compromisso. O saldo do pedido diminui conforme o custo é realizado, então o mesmo valor nunca aparece nos dois estágios.
+
+**RN-03 — Compra não é consumo.** Receber material aumenta o estoque; não gera custo de obra. O custo nasce na saída do estoque para a obra (`MovimentoEstoque` do tipo `saida_obra`), pela quantidade consumida e pelo custo unitário registrado no movimento. Devolução da obra gera custo negativo.
+
+**RN-04 — Rateio de nota fiscal.** Uma nota pode ser dividida entre várias obras e o estoque geral. A soma dos rateios é sempre igual ao total da nota, centavo a centavo. A divisão usa o método dos maiores restos: os centavos que sobram vão para as maiores frações; em empate, para o primeiro destino. O rateio indica o destino da compra e não substitui a RN-03.
+
+**RN-05 — Garantia e retrabalho.** Custos de pós-obra são lançados na obra original, mesmo depois de concluída, e reduzem a lucratividade dela. No painel do período, entram na data em que ocorreram.
+
+## Tributos
+
+**RN-06 — Quatro valores distintos.**
+
+| Conceito | Significado | Onde |
+| --- | --- | --- |
+| Destacado | Informado nas notas de saída | `NotaFiscal.tributosDestacados` |
+| Recuperável | Crédito informado nas notas de entrada | `NotaFiscal.tributosRecuperaveis` |
+| Devido | Apurado para a competência | `ApuracaoTributaria.devido` |
+| Pago | Baixas dos títulos originados de apuração | `TituloFinanceiro.baixas` |
+
+Nenhum é calculado a partir do outro no painel.
+
+**RN-07 — Parametrização tributária.** O sistema não contém alíquotas legais. As regras futuras serão parâmetros com vigência, regime, responsável e data de validação por profissional contábil; sem validação, o cálculo não poderá ser usado como oficial. Os percentuais da demonstração são fictícios e só servem para gerar documentos coerentes.
+
+## Indicadores
+
+**RN-08 — Indicadores distintos.**
+
+| Indicador | Fórmula | Data usada |
+| --- | --- | --- |
+| Faturamento bruto | Σ notas de saída válidas | Emissão |
+| Tributos sobre a receita | Σ tributos destacados nas mesmas notas | Emissão |
+| Receita líquida | Faturamento bruto − tributos sobre a receita | — |
+| Recebimentos | Σ baixas de títulos a receber | Baixa |
+| Pagamentos | Σ baixas de títulos a pagar | Baixa |
+| Contas a receber / a pagar | Σ saldo em aberto dos títulos | Data de referência |
+| Impostos devidos | Σ devido das apurações | Competência |
+| Impostos pagos | Σ baixas de títulos de tributo | Baixa |
+
+**RN-09 — Resultado líquido gerencial.**
+
+```
+  Faturamento bruto
+− Tributos sobre a receita
+= Receita líquida
+− Materiais consumidos
+− Mão de obra
+− Outros custos diretos (serviços de terceiros e logística)
+− Pós-obra
+− Despesas operacionais
+− Tributos sobre o resultado
+= Resultado líquido gerencial
+
+Margem líquida = resultado ÷ receita líquida
+```
+
+- O material é avaliado **líquido de tributos recuperáveis**. Por isso o crédito não é somado de novo ao resultado, e "impostos devidos" (débito menos crédito) é diferente de "tributos sobre a receita".
+- Margem sem receita líquida positiva é indefinida e aparece como "—", nunca como zero.
+- Na obra, o resultado acumulado é receita líquida − custos diretos − pós-obra. Despesas operacionais e tributos sobre o resultado não são rateados entre obras nesta fase.
+- O faturamento segue marcos do contrato; em meses de muita execução e pouco faturamento o resultado pode ser negativo. O reconhecimento por avanço de obra será avaliado com a contabilidade (ver ROADMAP).
+
+## Precisão, auditoria e duplicidade
+
+**RN-10 — Precisão.**
+
+- Dinheiro: inteiro em **centavos**.
+- Quantidade: inteiro em **milésimos** da unidade.
+- Percentual: inteiro em **pontos-base** (1% = 100).
+- Multiplicação e divisão usam `BigInt` e arredondam uma única vez, ao final, para o centavo mais próximo; meio centavo se afasta do zero.
+- Somas são feitas sobre valores já arredondados. Conversão para reais só na exibição.
+
+**RN-11 — Determinismo.** Funções de cálculo são puras. Data de referência e período são parâmetros; nenhuma função consulta o relógio.
+
+**RN-12 — Auditoria.** Todo lançamento de custo guarda a origem (`tipo` e `id` do documento). No futuro, lançamentos não serão editados nem apagados: correções serão estornos.
+
+**RN-13 — Sem duplicidade.**
+
+- A chave de um lançamento de custo é a sua origem. Consolidar duas vezes o mesmo documento é erro, não soma.
+- A chave de um título é origem + parcela.
+- A chave de uma nota é tipo + emitente + série + número. Quando houver leitura de XML, será a chave de acesso.
+- No banco, essas chaves serão restrições `UNIQUE`.
+- Nota de entrada gera título a pagar; o consumo gera custo. São fatos diferentes e nunca se somam no mesmo indicador.
+
+**RN-14 — Nota cancelada** não entra em faturamento, tributos nem títulos, mas permanece no histórico.
