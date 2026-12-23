@@ -1,15 +1,17 @@
 import { Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Botao } from '@/components/ui/Botao'
 import { EstadoCarregando } from '@/components/ui/Estados'
 import { Marca } from '@/components/ui/Marca'
 import { Selo } from '@/components/ui/Selo'
+import { useAmbiente } from '@/hooks/ambiente'
 import { gravarPreferencia, lerPreferencia } from '@/hooks/armazenamento'
 import { useTema } from '@/hooks/tema'
 import { useMidia } from '@/hooks/useMidia'
 import { classes } from '@/lib/classes'
 import { moduloDoCaminho } from '@/modules/catalogo'
+import { MenuConta } from './MenuConta'
 import { MenuGaveta } from './MenuGaveta'
 import { Navegacao } from './Navegacao'
 
@@ -17,6 +19,7 @@ const CHAVE_MENU = 'solardesk:menu'
 
 export function LayoutPrincipal() {
   const { pathname } = useLocation()
+  const ambiente = useAmbiente()
   const { escuro, definir } = useTema()
   const telaLarga = useMidia('(min-width: 80rem)')
   const [preferencia, setPreferencia] = useState(() => lerPreferencia(CHAVE_MENU))
@@ -39,7 +42,7 @@ export function LayoutPrincipal() {
     setPreferencia(nova)
     gravarPreferencia(CHAVE_MENU, nova)
   }
-  const modulo = moduloDoCaminho(pathname)
+  const modulo = moduloDoCaminho(pathname.slice(ambiente.prefixo.length) || '/')
   const IconeMenu = recolhido ? PanelLeftOpen : PanelLeftClose
   const IconeTema = escuro ? Sun : Moon
 
@@ -78,10 +81,16 @@ export function LayoutPrincipal() {
             {modulo?.titulo ?? 'SolarDesk'}
           </p>
           <div className="ml-auto flex items-center gap-2">
-            <Selo tom="alerta"><span className="sm:hidden">Demonstração</span><span className="hidden sm:inline">Demonstração com dados fictícios</span></Selo>
-            <Botao variante="discreto" aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'} className="-mr-2" onClick={() => definir(escuro ? 'claro' : 'escuro')}>
+            {ambiente.tipo === 'demo' && (
+              <>
+                <Selo tom="alerta"><span className="sm:hidden">Demonstração</span><span className="hidden sm:inline">Demonstração com dados fictícios</span></Selo>
+                <Link to="/" className="inline-flex min-h-10 items-center rounded-lg px-2 font-medium text-acao underline-offset-4 hover:underline">Entrar</Link>
+              </>
+            )}
+            <Botao variante="discreto" aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'} className={classes(ambiente.tipo === 'demo' && '-mr-2')} onClick={() => definir(escuro ? 'claro' : 'escuro')}>
               <IconeTema aria-hidden className="size-5" />
             </Botao>
+            {ambiente.tipo === 'empresa' && <MenuConta ambiente={ambiente} />}
           </div>
         </header>
         <main id="conteudo" ref={conteudo} tabIndex={-1} className="mx-auto w-full max-w-[90rem] flex-1 p-4 outline-none md:p-6">

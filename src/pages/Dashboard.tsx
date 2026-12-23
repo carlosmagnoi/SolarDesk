@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router'
 import { Botao } from '@/components/ui/Botao'
 import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { CampoSelecao } from '@/components/ui/CampoSelecao'
+import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
-import { EstadoCarregando } from '@/components/ui/Estados'
+import { EstadoCarregando, EstadoVazio } from '@/components/ui/Estados'
+import { useAmbiente } from '@/hooks/ambiente'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { formatarData, formatarMesLongo } from '@/lib/formatar'
@@ -12,6 +14,7 @@ import { moduloPorId } from '@/modules/catalogo'
 import { CentralDeAlertas } from '@/modules/dashboard/CentralDeAlertas'
 import { Demonstrativo } from '@/modules/dashboard/Demonstrativo'
 import { Indicadores } from '@/modules/dashboard/Indicadores'
+import { PrimeirosPassos } from '@/modules/dashboard/PrimeirosPassos'
 import { type Painel, PERIODO_PADRAO, PERIODOS_ACUMULADOS } from '@/services/painel'
 
 const Graficos = lazy(() => import('@/modules/dashboard/Graficos'))
@@ -27,9 +30,11 @@ function Filtros({ painel, aoMudar, aoLimpar }: { painel: Painel; aoMudar: (para
         <optgroup label="Acumulado">
           {PERIODOS_ACUMULADOS.map((meses) => <option key={meses} value={`${meses}m`}>Últimos {meses} meses</option>)}
         </optgroup>
-        <optgroup label="Um mês">
-          {opcoes.competencias.map((competencia) => <option key={competencia} value={competencia}>{formatarMesLongo(competencia)}</option>)}
-        </optgroup>
+        {opcoes.competencias.length > 0 && (
+          <optgroup label="Um mês">
+            {opcoes.competencias.map((competencia) => <option key={competencia} value={competencia}>{formatarMesLongo(competencia)}</option>)}
+          </optgroup>
+        )}
       </CampoSelecao>
       <CampoSelecao rotulo="Obra" className="w-full sm:w-64" value={obraId} onChange={(evento) => aoMudar('obra', evento.target.value)}>
         <option value="">Todas as obras</option>
@@ -43,6 +48,7 @@ function Filtros({ painel, aoMudar, aoLimpar }: { painel: Painel; aoMudar: (para
 export default function Dashboard() {
   const modulo = moduloPorId('dashboard')
   const servicos = useServicos()
+  const ambiente = useAmbiente()
   // O filtro fica no endereço: pode ser compartilhado e sobrevive a recarregar a página.
   const [parametros, setParametros] = useSearchParams()
   const periodo = parametros.get('periodo')
@@ -66,20 +72,25 @@ export default function Dashboard() {
         titulo={modulo.titulo}
         descricao={
           estado.status === 'sucesso'
-            ? `De ${formatarData(estado.dados.periodo.inicio)} a ${formatarData(estado.dados.periodo.fim)}. Dados fictícios, com posição em ${formatarData(estado.dados.referencia)}.`
+            ? `De ${formatarData(estado.dados.periodo.inicio)} a ${formatarData(estado.dados.periodo.fim)}. ${ambiente.tipo === 'demo' ? 'Dados fictícios, com posição' : 'Posição'} em ${formatarData(estado.dados.referencia)}.`
             : modulo.descricao
         }
         acoes={estado.status === 'sucesso' && <Filtros painel={estado.dados} aoMudar={filtrar} aoLimpar={() => setParametros({}, { preventScrollReset: true })} />}
       />
+      {ambiente.tipo === 'empresa' && <PrimeirosPassos vinculo={ambiente.vinculo} />}
       <Consulta estado={estado}>
         {(painel) => (
           <>
             <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
             <Indicadores painel={painel} />
             <CentralDeAlertas obraId={painel.filtro.obra?.obra.id ?? null} />
-            <Suspense fallback={<EstadoCarregando rotulo="Carregando gráficos" />}>
-              <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
-            </Suspense>
+            {painel.semRegistros ? (
+              <Cartao><EstadoVazio titulo="Ainda não há o que mostrar em gráficos">Eles aparecem com as primeiras notas, custos e despesas da empresa.</EstadoVazio></Cartao>
+            ) : (
+              <Suspense fallback={<EstadoCarregando rotulo="Carregando gráficos" />}>
+                <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
+              </Suspense>
+            )}
           </>
         )}
       </Consulta>

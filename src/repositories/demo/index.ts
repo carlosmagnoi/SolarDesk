@@ -36,7 +36,7 @@ export function criarRepositoriosDemo(): Repositorios {
 export function criarAcessoDemo(): AcessoEmpresas {
   const dados = gerarDadosDemonstrativos()
   return {
-    vinculos: async () => [{ empresaId: EMPRESA_ID, empresaNome: 'Empresa demonstrativa', perfil: 'proprietario' }],
+    vinculos: async () => [{ empresaId: EMPRESA_ID, empresaNome: 'Empresa demonstrativa', perfil: 'proprietario', logotipoEm: null }],
     cadastros: (empresaId) => {
       const daEmpresa = <T extends Entidade>(itens: T[]) => emMemoria(itens.filter((item) => item.empresaId === empresaId))
       return {

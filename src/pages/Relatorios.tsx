@@ -3,6 +3,7 @@ import { Aviso } from '@/components/ui/Aviso'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
+import { useAmbiente } from '@/hooks/ambiente'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { AUSENTE, formatarMesCurto, formatarMoeda, formatarPercentual } from '@/lib/formatar'
@@ -50,6 +51,7 @@ const chave = (linha: Linha) => linha.competencia ?? 'total'
 export default function Relatorios() {
   const modulo = moduloPorId('relatorios')
   const servicos = useServicos()
+  const demo = useAmbiente().tipo === 'demo'
   const estado = useConsulta(useCallback(() => servicos.painel.obter(), [servicos]))
   return (
     <div className="space-y-6">
@@ -65,7 +67,7 @@ export default function Relatorios() {
             </Cartao>
             <Aviso titulo="Como ler estes números">
               Recebido e pago usam a data da baixa. Destacado usa a emissão da nota, devido usa a competência e pago usa a data
-              do pagamento da guia. Os valores são fictícios e não têm validade contábil ou fiscal.
+              do pagamento da guia. {demo ? 'Os valores são fictícios e não têm' : 'Os valores são gerenciais e não têm'} validade contábil ou fiscal.
             </Aviso>
           </>
         )}

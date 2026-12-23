@@ -31,3 +31,7 @@ const dataDaCompetencia = (competencia: string) => new Date(`${competencia}-01T0
 export const formatarMesCurto = (competencia: string) =>
   `${mesCurto.format(dataDaCompetencia(competencia)).replace('.', '')}/${competencia.slice(2, 4)}`
 export const formatarMesLongo = (competencia: string) => mesLongo.format(dataDaCompetencia(competencia))
+
+const dataDoInstante = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+/** Instante ISO 8601 → data no fuso de quem lê. */
+export const formatarInstante = (instante: string) => dataDoInstante.format(new Date(instante))

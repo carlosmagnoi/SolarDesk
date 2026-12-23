@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { Coluna } from '@/components/ui/Tabela'
 import { formatarData, formatarMoeda } from '@/lib/formatar'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
@@ -12,7 +12,7 @@ type Linha = Awaited<ReturnType<typeof buscar>>['linhas'][number]
 const colunas: Coluna<Linha>[] = [
   { titulo: 'Chamado', celula: ({ chamado }) => chamado.descricao },
   { titulo: 'Tipo', celula: ({ chamado }) => TIPO_CHAMADO[chamado.tipo] },
-  { titulo: 'Obra original', celula: ({ obra }) => <Link className="text-acao underline-offset-4 hover:underline" to={`/obras/${obra.id}`}>{obra.nome}</Link> },
+  { titulo: 'Obra original', celula: ({ obra }) => <LinkInterno className="text-acao underline-offset-4 hover:underline" to={`/obras/${obra.id}`}>{obra.nome}</LinkInterno> },
   { titulo: 'Abertura', celula: ({ chamado }) => formatarData(chamado.abertura) },
   { titulo: 'Situação', celula: ({ chamado }) => <SeloStatus rotulo={STATUS_CHAMADO[chamado.status]} /> },
   { titulo: 'Custo', celula: ({ custo }) => formatarMoeda(custo), numerica: true },

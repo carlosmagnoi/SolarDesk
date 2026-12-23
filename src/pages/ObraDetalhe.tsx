@@ -1,17 +1,18 @@
 import { ArrowLeft } from 'lucide-react'
 import { useCallback } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { EstadoVazio } from '@/components/ui/Estados'
 import { GrupoIndicadores, Indicador } from '@/components/ui/Indicador'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import { Selo } from '@/components/ui/Selo'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import type { CustosDaObra } from '@/domain/calculations/custos'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
-import { formatarData, formatarMoeda, formatarPercentual, formatarPotencia } from '@/lib/formatar'
+import { AUSENTE, formatarData, formatarMoeda, formatarPercentual, formatarPotencia } from '@/lib/formatar'
 import { CATEGORIA_CUSTO, COBERTURA_GARANTIA, STATUS_CHAMADO, STATUS_OBRA, TIPO_CHAMADO } from '@/modules/rotulos'
 import { SeloStatus } from '@/modules/SeloStatus'
 import type { ChamadoDaObra } from '@/services/obras'
@@ -40,9 +41,9 @@ export default function ObraDetalhe() {
   const estado = useConsulta(useCallback(() => servicos.obras.obter(obraId), [servicos, obraId]))
   return (
     <div className="space-y-6">
-      <Link to="/obras" className="inline-flex min-h-10 items-center gap-2 text-texto-suave hover:text-texto">
+      <LinkInterno to="/obras" className="inline-flex min-h-10 items-center gap-2 text-texto-suave hover:text-texto">
         <ArrowLeft aria-hidden className="size-4" /> Todas as obras
-      </Link>
+      </LinkInterno>
       <Consulta estado={estado}>
         {(detalhe) => {
           if (!detalhe) {
@@ -58,17 +59,17 @@ export default function ObraDetalhe() {
             <>
               <CabecalhoPagina
                 titulo={obra.nome}
-                descricao={`${obra.codigo} · ${cliente.nome} · ${obra.cidade}, ${obra.uf} · ${formatarPotencia(obra.potenciaWp)}`}
+                descricao={`${obra.codigo} · ${cliente ? `${cliente.nome} · ` : ''}${obra.cidade}, ${obra.uf} · ${formatarPotencia(obra.potenciaWp)}`}
                 acoes={
                   <span className="flex flex-wrap items-center gap-2">
                     <SeloStatus rotulo={STATUS_OBRA[obra.status]} />
                     {custos.acimaDoOrcamento && <Selo tom="critico">Acima do orçamento</Selo>}
-                    <Link to={`/?obra=${obra.id}`} className="font-medium text-acao underline-offset-4 hover:underline">Ver no dashboard</Link>
+                    <LinkInterno to={`/?obra=${obra.id}`} className="font-medium text-acao underline-offset-4 hover:underline">Ver no dashboard</LinkInterno>
                   </span>
                 }
               />
               <GrupoIndicadores>
-                <Indicador rotulo="Contrato" valor={formatarMoeda(contrato.valor)} apoio={contrato.numero} />
+                <Indicador rotulo="Contrato" valor={contrato ? formatarMoeda(contrato.valor) : AUSENTE} apoio={contrato?.numero ?? 'Sem contrato registrado'} />
                 <Indicador rotulo="Faturado" valor={formatarMoeda(resultado.faturado)} apoio="Notas válidas emitidas" />
                 <Indicador rotulo="Resultado acumulado" valor={formatarMoeda(resultado.resultado)} apoio="Antes de despesas operacionais" />
                 <Indicador rotulo="Margem da obra" valor={formatarPercentual(resultado.margem)} apoio="Sobre a receita líquida" />

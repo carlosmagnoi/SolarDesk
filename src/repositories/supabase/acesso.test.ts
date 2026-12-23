@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { criarServicoEmpresas } from '@/services/empresas'
+import { administracaoFalsa } from '@/test/acesso'
 import { criarAcessoDemo } from '../demo'
 import { criarAcessoSupabase } from './acesso'
 import { criarCliente } from './cliente'
 
-const cliente = () => criarCliente({ url: 'https://exemplo.supabase.co', chave: 'sb_publishable_exemplo' })
+const cliente = () => async () => criarCliente({ url: 'https://exemplo.supabase.co', chave: 'sb_publishable_exemplo' })
 const material = (id: string) => ({
   id, empresa_id: 'emp-1', codigo: `M-${id}`, descricao: 'Cabo', unidade: 'm', classificacao: 'eletrico', estoque_minimo: 1_500_000,
 })
@@ -62,7 +63,7 @@ describe('cadastros no Supabase', () => {
 
 describe('escolha da empresa', () => {
   it('abre os cadastros demonstrativos pelo mesmo contrato', async () => {
-    const empresas = criarServicoEmpresas(criarAcessoDemo())
+    const empresas = criarServicoEmpresas(criarAcessoDemo(), administracaoFalsa())
     const [vinculo] = await empresas.listar()
     const { cadastros } = await empresas.abrir(vinculo!.empresaId)
     expect((await cadastros.obras.listar()).length).toBeGreaterThan(0)
@@ -70,6 +71,6 @@ describe('escolha da empresa', () => {
   })
 
   it('recusa empresa sem vínculo', async () => {
-    await expect(criarServicoEmpresas(criarAcessoDemo()).abrir('outra')).rejects.toThrow('não tem acesso')
+    await expect(criarServicoEmpresas(criarAcessoDemo(), administracaoFalsa()).abrir('outra')).rejects.toThrow('não tem acesso')
   })
 })

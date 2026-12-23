@@ -1,21 +1,35 @@
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
+import { criarAplicacao, type Fontes } from '@/app/aplicacao'
 import { rotas } from '@/app/rotas'
 import { TemaProvider } from '@/app/TemaProvider'
-import { ServicosContext } from '@/hooks/servicos'
+import { AplicacaoContext } from '@/hooks/aplicacao'
 import type { FonteRemota, Repositorios } from '@/repositories/contratos'
 import { criarRepositoriosDemo } from '@/repositories/demo'
-import { criarServicos } from '@/services'
+import { acessoFalso, administracaoFalsa, autenticacaoFalsa } from './acesso'
 import { fonteRemotaFalsa } from './fonteRemota'
 
-export function renderizarApp(caminho = '/', alterar: Partial<Repositorios> = {}, fonteRemota: FonteRemota = fonteRemotaFalsa()) {
-  const servicos = criarServicos({ ...criarRepositoriosDemo(), ...alterar }, fonteRemota)
+/** Abre qualquer endereço da aplicação, sem rede. Sem fontes informadas, a pessoa é visitante. */
+export function renderizar(caminho: string, fontes: Partial<Fontes> = {}) {
+  const aplicacao = criarAplicacao({
+    demo: criarRepositoriosDemo(),
+    fonteRemota: fonteRemotaFalsa(),
+    autenticacao: autenticacaoFalsa().autenticacao,
+    acesso: acessoFalso(),
+    administracao: administracaoFalsa(),
+    ...fontes,
+  })
   const router = createMemoryRouter(rotas, { initialEntries: [caminho] })
-  return render(
+  const tela = render(
     <TemaProvider>
-      <ServicosContext value={servicos}>
+      <AplicacaoContext value={aplicacao}>
         <RouterProvider router={router} />
-      </ServicosContext>
+      </AplicacaoContext>
     </TemaProvider>,
   )
+  return { ...tela, router }
 }
+
+/** Abre um módulo da demonstração. */
+export const renderizarApp = (caminho = '/', alterar: Partial<Repositorios> = {}, fonteRemota: FonteRemota = fonteRemotaFalsa()) =>
+  renderizar(`/demo${caminho === '/' ? '' : caminho.replace(/^\/\?/, '?')}`, { demo: { ...criarRepositoriosDemo(), ...alterar }, fonteRemota })

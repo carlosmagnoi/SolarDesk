@@ -4,6 +4,7 @@ import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { GrupoIndicadores, Indicador } from '@/components/ui/Indicador'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
+import { useEndereco } from '@/hooks/ambiente'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '@/lib/formatar'
@@ -24,6 +25,7 @@ const colunas: Coluna<LucratividadeDoCliente>[] = [
 export default function Lucratividade() {
   const modulo = moduloPorId('lucratividade')
   const navegar = useNavigate()
+  const endereco = useEndereco()
   const servicos = useServicos()
   const estado = useConsulta(useCallback(() => servicos.lucratividade.obter(), [servicos]))
   return (
@@ -39,7 +41,7 @@ export default function Lucratividade() {
               <Indicador rotulo="Prejuízo acumulado" valor={formatarMoedaCompacta(dados.prejuizo)} apoio="Soma das obras com prejuízo" tom={dados.prejuizo < 0 ? 'critico' : 'normal'} />
             </GrupoIndicadores>
             <LucratividadePorObra
-              obras={dados.obras} aoEscolher={(obraId) => void navegar(`/obras/${obraId}`)}
+              obras={dados.obras} aoEscolher={(obraId) => void navegar(endereco(`/obras/${obraId}`))}
               descricao="Resultado acumulado, antes de despesas operacionais. Clique em uma barra para abrir a obra."
             />
             <Cartao titulo="Lucratividade por cliente" descricao="Soma das obras já iniciadas de cada cliente.">

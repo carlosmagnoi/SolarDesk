@@ -1,18 +1,22 @@
 import { NavLink } from 'react-router'
+import { useAmbiente, useEndereco } from '@/hooks/ambiente'
 import { classes } from '@/lib/classes'
-import { GRUPOS, modulos } from '@/modules/catalogo'
+import { GRUPOS, modulos, modulosDoPerfil } from '@/modules/catalogo'
 
 export function Navegacao({ recolhida = false }: { recolhida?: boolean }) {
+  const ambiente = useAmbiente()
+  const endereco = useEndereco()
+  const visiveis = ambiente.tipo === 'demo' ? modulos : modulosDoPerfil(ambiente.vinculo.perfil)
   return (
     <nav aria-label="Módulos" className={classes('flex-1 overflow-y-auto px-3 pb-4', recolhida ? 'space-y-2' : 'space-y-4')}>
-      {GRUPOS.map((grupo) => (
+      {GRUPOS.filter((grupo) => visiveis.some((modulo) => modulo.grupo === grupo)).map((grupo) => (
         <div key={grupo} className={classes(recolhida && 'border-t border-white/12 pt-2 first:border-0 first:pt-0')}>
           <p className={recolhida ? 'sr-only' : 'px-3 pb-1 text-xs font-medium tracking-wide whitespace-nowrap text-white/65 uppercase'}>{grupo}</p>
           <ul className="space-y-0.5">
-            {modulos.filter((modulo) => modulo.grupo === grupo).map(({ id, rota, titulo, icone: Icone }) => (
+            {visiveis.filter((modulo) => modulo.grupo === grupo).map(({ id, rota, titulo, icone: Icone }) => (
               <li key={id}>
                 <NavLink
-                  to={rota}
+                  to={endereco(rota)}
                   end={rota === '/'}
                   title={recolhida ? titulo : undefined}
                   className={({ isActive }) =>

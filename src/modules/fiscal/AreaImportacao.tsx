@@ -2,9 +2,11 @@ import { FileUp } from 'lucide-react'
 import { Aviso } from '@/components/ui/Aviso'
 import { Botao } from '@/components/ui/Botao'
 import { Cartao } from '@/components/ui/Cartao'
+import { useAmbiente } from '@/hooks/ambiente'
 
 /** Apenas a estrutura visual: não recebe arquivos nesta fase. */
 export function AreaImportacao() {
+  const demo = useAmbiente().tipo === 'demo'
   return (
     <Cartao titulo="Importar documentos">
       <div className="grid gap-4 lg:grid-cols-2">
@@ -16,8 +18,8 @@ export function AreaImportacao() {
         <div id="importacao-indisponivel">
           <Aviso tom="alerta" titulo="A leitura automática ainda não está implementada">
             <p>
-              Esta área mostra onde os arquivos serão recebidos. Nenhum arquivo é enviado, lido ou armazenado. Os
-              documentos abaixo são fictícios e fazem parte da demonstração.
+              Esta área mostra onde os arquivos serão recebidos. Nenhum arquivo é enviado, lido ou armazenado.
+              {demo && ' Os documentos abaixo são fictícios e fazem parte da demonstração.'}
             </p>
             <p className="mt-2">A leitura de XML, PDF e imagem está prevista para a fase 4.</p>
           </Aviso>

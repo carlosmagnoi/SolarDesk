@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
-import { Link } from 'react-router'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
+import { LinkInterno } from '@/components/ui/LinkInterno'
 import { Selo } from '@/components/ui/Selo'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import { useServicos } from '@/hooks/servicos'
@@ -19,7 +19,7 @@ const colunas: Coluna<ObraDetalhada>[] = [
     titulo: 'Obra',
     celula: ({ obra }) => (
       <>
-        <Link to={`/obras/${obra.id}`} className="text-acao underline-offset-4 hover:underline">{obra.nome}</Link>
+        <LinkInterno to={`/obras/${obra.id}`} className="text-acao underline-offset-4 hover:underline">{obra.nome}</LinkInterno>
         <span className="block text-xs font-normal whitespace-nowrap text-texto-suave">{obra.codigo}</span>
       </>
     ),

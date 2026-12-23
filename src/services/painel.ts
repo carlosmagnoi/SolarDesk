@@ -51,6 +51,8 @@ export interface FiltroPainel {
 
 export interface Painel {
   referencia: DataISO
+  /** Nenhuma nota, custo, despesa, título ou apuração: empresa que ainda não começou a lançar. */
+  semRegistros: boolean
   /** Filtro efetivamente aplicado. */
   filtro: { periodo: string; obra: ObraNoPainel | null }
   opcoes: { competencias: Competencia[]; obras: Obra[] }
@@ -171,6 +173,7 @@ export function criarServicoPainel(repositorios: Repositorios) {
       const obraEscolhida = escolhida && analisar(escolhida)
       return {
         referencia,
+        semRegistros: [notas, lancamentos, despesas, todosTitulos, apuracoes].every((lista) => lista.length === 0),
         filtro: { periodo: chave, obra: obraEscolhida },
         opcoes: { competencias, obras },
         periodo,
