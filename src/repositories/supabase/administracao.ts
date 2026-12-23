@@ -1,24 +1,8 @@
-import type { PostgrestError } from '@supabase/supabase-js'
 import type { ConviteRecebido, DadosEmpresa, Membro, PerfilAcesso } from '@/domain/types'
 import type { AdministracaoEmpresas } from '../contratos'
-import { ErroDeAcesso, type MotivoRecusa } from '../erros'
+import { ErroDeAcesso } from '../erros'
+import { criarChamadas, DUPLICADO, RESTRICAO } from './chamadas'
 import type { ConexaoSupabase } from './conexao'
-import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
-
-/** Motivos que as funções do banco informam em HINT. */
-const MOTIVOS_DO_BANCO: readonly string[] = [
-  'email_nao_confirmado', 'dados_invalidos', 'empresa_repetida', 'limite_de_empresas', 'convite_invalido', 'ja_participa',
-] satisfies MotivoRecusa[]
-
-const DUPLICADO = '23505'
-const RESTRICAO = '23514'
-const SEM_PERMISSAO = '42501'
-
-interface Resposta<T> {
-  data: T | null
-  error: PostgrestError | null
-  status: number
-}
 
 const COLUNAS_EMPRESA = 'nome, razao_social, documento, telefone, email, cep, endereco, cidade, uf, regime_tributario'
 type LinhaEmpresa = Record<
@@ -37,28 +21,7 @@ const caminhoDoLogotipo = (empresaId: string) => `${empresaId}/logotipo`
 const VALIDADE_DO_ENDERECO_S = 3600
 
 export function criarAdministracaoSupabase({ obterCliente }: ConexaoSupabase): AdministracaoEmpresas {
-  type Cliente = Awaited<ReturnType<typeof obterCliente>>
-
-  /** Executa uma chamada com limite de tempo e traduz a falha. `porCodigo` dá sentido a erros do PostgreSQL. */
-  async function executar<T>(
-    chamar: (cliente: Cliente, sinal: AbortSignal) => PromiseLike<Resposta<unknown>>,
-    porCodigo: Record<string, MotivoRecusa> = {},
-  ): Promise<T> {
-    const cliente = await obterCliente()
-    const sinal = AbortSignal.timeout(LIMITE_MS)
-    const { data, error, status } = await chamar(cliente, sinal)
-    if (status === 0) throw erroDeRede(sinal)
-    if (!error) return data as T
-    if (error.hint && MOTIVOS_DO_BANCO.includes(error.hint)) throw new ErroDeAcesso(error.hint as MotivoRecusa)
-    const motivo = porCodigo[error.code] ?? (error.code === SEM_PERMISSAO ? 'nao_permitido' : undefined)
-    throw motivo ? new ErroDeAcesso(motivo) : erroDaResposta(status, error.code)
-  }
-
-  /** O RLS não dá erro ao recusar uma alteração: apenas não encontra a linha. */
-  async function alterarUma(...parametros: Parameters<typeof executar>) {
-    const alteradas = await executar<unknown[]>(...parametros)
-    if (alteradas.length === 0) throw new ErroDeAcesso('nao_permitido')
-  }
+  const { executar, alterarUma } = criarChamadas(obterCliente)
 
   const marcarLogotipo = (empresaId: string, quando: string | null) =>
     alterarUma((cliente, sinal) => cliente.from('empresas').update({ logotipo_em: quando }).eq('id', empresaId).select('id').abortSignal(sinal))

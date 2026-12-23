@@ -90,7 +90,7 @@ describe('RN-20: cadastro de empresa', () => {
     expect(await banco.consultar('select usuario_id, perfil, ativo from public.membros_empresa')).toEqual([
       { usuario_id: id('outra'), perfil: 'proprietario', ativo: true },
     ])
-    expect(await contar('public.categorias_custo')).toBe(11)
+    expect(await contar('public.categorias_custo')).toBe(15)
   })
 
   it('desfaz tudo quando um dado é recusado', async () => {

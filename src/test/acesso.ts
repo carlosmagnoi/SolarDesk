@@ -1,4 +1,5 @@
 import type { ConviteRecebido, Usuario, VinculoEmpresa } from '@/domain/types'
+import { gestaoFalsa } from './cadastros'
 import type { AcessoEmpresas, AdministracaoEmpresas, Autenticacao, RepositoriosCadastro } from '@/repositories/contratos'
 
 /** Autenticação em memória. `mudar` simula o que o Supabase avisa, como outra aba encerrando a sessão. */
@@ -34,8 +35,8 @@ export const cadastrosVazios: RepositoriosCadastro = {
   clientes: vazio, fornecedores: vazio, materiais: vazio, funcionarios: vazio, categoriasCusto: vazio, obras: vazio,
 }
 
-export const acessoFalso = (vinculos: VinculoEmpresa[] = [], cadastros = () => cadastrosVazios): AcessoEmpresas => ({
-  vinculos: async () => [...vinculos], cadastros,
+export const acessoFalso = (vinculos: VinculoEmpresa[] = [], cadastros = () => cadastrosVazios, gestao = gestaoFalsa()): AcessoEmpresas => ({
+  vinculos: async () => [...vinculos], cadastros, gestao: () => gestao,
 })
 
 export const administracaoFalsa = (alterar: Partial<AdministracaoEmpresas> = {}, convites: ConviteRecebido[] = []): AdministracaoEmpresas => ({

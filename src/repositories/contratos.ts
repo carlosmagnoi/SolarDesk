@@ -1,10 +1,11 @@
 import type {
-  ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, Contrato, Convite, ConviteRecebido,
-  DadosEmpresa, DataISO, Despesa, Entidade, Equipe, Fornecedor, Funcionario, Garantia, ItemOrcamento, Material, Membro,
-  MovimentoEstoque, NotaFiscal, Obra, PedidoCompra, PerfilAcesso, TituloFinanceiro, Usuario, VinculoEmpresa,
+  ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConsultaCadastro, Contrato,
+  Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, Entidade, Equipe, FichaCategoria, FichaCliente, FichaFornecedor,
+  FichaFuncionario, FichaMaterial, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
+  NotaFiscal, Obra, PaginaDeCadastro, PedidoCompra, PerfilAcesso, Registro, Remuneracao, TituloFinanceiro, Usuario, VinculoEmpresa,
 } from '@/domain/types'
 
-/** Leitura de uma entidade. A escrita virá com os módulos operacionais. */
+/** Leitura de uma entidade. A escrita dos cadastros fica em `GestaoCadastros`. */
 export interface RepositorioLeitura<T extends Entidade> {
   listar(): Promise<T[]>
   obterPorId(id: string): Promise<T | null>
@@ -45,10 +46,46 @@ export interface RepositoriosCadastro {
   obras: RepositorioLeitura<Obra>
 }
 
+/**
+ * Consulta e gravação de um cadastro. A lista traz só os campos `K`, para não carregar dado pessoal que a tela não mostra.
+ * Não há exclusão: um registro sai de uso pela situação e continua no histórico (RN-22).
+ */
+export interface RepositorioCadastro<F extends object, K extends keyof F> {
+  pagina(consulta: ConsultaCadastro): Promise<PaginaDeCadastro<Registro<Pick<F, K>>>>
+  obter(id: string): Promise<Registro<F> | null>
+  /** Devolve o id. */
+  criar(ficha: F): Promise<string>
+  atualizar(id: string, ficha: F): Promise<void>
+  alterarSituacao(id: string, ativo: boolean): Promise<void>
+}
+
+/** Cadastros de uma empresa, com escrita. O banco confere a permissão em cada chamada (RN-19). */
+export interface GestaoCadastros {
+  clientes: RepositorioCadastro<FichaCliente, 'nome' | 'nomeFantasia' | 'tipo' | 'documento' | 'telefone' | 'cidade' | 'uf'>
+  fornecedores: RepositorioCadastro<FichaFornecedor, 'nome' | 'nomeFantasia' | 'documento' | 'segmento' | 'contato' | 'telefone' | 'cidade' | 'uf'>
+  funcionarios: RepositorioCadastro<FichaFuncionario, 'nome' | 'tipoContratacao' | 'funcao' | 'especialidade' | 'telefone'>
+  materiais: RepositorioCadastro<FichaMaterial, 'codigo' | 'descricao' | 'classificacao' | 'fabricante' | 'modelo' | 'unidade' | 'estoqueMinimo'>
+  categorias: Omit<RepositorioCadastro<FichaCategoria, keyof FichaCategoria>, 'criar'> & {
+    /** O código não muda depois: identifica a categoria mesmo se o nome mudar. */
+    criar(ficha: FichaCategoria, codigo: string): Promise<string>
+  }
+  /** Do mais recente para o mais antigo. */
+  interacoes(clienteId: string): Promise<Interacao[]>
+  registrarInteracao(clienteId: string, interacao: Omit<Interacao, 'id'>): Promise<void>
+  /** null enquanto nada foi informado. */
+  remuneracao(funcionarioId: string): Promise<Remuneracao | null>
+  definirRemuneracao(funcionarioId: string, valores: Remuneracao): Promise<void>
+  codigosDoMaterial(materialId: string): Promise<CodigoNoFornecedor[]>
+  adicionarCodigo(materialId: string, codigo: Pick<CodigoNoFornecedor, 'fornecedorId' | 'codigo' | 'descricao'>): Promise<void>
+  removerCodigo(id: string): Promise<void>
+}
+
 /** Porta de entrada multiempresa: primeiro as empresas da pessoa, depois os cadastros de uma delas. */
 export interface AcessoEmpresas {
   vinculos(): Promise<VinculoEmpresa[]>
+  /** Leitura completa, para os indicadores. */
   cadastros(empresaId: string): RepositoriosCadastro
+  gestao(empresaId: string): GestaoCadastros
 }
 
 /** Verificação da comunicação com o banco remoto. Não lê nem grava dados. */

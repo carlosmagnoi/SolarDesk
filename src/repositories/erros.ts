@@ -26,6 +26,8 @@ export type MotivoRecusa =
   // Empresas e equipe
   | 'dados_invalidos' | 'empresa_repetida' | 'limite_de_empresas' | 'convite_invalido' | 'convite_repetido'
   | 'ja_participa' | 'sem_proprietario' | 'nao_permitido' | 'arquivo_recusado' | 'logotipo_indisponivel'
+  // Cadastros
+  | 'cadastro_repetido' | 'registro_indisponivel'
 
 export class ErroDeAcesso extends Error {
   readonly motivo: MotivoRecusa

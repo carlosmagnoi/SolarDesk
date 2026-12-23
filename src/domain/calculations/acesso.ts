@@ -13,13 +13,17 @@ export const perfisGerenciaveis = (perfil: PerfilAcesso): PerfilAcesso[] =>
 
 export const normalizarCnpj = (texto: string) => texto.toUpperCase().replace(/[^0-9A-Z]/g, '')
 
+/** Módulo 11, comum a CPF e CNPJ. */
+export function digitoVerificador(soma: number): string {
+  const resto = soma % 11
+  return String(resto < 2 ? 0 : 11 - resto)
+}
+
 const PESOS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 function digito(base: string): string {
   const pesos = PESOS.slice(PESOS.length - base.length)
   // Letras valem o código ASCII menos 48, como nos algarismos.
-  const soma = pesos.reduce((total, peso, indice) => total + peso * (base.charCodeAt(indice) - 48), 0)
-  const resto = soma % 11
-  return String(resto < 2 ? 0 : 11 - resto)
+  return digitoVerificador(pesos.reduce((total, peso, indice) => total + peso * (base.charCodeAt(indice) - 48), 0))
 }
 
 /** Confere formato e dígitos verificadores, inclusive do CNPJ alfanumérico. Não diz se a empresa existe. */

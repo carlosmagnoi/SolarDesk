@@ -47,9 +47,14 @@ export interface ItemOrcamento extends Entidade {
   valorPrevisto: Centavos
 }
 
+export type SegmentoFornecedor =
+  | 'equipamentos' | 'estruturas' | 'material_eletrico' | 'ferragens' | 'ferramentas'
+  | 'engenharia' | 'transporte' | 'locacao' | 'servicos' | 'outros'
+
 export interface Fornecedor extends Entidade {
   nome: string
-  segmento: string
+  /** Vazio só em registros anteriores à lista. */
+  segmento: SegmentoFornecedor | ''
 }
 
 export interface PedidoCompra extends Entidade {
@@ -63,11 +68,16 @@ export interface PedidoCompra extends Entidade {
   status: 'rascunho' | 'aprovado' | 'encerrado' | 'cancelado'
 }
 
+export type ClassificacaoMaterial =
+  | 'modulos' | 'inversores' | 'microinversores' | 'estruturas' | 'mini_trilhos' | 'grampos' | 'cabos' | 'conectores'
+  | 'disjuntores' | 'dps' | 'string_boxes' | 'aterramento' | 'eletrodutos' | 'ferramentas' | 'diversos'
+export type UnidadeMedida = 'un' | 'pc' | 'par' | 'kit' | 'cx' | 'rl' | 'm' | 'kg' | 'l'
+
 export interface Material extends Entidade {
   codigo: string
   descricao: string
-  unidade: 'un' | 'm' | 'kit'
-  classificacao: 'gerador' | 'inversor' | 'estrutura' | 'eletrico'
+  unidade: UnidadeMedida
+  classificacao: ClassificacaoMaterial
   /** Abaixo deste saldo o material entra na central de alertas (RN-16). */
   estoqueMinimo: Milesimos
 }
@@ -93,8 +103,6 @@ export interface Equipe extends Entidade {
 export interface Funcionario extends Entidade {
   nome: string
   funcao: string
-  /** null enquanto não informado. */
-  custoHora: Centavos | null
 }
 
 export interface ApontamentoMaoDeObra extends Entidade {
@@ -113,12 +121,18 @@ export type CategoriaDespesa =
   | 'veiculos'
   | 'tecnologia'
 
+export type GrupoDeCusto = CategoriaCusto | CategoriaDespesa | 'financeira' | 'tributos'
+/** Leitura gerencial da categoria (RN-24). Não muda a linha do resultado. */
+export type ClassificacaoCusto = 'custo_direto' | 'custo_indireto' | 'despesa_fixa' | 'despesa_variavel'
+
 /** Classificação cadastrada pela empresa. O grupo define a linha do resultado (RN-09). */
 export interface CategoriaDeCusto extends Entidade {
   codigo: string
   nome: string
-  grupo: CategoriaCusto | CategoriaDespesa
-  natureza: 'custo_direto' | 'pos_obra' | 'despesa_operacional'
+  grupo: GrupoDeCusto
+  /** `tributo` não soma nas despesas: devido e pago vêm da apuração (RN-06). */
+  natureza: 'custo_direto' | 'pos_obra' | 'despesa_operacional' | 'tributo'
+  classificacao: ClassificacaoCusto
 }
 
 export interface Despesa extends Entidade {

@@ -1,4 +1,4 @@
-import { centavos, milesimos } from '@/domain/calculations/dinheiro'
+import { milesimos } from '@/domain/calculations/dinheiro'
 import type { CategoriaDeCusto, Cliente, Entidade, Fornecedor, Funcionario, Material, Obra, PerfilAcesso } from '@/domain/types'
 
 /** Tabela, colunas lidas e conversão de cada linha (`snake_case`) para o domínio. */
@@ -40,23 +40,20 @@ export const MATERIAIS: Mapeamento<LinhaMaterial, Material> = {
   }),
 }
 
-interface LinhaFuncionario extends LinhaBase, Pick<Funcionario, 'nome' | 'funcao'> {
-  custo_hora: number | null
-}
+interface LinhaFuncionario extends LinhaBase, Pick<Funcionario, 'nome' | 'funcao'> {}
 export const FUNCIONARIOS: Mapeamento<LinhaFuncionario, Funcionario> = {
   tabela: 'funcionarios',
-  colunas: 'id, empresa_id, nome, funcao, custo_hora',
-  converter: (linha) => ({
-    ...base(linha), nome: linha.nome, funcao: linha.funcao,
-    custoHora: linha.custo_hora === null ? null : centavos(linha.custo_hora),
-  }),
+  colunas: 'id, empresa_id, nome, funcao',
+  converter: (linha) => ({ ...base(linha), nome: linha.nome, funcao: linha.funcao }),
 }
 
-interface LinhaCategoria extends LinhaBase, Pick<CategoriaDeCusto, 'codigo' | 'nome' | 'grupo' | 'natureza'> {}
+interface LinhaCategoria extends LinhaBase, Pick<CategoriaDeCusto, 'codigo' | 'nome' | 'grupo' | 'natureza' | 'classificacao'> {}
 export const CATEGORIAS_CUSTO: Mapeamento<LinhaCategoria, CategoriaDeCusto> = {
   tabela: 'categorias_custo',
-  colunas: 'id, empresa_id, codigo, nome, grupo, natureza',
-  converter: (linha) => ({ ...base(linha), codigo: linha.codigo, nome: linha.nome, grupo: linha.grupo, natureza: linha.natureza }),
+  colunas: 'id, empresa_id, codigo, nome, grupo, natureza, classificacao',
+  converter: (linha) => ({
+    ...base(linha), codigo: linha.codigo, nome: linha.nome, grupo: linha.grupo, natureza: linha.natureza, classificacao: linha.classificacao,
+  }),
 }
 
 interface LinhaObra extends LinhaBase, Pick<Obra, 'codigo' | 'nome' | 'status' | 'cidade' | 'uf'> {

@@ -7,7 +7,7 @@ import { criarCliente } from './cliente'
 
 const cliente = () => async () => criarCliente({ url: 'https://exemplo.supabase.co', chave: 'sb_publishable_exemplo' })
 const material = (id: string) => ({
-  id, empresa_id: 'emp-1', codigo: `M-${id}`, descricao: 'Cabo', unidade: 'm', classificacao: 'eletrico', estoque_minimo: 1_500_000,
+  id, empresa_id: 'emp-1', codigo: `M-${id}`, descricao: 'Cabo', unidade: 'm', classificacao: 'cabos', estoque_minimo: 1_500_000,
 })
 
 /** Responde às chamadas na ordem e guarda os endereços pedidos. */
@@ -28,7 +28,7 @@ describe('cadastros no Supabase', () => {
     const enderecos = simularApi({ corpo: [material('m1')], total: 1 })
     const itens = await criarAcessoSupabase(cliente()).cadastros('emp-1').materiais.listar()
     expect(itens).toEqual([{
-      id: 'm1', empresaId: 'emp-1', codigo: 'M-m1', descricao: 'Cabo', unidade: 'm', classificacao: 'eletrico', estoqueMinimo: 1_500_000,
+      id: 'm1', empresaId: 'emp-1', codigo: 'M-m1', descricao: 'Cabo', unidade: 'm', classificacao: 'cabos', estoqueMinimo: 1_500_000,
     }])
     expect(enderecos).toHaveLength(1)
     expect(enderecos[0]?.pathname).toBe('/rest/v1/materiais')
@@ -67,7 +67,7 @@ describe('escolha da empresa', () => {
     const [vinculo] = await empresas.listar()
     const { cadastros } = await empresas.abrir(vinculo!.empresaId)
     expect((await cadastros.obras.listar()).length).toBeGreaterThan(0)
-    expect((await cadastros.categoriasCusto.listar())).toHaveLength(11)
+    expect((await cadastros.categoriasCusto.listar())).toHaveLength(17)
   })
 
   it('recusa empresa sem vínculo', async () => {
