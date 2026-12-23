@@ -13,7 +13,8 @@ const mesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeri
 export const AUSENTE = '—'
 
 /** Conversões apenas para exibição; cálculos usam inteiros. */
-export const formatarMoeda = (centavos: number) => moeda.format(centavos / 100)
+/** `|| 0` evita exibir "-R$ 0,00" quando o zero vem de uma negação. */
+export const formatarMoeda = (centavos: number) => moeda.format((centavos || 0) / 100)
 export const formatarMoedaCompacta = (centavos: number) => moedaCompacta.format(centavos / 100)
 export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(centavos / 100)
 export const formatarPercentual = (pontosBase: number | null) =>

@@ -8,7 +8,7 @@ export function Consulta<T>({ estado, children }: { estado: EstadoConsulta<T>; c
   if (estado.status === 'carregando') return <EstadoCarregando />
   if (estado.status === 'erro') return <EstadoErro aoTentarNovamente={estado.tentarNovamente} />
   return (
-    <div aria-busy={estado.atualizando} className={classes('space-y-6 transition-opacity', estado.atualizando && 'opacity-60')}>
+    <div aria-busy={estado.atualizando} className={classes('animate-surgir space-y-6 transition-opacity', estado.atualizando && 'opacity-60')}>
       {children(estado.dados)}
     </div>
   )
