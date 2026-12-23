@@ -10,7 +10,7 @@ interface Degrau {
   total?: boolean
 }
 
-function degraus(resultado: ResultadoGerencial) {
+function degraus(resultado: ResultadoGerencial, daObra: boolean) {
   const lista: Degrau[] = [
     { rotulo: 'Faturamento bruto', valor: resultado.faturamentoBruto, total: true },
     { rotulo: 'Tributos sobre a receita', valor: -resultado.tributosSobreReceita },
@@ -19,9 +19,13 @@ function degraus(resultado: ResultadoGerencial) {
     { rotulo: 'Mão de obra', valor: -resultado.maoDeObra },
     { rotulo: 'Serviços e logística', valor: -resultado.outrosDiretos },
     { rotulo: 'Pós-obra', valor: -resultado.posObra },
-    { rotulo: 'Despesas operacionais', valor: -resultado.despesasOperacionais },
-    { rotulo: 'Tributos sobre o resultado', valor: -resultado.tributosSobreResultado },
-    { rotulo: 'Resultado líquido', valor: resultado.resultadoLiquido, total: true },
+    ...(daObra
+      ? []
+      : [
+          { rotulo: 'Despesas operacionais', valor: -resultado.despesasOperacionais },
+          { rotulo: 'Tributos sobre o resultado', valor: -resultado.tributosSobreResultado },
+        ]),
+    { rotulo: daObra ? 'Resultado da obra' : 'Resultado líquido', valor: resultado.resultadoLiquido, total: true },
   ]
   let acumulado = 0
   const posicionados = lista.map((degrau) => {
@@ -38,27 +42,31 @@ function degraus(resultado: ResultadoGerencial) {
   }))
 }
 
-/** Do faturamento ao lucro, linha a linha (RN-09). */
-export function Demonstrativo({ resultado }: { resultado: ResultadoGerencial }) {
+/** Do faturamento ao lucro, linha a linha (RN-09). Na obra, sem os valores que são da empresa (RN-17). */
+export function Demonstrativo({ resultado, nomeDaObra }: { resultado: ResultadoGerencial; nomeDaObra?: string }) {
+  const daObra = nomeDaObra !== undefined
   const negativo = resultado.resultadoLiquido < 0
   return (
     <Cartao className="p-0!">
       <div className="grid lg:grid-cols-[20rem_1fr]">
         <div className="flex flex-col justify-center border-b border-borda p-5 lg:border-r lg:border-b-0 lg:p-6">
-          <h2 className="text-base font-semibold">Resultado líquido gerencial</h2>
+          <h2 className="text-base font-semibold">{daObra ? 'Resultado da obra no período' : 'Resultado líquido gerencial'}</h2>
+          {daObra && <p className="mt-0.5 text-texto-suave">{nomeDaObra}</p>}
           <p className={classes('mt-2 text-[clamp(1.875rem,9vw,2.5rem)] leading-none font-semibold tracking-tight', negativo && 'text-critico')}>
             {formatarMoeda(resultado.resultadoLiquido)}
           </p>
           <dl className="mt-5 flex items-baseline gap-2">
-            <dt className="order-2 text-texto-suave">de margem líquida</dt>
+            <dt className="order-2 text-texto-suave">{daObra ? 'de margem da obra' : 'de margem líquida'}</dt>
             <dd className="text-xl font-semibold">{formatarPercentual(resultado.margemLiquida)}</dd>
           </dl>
           <p className="mt-3 text-xs text-texto-suave">
-            Visão gerencial por faturamento. Não substitui a apuração contábil.
+            {daObra
+              ? 'Antes de despesas operacionais e tributos sobre o resultado, que são da empresa e não são rateados.'
+              : 'Visão gerencial por faturamento. Não substitui a apuração contábil.'}
           </p>
         </div>
         <dl className="space-y-px p-5 lg:p-6">
-          {degraus(resultado).map((degrau) => (
+          {degraus(resultado, daObra).map((degrau) => (
             <div
               key={degrau.rotulo}
               className={classes(

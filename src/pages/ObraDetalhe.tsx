@@ -12,7 +12,7 @@ import type { CustosDaObra } from '@/domain/calculations/custos'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { formatarData, formatarMoeda, formatarPercentual, formatarPotencia } from '@/lib/formatar'
-import { CATEGORIA_CUSTO, STATUS_CHAMADO, STATUS_OBRA, TIPO_CHAMADO } from '@/modules/rotulos'
+import { CATEGORIA_CUSTO, COBERTURA_GARANTIA, STATUS_CHAMADO, STATUS_OBRA, TIPO_CHAMADO } from '@/modules/rotulos'
 import { SeloStatus } from '@/modules/SeloStatus'
 import type { ChamadoDaObra } from '@/services/obras'
 
@@ -53,16 +53,17 @@ export default function ObraDetalhe() {
               </>
             )
           }
-          const { obra, cliente, contrato, custos, resultado, chamados } = detalhe
+          const { obra, cliente, contrato, custos, resultado, chamados, garantias } = detalhe
           return (
             <>
               <CabecalhoPagina
                 titulo={obra.nome}
                 descricao={`${obra.codigo} · ${cliente.nome} · ${obra.cidade}, ${obra.uf} · ${formatarPotencia(obra.potenciaWp)}`}
                 acoes={
-                  <span className="flex flex-wrap gap-2">
+                  <span className="flex flex-wrap items-center gap-2">
                     <SeloStatus rotulo={STATUS_OBRA[obra.status]} />
                     {custos.acimaDoOrcamento && <Selo tom="critico">Acima do orçamento</Selo>}
+                    <Link to={`/?obra=${obra.id}`} className="font-medium text-acao underline-offset-4 hover:underline">Ver no dashboard</Link>
                   </span>
                 }
               />
@@ -83,12 +84,13 @@ export default function ObraDetalhe() {
                 <Cartao titulo="Pós-obra" descricao="Garantia e retrabalho reduzem o resultado desta obra.">
                   <Tabela legenda="Chamados de pós-obra" colunas={colunasChamado} linhas={chamados} chave={({ chamado }) => chamado.id} vazio="Nenhum chamado nesta obra" />
                 </Cartao>
-                <Cartao titulo="Prazos">
+                <Cartao titulo="Prazos e garantias">
                   <dl className="space-y-2">
                     {[
                       ['Início', obra.dataInicio],
                       ['Conclusão prevista', obra.dataPrevistaConclusao],
                       ['Conclusão', obra.dataConclusao],
+                      ...garantias.map((garantia) => [`Garantia: ${COBERTURA_GARANTIA[garantia.cobertura].toLowerCase()}`, garantia.fim]),
                     ].map(([rotulo, data]) => (
                       <div key={rotulo} className="flex justify-between gap-6">
                         <dt className="text-texto-suave">{rotulo}</dt>

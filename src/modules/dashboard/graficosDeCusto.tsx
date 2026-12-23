@@ -1,10 +1,12 @@
-import { Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CartaoGrafico } from '@/components/charts/CartaoGrafico'
 import { COR, CURSOR, EIXO, GRADE, LINHA_ZERO } from '@/components/charts/estilo'
 import { Dica, RotuloCategoria } from '@/components/charts/Rotulos'
 import { useMidia } from '@/hooks/useMidia'
 import { formatarMoeda, formatarMoedaDeEixo, formatarPercentual } from '@/lib/formatar'
+import type { CustosDaObra, EstagiosDeCusto } from '@/domain/calculations/custos'
 import type { FatiaDeCusto, ObraNoPainel } from '@/services/painel'
+import { CATEGORIA_CUSTO } from '../rotulos'
 
 function useEixoCategoria() {
   const largo = useMidia('(min-width: 40rem)')
@@ -18,7 +20,7 @@ export function DistribuicaoCustos({ fatias }: { fatias: FatiaDeCusto[] }) {
   const { width, limite } = useEixoCategoria()
   return (
     <CartaoGrafico
-      titulo="Distribuição de custos" descricao="Participação de cada grupo no total de custos e despesas, sem tributos"
+      titulo="Distribuição de custos" descricao="Participação de cada grupo no total de custos e despesas do período, sem tributos"
       dados={fatias} chave={(fatia) => fatia.rotulo}
       colunas={[
         { titulo: 'Grupo', celula: (fatia) => fatia.rotulo },
@@ -58,14 +60,30 @@ const nome = (item: ObraNoPainel) => item.obra.nome
 const chaveObra = (item: ObraNoPainel) => item.obra.id
 const alturaDasObras = (quantidade: number) => Math.max(200, quantidade * 34 + 40)
 
-export function LucratividadePorObra({ obras }: PropsObras) {
+interface PropsLucratividade extends PropsObras {
+  descricao?: string
+  /** Obra do filtro: as demais ficam esmaecidas, para comparação. */
+  destacada?: string | null
+  aoEscolher?: (obraId: string) => void
+}
+
+export function LucratividadePorObra({
+  obras, destacada = null, aoEscolher, descricao = 'Resultado acumulado de cada obra ativa no período, antes de despesas operacionais',
+}: PropsLucratividade) {
   const { width, limite, campoDaObra } = useEixoCategoria()
   const dados = [...obras]
     .sort((a, b) => b.resultado.resultado - a.resultado.resultado)
     .map((item) => ({ ...item, lucro: Math.max(0, item.resultado.resultado), prejuizo: Math.min(0, item.resultado.resultado) }))
+  const comum = {
+    maxBarSize: 18,
+    isAnimationActive: false,
+    className: aoEscolher && 'cursor-pointer',
+    onClick: aoEscolher && ((_: unknown, indice: number) => dados[indice] && aoEscolher(dados[indice].obra.id)),
+  }
+  const celulas = dados.map((item) => <Cell key={item.obra.id} fillOpacity={destacada && destacada !== item.obra.id ? 0.3 : 1} />)
   return (
     <CartaoGrafico
-      titulo="Lucratividade por obra" descricao="Resultado acumulado de cada obra ativa no período, antes de despesas operacionais"
+      titulo="Lucratividade por obra" descricao={descricao}
       legenda={[{ rotulo: 'Lucro', cor: COR.primaria }, { rotulo: 'Prejuízo', cor: COR.negativo }]}
       dados={dados} chave={chaveObra} altura={alturaDasObras(dados.length)}
       colunas={[
@@ -94,24 +112,32 @@ export function LucratividadePorObra({ obras }: PropsObras) {
               />
             }
           />
-          <Bar dataKey="lucro" stackId="resultado" fill={COR.primaria} radius={[0, 4, 4, 0]} maxBarSize={18} isAnimationActive={false} />
-          <Bar dataKey="prejuizo" stackId="resultado" fill={COR.negativo} radius={[0, 4, 4, 0]} maxBarSize={18} isAnimationActive={false} />
+          <Bar dataKey="lucro" stackId="resultado" fill={COR.primaria} radius={[0, 4, 4, 0]} {...comum}>{celulas}</Bar>
+          <Bar dataKey="prejuizo" stackId="resultado" fill={COR.negativo} radius={[0, 4, 4, 0]} {...comum}>{celulas}</Bar>
         </BarChart>
       </ResponsiveContainer>
     </CartaoGrafico>
   )
 }
 
+const LEGENDA_ORCAMENTO = [
+  { rotulo: 'Previsto', cor: COR.previsto },
+  { rotulo: 'Realizado', cor: COR.primaria },
+  { rotulo: 'Comprometido', cor: COR.secundaria },
+]
+const linhasDoOrcamento = (custos: EstagiosDeCusto) => [
+  { rotulo: 'Previsto', valor: formatarMoeda(custos.previsto), cor: COR.previsto },
+  { rotulo: 'Realizado', valor: formatarMoeda(custos.realizado), cor: COR.primaria },
+  { rotulo: 'Comprometido', valor: formatarMoeda(custos.comprometido), cor: COR.secundaria },
+  { rotulo: custos.saldo < 0 ? 'Acima do orçamento' : 'Saldo do orçamento', valor: formatarMoeda(Math.abs(custos.saldo)) },
+]
+
 export function PrevistoVersusRealizado({ obras }: PropsObras) {
   const { width, limite, campoDaObra } = useEixoCategoria()
   return (
     <CartaoGrafico
       titulo="Orçamento previsto versus realizado" descricao="Custo acumulado de cada obra ativa no período"
-      legenda={[
-        { rotulo: 'Previsto', cor: COR.previsto },
-        { rotulo: 'Realizado', cor: COR.primaria },
-        { rotulo: 'Comprometido', cor: COR.secundaria },
-      ]}
+      legenda={LEGENDA_ORCAMENTO}
       dados={obras} chave={chaveObra} altura={alturaDasObras(obras.length)}
       colunas={[
         { titulo: 'Obra', celula: nome },
@@ -131,18 +157,46 @@ export function PrevistoVersusRealizado({ obras }: PropsObras) {
             content={
               <Dica<ObraNoPainel>
                 titulo={nome}
-                linhas={(item) => [
-                  { rotulo: 'Previsto', valor: formatarMoeda(item.custos.previsto), cor: COR.previsto },
-                  { rotulo: 'Realizado', valor: formatarMoeda(item.custos.realizado), cor: COR.primaria },
-                  { rotulo: 'Comprometido', valor: formatarMoeda(item.custos.comprometido), cor: COR.secundaria },
-                  { rotulo: item.custos.saldo < 0 ? 'Acima do orçamento' : 'Saldo do orçamento', valor: formatarMoeda(Math.abs(item.custos.saldo)) },
-                ]}
+                linhas={(item) => linhasDoOrcamento(item.custos)}
               />
             }
           />
           <Bar dataKey="custos.previsto" stackId="previsto" fill={COR.previsto} radius={[0, 4, 4, 0]} maxBarSize={9} isAnimationActive={false} />
           <Bar dataKey="custos.realizado" stackId="assumido" fill={COR.primaria} maxBarSize={9} isAnimationActive={false} />
           <Bar dataKey="custos.comprometido" stackId="assumido" fill={COR.secundaria} radius={[0, 4, 4, 0]} maxBarSize={9} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </CartaoGrafico>
+  )
+}
+
+type LinhaCategoria = CustosDaObra['porCategoria'][number]
+const categoria = (linha: LinhaCategoria) => CATEGORIA_CUSTO[linha.categoria]
+
+/** Com uma obra escolhida, o orçamento é aberto por categoria. */
+export function PrevistoVersusRealizadoDaObra({ item }: { item: ObraNoPainel }) {
+  const linhas = item.custos.porCategoria
+  return (
+    <CartaoGrafico
+      titulo="Orçamento previsto versus realizado" descricao="Custo acumulado da obra escolhida, por categoria"
+      legenda={LEGENDA_ORCAMENTO} dados={linhas} chave={(linha) => linha.categoria}
+      colunas={[
+        { titulo: 'Categoria', celula: categoria },
+        { titulo: 'Previsto', celula: (linha) => formatarMoeda(linha.previsto), numerica: true },
+        { titulo: 'Realizado', celula: (linha) => formatarMoeda(linha.realizado), numerica: true },
+        { titulo: 'Comprometido', celula: (linha) => formatarMoeda(linha.comprometido), numerica: true },
+        { titulo: 'Saldo', celula: (linha) => formatarMoeda(linha.saldo), numerica: true },
+      ]}
+    >
+      <ResponsiveContainer>
+        <BarChart data={linhas} layout="vertical" barGap={2} margin={{ top: 0, right: 24, bottom: 0, left: 0 }}>
+          <CartesianGrid {...GRADE} horizontal={false} />
+          <XAxis {...EIXO} type="number" tickFormatter={formatarMoedaDeEixo} interval="equidistantPreserveStart" />
+          <YAxis {...EIXO} type="category" dataKey={categoria} width={140} interval={0} tick={(props) => <RotuloCategoria {...props} limite={22} />} />
+          <Tooltip cursor={CURSOR} content={<Dica<LinhaCategoria> titulo={categoria} linhas={linhasDoOrcamento} />} />
+          <Bar dataKey="previsto" stackId="previsto" fill={COR.previsto} radius={[0, 4, 4, 0]} maxBarSize={12} isAnimationActive={false} />
+          <Bar dataKey="realizado" stackId="assumido" fill={COR.primaria} maxBarSize={12} isAnimationActive={false} />
+          <Bar dataKey="comprometido" stackId="assumido" fill={COR.secundaria} radius={[0, 4, 4, 0]} maxBarSize={12} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </CartaoGrafico>

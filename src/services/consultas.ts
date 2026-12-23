@@ -1,6 +1,6 @@
 import { ultimosMeses } from '@/domain/calculations/datas'
 import { milesimos, naoNegativo, somarPor, subtrair, valorDaQuantidade } from '@/domain/calculations/dinheiro'
-import { posicaoDoMaterial } from '@/domain/calculations/estoque'
+import { estoqueBaixo, posicaoDoMaterial } from '@/domain/calculations/estoque'
 import { posicaoEmAberto, saldoEmAberto, situacaoDoTitulo, totalBaixado } from '@/domain/calculations/financeiro'
 import { impostosDevidos } from '@/domain/calculations/resultado'
 import type { Repositorios } from '@/repositories/contratos'
@@ -51,10 +51,10 @@ export function criarServicoConsultas(repositorios: Repositorios) {
         repositorios.materiais.listar(),
         repositorios.movimentos.listar(),
       ])
-      const linhas = materiais.map((material) => ({
-        material,
-        posicao: posicaoDoMaterial(material.id, movimentos),
-      }))
+      const linhas = materiais.map((material) => {
+        const posicao = posicaoDoMaterial(material.id, movimentos)
+        return { material, posicao, baixo: estoqueBaixo(material, posicao) }
+      })
       const valorDe = (tipo: 'entrada' | 'saida_obra' | 'devolucao_obra') =>
         somarPor(
           movimentos.filter((movimento) => movimento.tipo === tipo),
@@ -64,6 +64,7 @@ export function criarServicoConsultas(repositorios: Repositorios) {
         linhas,
         comprado: valorDe('entrada'),
         consumido: subtrair(valorDe('saida_obra'), valorDe('devolucao_obra')),
+        abaixoDoMinimo: linhas.filter((linha) => linha.baixo).length,
         emEstoque: somarPor(linhas, (linha) => linha.posicao.valorEmEstoque),
       }
     },
