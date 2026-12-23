@@ -30,7 +30,7 @@ Definidas como variáveis em `src/styles/index.css` e expostas ao Tailwind. Comp
 | `texto` | `#111827` | `#F1F5F9` |
 | `texto-suave` | `#526074` | `#A3B0C2` |
 | `acao` | `#15803D` | `#4ADE80` |
-| `positivo` / `alerta` / `critico` | `#15803D` / `#92400E` / `#B91C1C` | `#4ADE80` / `#FBBF24` / `#FCA5A5` |
+| `positivo` / `alerta` / `critico` | `#166534` / `#92400E` / `#B91C1C` | `#4ADE80` / `#FBBF24` / `#FCA5A5` |
 
 Estado nunca é comunicado só por cor: há sempre texto ou ícone.
 
@@ -47,7 +47,7 @@ O par verde e azul foi verificado para daltonismo e contraste nas duas superfíc
 
 ## Tipografia
 
-Fonte do sistema (sem download). Corpo 14 px, apoio 12 px (mínimo), título de página 24 px, número de destaque 48 px. Colunas numéricas usam algarismos tabulares e alinhamento à direita.
+Fonte do sistema (sem download). Corpo 14 px, apoio 12 px (mínimo), título de página 24 px, número de destaque 40 px. Colunas numéricas usam algarismos tabulares e alinhamento à direita.
 
 ## Forma e movimento
 
