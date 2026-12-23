@@ -31,7 +31,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Diagnóstico em Configurações e no GitHub Actions, sem tabelas
 - [x] Contrato e tratamento de erros da fonte remota
 
-## Fase 2.1 — Estrutura do banco multiempresa (aguardando aprovação)
+## Fase 2.1 — Estrutura do banco multiempresa (concluída)
 
 - [x] Dez tabelas em quatro migrations, com relacionamento restrito à mesma empresa
 - [x] Row Level Security, oito perfis e auditoria sem edição
@@ -39,13 +39,24 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Testes de integridade, isolamento e permissões
 - [x] Tabelas criadas e conferidas no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
 
-## Fase 2.2 — Dados reais e acesso
+## Fase 2.2 — Autenticação e empresas (aguardando aprovação)
 
-- Login, convite de membros e cadastro de empresas
-- Teste de isolamento com usuários reais no projeto do Supabase
-- Ligação dos cadastros reais à interface, separados da demonstração
+- [x] Cadastro, confirmação de e-mail, login, recuperação de senha e logout
+- [x] Cadastro de empresa pela própria pessoa, com dados cadastrais e logotipo (RN-20)
+- [x] Convites por e-mail e gestão da equipe (RN-21)
+- [x] Seleção de empresa e módulos conforme o perfil
+- [x] Dashboard da empresa, zerado e com primeiros passos; demonstração separada em `/demo`
+- [x] Testes de fluxo e de isolamento em um Supabase local
+- [ ] Arquivos SQL 5 e 6 e configuração da autenticação no projeto real ([passo a passo](./BANCO_DE_DADOS.md#configurar-a-autenticação))
+- [ ] Teste com duas contas reais no projeto do Supabase
+
+## Fase 2.3 — Cadastros
+
+- Criação e edição de clientes, fornecedores, materiais e equipes
+- Categorias de custo configuráveis
+- Consulta da auditoria
+- Envio do convite por e-mail
 - Estornos
-- Cadastros de clientes, fornecedores, materiais e equipes
 
 ## Fase 3 — Operação da obra
 
@@ -83,7 +94,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 | Regime tributário | Quais regimes atender primeiro? | Contabilidade |
 | Custo da hora | Quais encargos compõem o custo? | Direção e RH |
 | Valoração do estoque | Custo médio móvel ou PEPS? | Contabilidade |
-| Criação de empresas | Só pelo administrador (atual) ou o cliente se cadastra sozinho? | Direção |
+| Limite de empresas | Cinco por pessoa é adequado? O mesmo CNPJ pode ser cadastrado por pessoas diferentes, como hoje? | Direção |
 | Custo da hora do funcionário | Gestor de obras e contador devem vê-lo, como hoje? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |

@@ -95,9 +95,17 @@ Os testes de `src/data/demo` conferem as seis regras no conjunto demonstrativo.
 
 ## Acesso
 
-`VinculoEmpresa` diz quais empresas a pessoa pode abrir e com qual `PerfilAcesso`. Usuários, membros e auditoria existem só no banco: a demonstração não tem login, então não há dados fictícios deles.
+| Tipo | Papel |
+| --- | --- |
+| `Usuario` | Pessoa conectada: id, e-mail e nome de exibição |
+| `VinculoEmpresa` | Empresa que a pessoa pode abrir, com `PerfilAcesso` e versão do logotipo |
+| `DadosEmpresa` | Dados cadastrais da empresa (RN-20) |
+| `Membro` | Pessoa da equipe, com perfil e situação |
+| `Convite` / `ConviteRecebido` | Convite visto pela empresa / por quem o recebeu (RN-21) |
 
-`ObraCadastrada` é a `Obra` sem `contratoId`, porque o banco ainda não tem contratos.
+Existem só no banco: a demonstração não tem login, então não há dados fictícios deles.
+
+`Obra.contratoId` é nulo nas obras reais, porque o banco ainda não tem contratos.
 
 ## Entidades previstas para fases futuras
 

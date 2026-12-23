@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 2.1, estrutura do banco multiempresa.** Esta versão é uma demonstração somente leitura, com dados fictícios. O banco está modelado em `supabase/migrations`, mas a interface ainda não o usa. Não há autenticação, leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.2, autenticação e empresas.** É possível criar conta, cadastrar a empresa e convidar a equipe. Os módulos operacionais ainda são somente leitura: a empresa real começa zerada, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -28,9 +28,9 @@ Abra <http://localhost:5173>.
 | `npm run verify` | Lint, tipos, testes e build |
 | `npm run diagnostico` | Testa a conexão real com o Supabase |
 
-### Supabase (opcional)
+### Supabase
 
-A demonstração funciona sem configuração. Para testar a conexão localmente:
+A demonstração, em <http://localhost:5173/demo>, funciona sem configuração. O login e as empresas exigem um projeto do Supabase preparado conforme [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md):
 
 ```bash
 cp .env.example .env.local   # preencha com a URL e a chave publicável do projeto
@@ -41,6 +41,9 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 
 ## O que já funciona
 
+- Criação de conta, confirmação de e-mail, login, recuperação de senha e logout
+- Cadastro de empresas, logotipo, convites, equipe e oito perfis de acesso
+- Empresas isoladas no banco por Row Level Security, com seleção para quem participa de mais de uma
 - Menu por departamentos com 14 módulos, recolhível e em gaveta no celular
 - Dashboard executivo com 14 indicadores e oito gráficos interativos, cada um com tabela equivalente
 - Filtros por período (3, 6 ou 12 meses, ou um único mês) e por obra, guardados no endereço da página
@@ -54,7 +57,7 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 
 ## O que ainda não existe
 
-Cadastro ou edição de qualquer informação, importação e leitura de arquivos, login, uso do banco de dados pela interface, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
+Cadastro ou edição de clientes, obras e demais registros operacionais, envio de convite por e-mail, importação e leitura de arquivos, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
 
 ## Tecnologias
 
@@ -80,7 +83,7 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | --- | --- |
 | [PROJETO](docs/PROJETO.md) | Objetivo, módulos, escopo e glossário |
 | [ARQUITETURA](docs/ARQUITETURA.md) | Camadas, decisões e integração futura |
-| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-19 e fórmulas |
+| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-21 e fórmulas |
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
 | [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, segurança, perfis e execução no Supabase |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |

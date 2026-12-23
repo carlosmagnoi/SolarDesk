@@ -74,10 +74,13 @@ A página nunca rola na horizontal.
 | --- | --- |
 | `Cartao` | Superfície padrão com título e ações |
 | `Indicador` | Rótulo, valor e nota de apoio; `GrupoIndicadores` reúne até quatro em uma só superfície |
-| `CampoSelecao` | Lista nativa com rótulo, para filtros |
+| `CampoSelecao` | Lista nativa com rótulo, para filtros e formulários |
+| `CampoTexto` | Campo de formulário com rótulo, dica e erro; mostra ou oculta a senha |
+| `BotaoEnvio` | Botão principal de formulário; não envia duas vezes |
+| `LinkInterno` | Link que mantém o ambiente (demonstração ou empresa) |
 | `Selo` | Estado curto: neutro, positivo, alerta, crítico, info |
 | `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio |
-| `Aviso` | Mensagem contextual |
+| `Aviso` | Mensagem contextual: informação, alerta, confirmação ou falha. `anunciar` a lê em voz alta |
 | `Botao` | Primário, secundário e discreto |
 | `Estado*` | Carregando, erro com nova tentativa e vazio |
 | `CabecalhoPagina` | Título, descrição e ações |
