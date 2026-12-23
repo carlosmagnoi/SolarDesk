@@ -1,11 +1,12 @@
 import { calcularCustosDaObra, type CustosDaObra } from '@/domain/calculations/custos'
 import { competenciasDoPeriodo, noPeriodo, periodoDaCompetencia, ultimosMeses } from '@/domain/calculations/datas'
 import { posicaoEmAberto, type PosicaoEmAberto, totalBaixado } from '@/domain/calculations/financeiro'
+import { razao } from '@/domain/calculations/dinheiro'
 import { notaValida } from '@/domain/calculations/notas'
 import {
   calcularResultado, calcularResultadoDaObra, impostosDevidos, type ResultadoDaObra, type ResultadoGerencial,
 } from '@/domain/calculations/resultado'
-import type { Centavos, Competencia, Obra, Periodo } from '@/domain/types'
+import type { Centavos, Competencia, Obra, Periodo, PontosBase } from '@/domain/types'
 import type { Repositorios } from '@/repositories/contratos'
 import { carregarLancamentos } from './base'
 
@@ -14,6 +15,12 @@ export interface ObraNoPainel {
   /** Acumulado da obra, não só do período. */
   custos: CustosDaObra
   resultado: ResultadoDaObra
+}
+
+export interface FatiaDeCusto {
+  rotulo: string
+  valor: Centavos
+  participacao: PontosBase | null
 }
 
 export interface Painel {
@@ -29,8 +36,23 @@ export interface Painel {
   obrasConcluidas: number
   obrasAcimaDoOrcamento: number
   serieMensal: { competencia: Competencia; resultado: ResultadoGerencial }[]
+  /** Do maior para o menor. */
+  distribuicaoDeCustos: FatiaDeCusto[]
   /** Obras com faturamento ou custo no período. */
   obras: ObraNoPainel[]
+}
+
+function distribuirCustos(resultado: ResultadoGerencial): FatiaDeCusto[] {
+  const grupos: [string, Centavos][] = [
+    ['Materiais', resultado.materiais],
+    ['Mão de obra', resultado.maoDeObra],
+    ['Serviços e logística', resultado.outrosDiretos],
+    ['Pós-obra', resultado.posObra],
+    ['Despesas operacionais', resultado.despesasOperacionais],
+  ]
+  return grupos
+    .map(([rotulo, valor]) => ({ rotulo, valor, participacao: razao(valor, resultado.custosTotais) }))
+    .sort((a, b) => b.valor - a.valor)
 }
 
 export function criarServicoPainel(repositorios: Repositorios) {
@@ -65,9 +87,12 @@ export function criarServicoPainel(repositorios: Repositorios) {
           resultado: calcularResultadoDaObra(obra.id, fontes, referencia),
         }))
 
+      const resultado = calcularResultado(fontes, periodo)
+
       return {
         periodo,
-        resultado: calcularResultado(fontes, periodo),
+        resultado,
+        distribuicaoDeCustos: distribuirCustos(resultado),
         impostosDevidos: impostosDevidos(apuracoes, periodo),
         impostosPagos: totalBaixado(titulos, 'pagar', periodo, 'tributo'),
         recebimentos: totalBaixado(titulos, 'receber', periodo),

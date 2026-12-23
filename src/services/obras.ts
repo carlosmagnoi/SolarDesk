@@ -1,7 +1,14 @@
 import { calcularCustosDaObra } from '@/domain/calculations/custos'
+import { somarPor } from '@/domain/calculations/dinheiro'
 import { calcularResultadoDaObra } from '@/domain/calculations/resultado'
+import type { Centavos, ChamadoPosObra } from '@/domain/types'
 import type { Repositorios } from '@/repositories/contratos'
 import { carregarLancamentos, indexar } from './base'
+
+export interface ChamadoDaObra {
+  chamado: ChamadoPosObra
+  custo: Centavos
+}
 
 export function criarServicoObras(repositorios: Repositorios) {
   async function listar() {
@@ -32,7 +39,12 @@ export function criarServicoObras(repositorios: Repositorios) {
       const [obras, chamados] = await Promise.all([listar(), repositorios.chamados.listar()])
       const encontrada = obras.find((item) => item.obra.id === id)
       return encontrada
-        ? { ...encontrada, chamados: chamados.filter((chamado) => chamado.obraId === id) }
+        ? {
+            ...encontrada,
+            chamados: chamados
+              .filter((chamado) => chamado.obraId === id)
+              .map((chamado) => ({ chamado, custo: somarPor(chamado.custos, (custo) => custo.valor) })),
+          }
         : null
     },
   }
