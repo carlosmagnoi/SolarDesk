@@ -15,7 +15,7 @@ const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
 
 const INFORMACOES = [
   ['Origem dos dados', 'Conjunto demonstrativo fictício, gerado no navegador'],
-  ['Banco de dados', 'Sem tabelas; nenhum módulo lê ou grava no Supabase'],
+  ['Banco de dados', 'Estrutura preparada; nenhum módulo lê ou grava no Supabase'],
   ['Autenticação', 'Não implementada'],
   ['Regras tributárias', 'Não implementadas; percentuais fictícios'],
 ]

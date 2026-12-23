@@ -4,7 +4,7 @@ SaaS de gestão para integradoras de energia solar. A **obra é o centro de cust
 
 ## Antes de alterar
 
-Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
+Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/BANCO_DE_DADOS.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
 
 ## Comandos
 
@@ -13,13 +13,14 @@ npm ci
 npm run dev        # http://localhost:5173
 npm run verify     # lint + typecheck + testes + build; obrigatório antes de concluir
 npx vitest run src/domain/calculations   # só uma pasta
+npx vitest run supabase   # migrations e RLS, em PostgreSQL em memória
 npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 ```
 
 ## Limites de escopo
 
-- Fase atual: **2.0 — conexão com o Supabase** (só cliente e diagnóstico; os módulos seguem nos dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
-- Não crie tabelas, autenticação, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Fase atual: **2.1 — estrutura do banco multiempresa** (migrations, RLS e leitura preparada; os módulos seguem nos dados demonstrativos). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Não crie telas de login ou de cadastro de empresas, novas tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
 - Nunca inclua dados pessoais, documentos fiscais reais, CPF/CNPJ ou credenciais. Os dados demonstrativos são fictícios.
@@ -36,6 +37,13 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 - Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
 - Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu (por departamento) e rotas derivam dele. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
 - Nova dependência só com justificativa em `ARQUITETURA.md`.
+
+## Banco de dados
+
+- Mudança só por nova migration em `supabase/migrations`; nunca edite uma já executada. Siga as "Regras para novas migrations" de `BANCO_DE_DADOS.md`.
+- RLS nunca é desativado, nem há política para `anon`. Autorização vem de `membros_empresa`, nunca de metadados do usuário.
+- Relação entre tabelas da empresa usa chave estrangeira composta com `empresa_id`.
+- Nova tabela ou permissão: teste em `supabase/tests`. Nada destrutivo sem aprovação explícita.
 
 ## Regras de interface
 

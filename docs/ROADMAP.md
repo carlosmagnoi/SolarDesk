@@ -23,7 +23,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Dados demonstrativos com estoque mínimo e garantias
 - [x] Recuperação automática quando o navegador guarda uma versão antiga do site
 
-## Fase 2.0 — Conexão com o Supabase (aguardando aprovação)
+## Fase 2.0 — Conexão com o Supabase (concluída)
 
 - [x] Cliente centralizado, carregado sob demanda
 - [x] Variáveis no build do GitHub Actions e `.env.example`
@@ -31,14 +31,20 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Diagnóstico em Configurações e no GitHub Actions, sem tabelas
 - [x] Contrato e tratamento de erros da fonte remota
 
-Nenhuma tabela, política ou autenticação foi criada. A modelagem do banco depende de aprovação.
+## Fase 2.1 — Estrutura do banco multiempresa (aguardando aprovação)
 
-## Fase 2 — Dados reais e acesso
+- [x] Dez tabelas em quatro migrations, com relacionamento restrito à mesma empresa
+- [x] Row Level Security, oito perfis e auditoria sem edição
+- [x] Leitura dos cadastros pelo Supabase, ainda não ligada à interface
+- [x] Testes de integridade, isolamento e permissões
+- [x] Tabelas criadas e conferidas no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
 
-- Supabase: esquema, migrações, Row Level Security por empresa
-- Autenticação e perfis de acesso
-- Implementação de `repositories/supabase`
-- Trilha de auditoria e estornos
+## Fase 2.2 — Dados reais e acesso
+
+- Login, convite de membros e cadastro de empresas
+- Teste de isolamento com usuários reais no projeto do Supabase
+- Ligação dos cadastros reais à interface, separados da demonstração
+- Estornos
 - Cadastros de clientes, fornecedores, materiais e equipes
 
 ## Fase 3 — Operação da obra
@@ -77,4 +83,8 @@ Nenhuma tabela, política ou autenticação foi criada. A modelagem do banco dep
 | Regime tributário | Quais regimes atender primeiro? | Contabilidade |
 | Custo da hora | Quais encargos compõem o custo? | Direção e RH |
 | Valoração do estoque | Custo médio móvel ou PEPS? | Contabilidade |
+| Criação de empresas | Só pelo administrador (atual) ou o cliente se cadastra sozinho? | Direção |
+| Custo da hora do funcionário | Gestor de obras e contador devem vê-lo, como hoje? | Direção |
+| Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
+| Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
 | Hospedagem de produção | GitHub Pages serve só à demonstração. Qual será o ambiente final? | Direção |

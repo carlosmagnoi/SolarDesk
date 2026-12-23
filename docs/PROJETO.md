@@ -47,11 +47,11 @@ Responder, com números rastreáveis até o documento de origem:
 | Financeiro e fiscal | Lucratividade | `/lucratividade` | Quais obras e clientes dão lucro? |
 | Administração | Configurações | `/configuracoes` | Como o sistema se comporta? |
 
-## Escopo das fases 1, 1.1 e 2.0 (atual)
+## Escopo das fases 1 a 2.1 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages e diagnóstico da conexão com o Supabase.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages diagnóstico da conexão com o Supabase e estrutura do banco multiempresa, ainda não ligada à interface.
 
-Fora do escopo: tabelas no banco de dados, autenticação, outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastros editáveis e qualquer cálculo de tributo com valor legal.
+Fora do escopo: telas de login e de cadastro de empresas, outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastros editáveis e qualquer cálculo de tributo com valor legal.
 
 As próximas fases estão em [ROADMAP.md](./ROADMAP.md).
 

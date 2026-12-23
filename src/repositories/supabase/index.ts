@@ -1,5 +1,6 @@
 import type { FonteRemota } from '../contratos'
 import { ErroDeConexao } from '../erros'
+import { erroDaResposta, erroDeRede } from './falhas'
 import type { ClienteSupabase } from './cliente'
 import { type ConfiguracaoSupabase, lerConfiguracao, type VariaveisSupabase } from './configuracao'
 
@@ -7,15 +8,6 @@ const LIMITE_MS = 10_000
 /** Não existe de propósito: a resposta "tabela inexistente" só é dada depois de a API consultar o banco. */
 const TABELA_INEXISTENTE = 'solardesk_diagnostico'
 const CODIGO_TABELA_INEXISTENTE = 'PGRST205'
-
-function erroDaResposta(status: number, codigo?: string): ErroDeConexao {
-  const detalhe = codigo ? `HTTP ${status}, ${codigo}` : `HTTP ${status}`
-  if (status === 401 || status === 403) return new ErroDeConexao('chave_recusada', detalhe)
-  if (status >= 500) return new ErroDeConexao('servico_indisponivel', detalhe)
-  return new ErroDeConexao('resposta_inesperada', detalhe)
-}
-
-const erroDeRede = (sinal: AbortSignal) => new ErroDeConexao(sinal.aborted ? 'tempo_esgotado' : 'sem_rede')
 
 export function criarFonteSupabase(variaveis: VariaveisSupabase, limiteMs = LIMITE_MS): FonteRemota {
   let configuracao: ConfiguracaoSupabase | undefined

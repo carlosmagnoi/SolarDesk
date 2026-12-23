@@ -3,7 +3,7 @@ import { consolidarCustos } from '@/domain/calculations/custos'
 import { somarPor } from '@/domain/calculations/dinheiro'
 import { chaveDoTitulo } from '@/domain/calculations/financeiro'
 import { chaveDaNota, notaValida, rateioFecha } from '@/domain/calculations/notas'
-import { DATA_REFERENCIA, gerarDadosDemonstrativos } from '.'
+import { DATA_REFERENCIA, EMPRESA_ID, gerarDadosDemonstrativos } from '.'
 
 const dados = gerarDadosDemonstrativos()
 const semRepeticao = (valores: string[]) => expect(new Set(valores).size).toBe(valores.length)
@@ -16,6 +16,7 @@ describe('integridade dos dados demonstrativos', () => {
   it('RN-01 e RN-13: não repete identificadores nem chaves', () => {
     for (const lista of Object.values(dados)) semRepeticao(lista.map((item) => item.id))
     semRepeticao(dados.obras.map((obra) => obra.codigo))
+    semRepeticao(dados.categoriasCusto.map((categoria) => categoria.codigo))
     semRepeticao(dados.notas.map(chaveDaNota))
     semRepeticao(dados.titulos.map(chaveDoTitulo))
     expect(() => consolidarCustos(dados)).not.toThrow()
@@ -63,6 +64,12 @@ describe('integridade dos dados demonstrativos', () => {
       expect(garantias).toHaveLength(obra.dataConclusao ? 2 : 0)
       expect(garantias.every((garantia) => garantia.inicio === obra.dataConclusao && garantia.fim > garantia.inicio)).toBe(true)
     }
+  })
+
+  it('todo custo e despesa tem categoria cadastrada, e todo registro é da empresa demonstrativa', () => {
+    const grupos = new Set<string>(dados.categoriasCusto.map((categoria) => categoria.grupo))
+    for (const item of [...dados.orcamento, ...dados.pedidos, ...dados.despesas]) expect(grupos.has(item.categoria), item.categoria).toBe(true)
+    for (const lista of Object.values(dados)) expect(lista.every((item) => item.empresaId === EMPRESA_ID)).toBe(true)
   })
 
   it('só aponta para registros existentes', () => {

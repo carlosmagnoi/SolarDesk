@@ -1,5 +1,5 @@
 import { centavos, milesimos, pontosBase } from '@/domain/calculations/dinheiro'
-import type { CategoriaDespesa, Cliente, Equipe, Fornecedor, Material, Obra } from '@/domain/types'
+import type { CategoriaDeCusto, CategoriaDespesa, Cliente, Equipe, Fornecedor, Funcionario, Material, Obra } from '@/domain/types'
 
 /**
  * Premissas do conjunto demonstrativo. Tudo aqui é fictício.
@@ -50,6 +50,32 @@ export const equipes: Equipe[] = (
     ['eq-02', 'Equipe Beta', 'Solo e grandes coberturas'],
   ] as const
 ).map(([id, nome, especialidade]) => ({ id, empresaId: EMPRESA_ID, nome, especialidade }))
+
+export const funcionarios: Funcionario[] = (
+  [
+    ['fun-01', 'Funcionário A (fictício)', 'Encarregado de instalação', 58],
+    ['fun-02', 'Funcionário B (fictício)', 'Eletricista', 46],
+    ['fun-03', 'Funcionário C (fictício)', 'Auxiliar de instalação', 28],
+    ['fun-04', 'Funcionário D (fictício)', 'Almoxarife', null],
+  ] as const
+).map(([id, nome, funcao, custoHora]) => ({ id, empresaId: EMPRESA_ID, nome, funcao, custoHora: custoHora === null ? null : reais(custoHora) }))
+
+/** As mesmas que `privado.criar_empresa` cria no banco. */
+export const categoriasCusto: CategoriaDeCusto[] = (
+  [
+    ['materiais', 'Materiais', 'materiais', 'custo_direto'],
+    ['mao_de_obra', 'Mão de obra', 'mao_de_obra', 'custo_direto'],
+    ['servicos_terceiros', 'Serviços de terceiros', 'servicos_terceiros', 'custo_direto'],
+    ['logistica', 'Logística', 'logistica', 'custo_direto'],
+    ['garantia', 'Garantia', 'pos_obra', 'pos_obra'],
+    ['retrabalho', 'Retrabalho', 'pos_obra', 'pos_obra'],
+    ['manutencao', 'Manutenção', 'pos_obra', 'pos_obra'],
+    ['administrativa', 'Administrativa', 'administrativa', 'despesa_operacional'],
+    ['comercial', 'Comercial', 'comercial', 'despesa_operacional'],
+    ['veiculos', 'Veículos', 'veiculos', 'despesa_operacional'],
+    ['tecnologia', 'Tecnologia', 'tecnologia', 'despesa_operacional'],
+  ] as const
+).map(([codigo, nome, grupo, natureza]) => ({ id: `cat-${codigo}`, empresaId: EMPRESA_ID, codigo, nome, grupo, natureza }))
 
 /** Custo da hora da equipe completa. */
 export const CUSTO_HORA_EQUIPE = { 'eq-01': reais(132), 'eq-02': reais(148) } as const

@@ -89,6 +89,13 @@ export interface Equipe extends Entidade {
   especialidade: string
 }
 
+export interface Funcionario extends Entidade {
+  nome: string
+  funcao: string
+  /** null enquanto não informado. */
+  custoHora: Centavos | null
+}
+
 export interface ApontamentoMaoDeObra extends Entidade {
   equipeId: string
   obraId: string
@@ -104,6 +111,14 @@ export type CategoriaDespesa =
   | 'comercial'
   | 'veiculos'
   | 'tecnologia'
+
+/** Classificação cadastrada pela empresa. O grupo define a linha do resultado (RN-09). */
+export interface CategoriaDeCusto extends Entidade {
+  codigo: string
+  nome: string
+  grupo: CategoriaCusto | CategoriaDespesa
+  natureza: 'custo_direto' | 'pos_obra' | 'despesa_operacional'
+}
 
 export interface Despesa extends Entidade {
   descricao: string

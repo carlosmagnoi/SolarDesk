@@ -21,5 +21,6 @@ vi.stubGlobal(
 
 afterEach(() => {
   cleanup()
-  localStorage.clear()
+  // Os testes de banco rodam sem navegador.
+  if (typeof localStorage !== 'undefined') localStorage.clear()
 })
