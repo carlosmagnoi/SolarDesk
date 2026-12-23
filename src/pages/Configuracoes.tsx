@@ -1,0 +1,45 @@
+import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
+import { Cartao } from '@/components/ui/Cartao'
+import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
+import { type PreferenciaTema, useTema } from '@/hooks/tema'
+import { moduloPorId } from '@/modules/catalogo'
+import { ProximasEtapas } from '@/modules/ProximasEtapas'
+
+const TEMAS: { valor: PreferenciaTema; rotulo: string }[] = [
+  { valor: 'claro', rotulo: 'Claro' },
+  { valor: 'escuro', rotulo: 'Escuro' },
+  { valor: 'sistema', rotulo: 'Do sistema' },
+]
+
+const INFORMACOES = [
+  ['Origem dos dados', 'Conjunto demonstrativo fictício, gerado no navegador'],
+  ['Banco de dados', 'Não conectado'],
+  ['Autenticação', 'Não implementada'],
+  ['Regras tributárias', 'Não implementadas; percentuais fictícios'],
+]
+
+export default function Configuracoes() {
+  const modulo = moduloPorId('configuracoes')
+  const { preferencia, definir } = useTema()
+  return (
+    <div className="space-y-6">
+      <CabecalhoPagina titulo={modulo.titulo} descricao={modulo.descricao} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Cartao titulo="Tema" descricao="A escolha fica salva neste navegador.">
+          <div className="flex"><GrupoOpcoes legenda="Tema da interface" opcoes={TEMAS} valor={preferencia} aoMudar={definir} /></div>
+        </Cartao>
+        <Cartao titulo="Sobre esta demonstração">
+          <dl className="space-y-2">
+            {INFORMACOES.map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex flex-wrap justify-between gap-x-6">
+                <dt className="text-texto-suave">{rotulo}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </Cartao>
+      </div>
+      <ProximasEtapas modulo={modulo} />
+    </div>
+  )
+}

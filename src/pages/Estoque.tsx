@@ -1,0 +1,31 @@
+import type { Coluna } from '@/components/ui/Tabela'
+import { formatarMoeda, formatarMoedaCompacta, formatarQuantidade } from '@/lib/formatar'
+import { PaginaConsulta } from '@/modules/PaginaConsulta'
+import { CLASSIFICACAO_MATERIAL } from '@/modules/rotulos'
+import type { Servicos } from '@/services'
+
+const buscar = (servicos: Servicos) => servicos.consultas.estoque()
+type Linha = Awaited<ReturnType<typeof buscar>>['linhas'][number]
+
+const colunas: Coluna<Linha>[] = [
+  { titulo: 'Material', celula: ({ material }) => material.descricao },
+  { titulo: 'Código', celula: ({ material }) => <span className="whitespace-nowrap">{material.codigo}</span> },
+  { titulo: 'Classificação', celula: ({ material }) => CLASSIFICACAO_MATERIAL[material.classificacao] },
+  { titulo: 'Comprado', celula: ({ posicao }) => formatarQuantidade(posicao.comprado), numerica: true },
+  { titulo: 'Consumido', celula: ({ posicao }) => formatarQuantidade(posicao.consumido), numerica: true },
+  { titulo: 'Saldo', celula: ({ material, posicao }) => `${formatarQuantidade(posicao.saldo)} ${material.unidade}`, numerica: true },
+  { titulo: 'Valor em estoque', celula: ({ posicao }) => formatarMoeda(posicao.valorEmEstoque), numerica: true },
+]
+
+export default function Estoque() {
+  return (
+    <PaginaConsulta
+      modulo="estoque" buscar={buscar} tituloTabela="Posição por material" colunas={colunas} chave={(linha) => linha.material.id}
+      indicadores={(dados) => [
+        { rotulo: 'Comprado', valor: formatarMoedaCompacta(dados.comprado), apoio: 'Não é custo de obra' },
+        { rotulo: 'Consumido pelas obras', valor: formatarMoedaCompacta(dados.consumido), apoio: 'Vira custo da obra' },
+        { rotulo: 'Em estoque', valor: formatarMoedaCompacta(dados.emEstoque), apoio: 'Comprado menos consumido' },
+      ]}
+    />
+  )
+}

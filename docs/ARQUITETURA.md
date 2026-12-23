@@ -34,7 +34,7 @@ As fronteiras mais importantes são verificadas pelo ESLint (`no-restricted-impo
 
 ## Fluxo de uma leitura
 
-1. A página chama `useConsulta(() => servico.metodo(filtro), [filtro])`.
+1. A página chama `useConsulta` com uma função estável (`useCallback`) que consulta o serviço.
 2. O serviço busca as entidades nos repositórios recebidos por injeção.
 3. O serviço entrega as entidades às funções puras de `domain/calculations`.
 4. A página recebe um modelo de visão pronto e o exibe. Nenhum indicador é digitado em componente.

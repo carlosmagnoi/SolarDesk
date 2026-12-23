@@ -1,0 +1,98 @@
+import {
+  ChartNoAxesCombined, Clock, FileText, HardHat, Handshake, Landmark, LayoutDashboard, type LucideIcon, Package,
+  Settings, ShoppingCart, Users, Wallet, Wrench,
+} from 'lucide-react'
+
+export type ModuloId =
+  | 'dashboard' | 'clientes' | 'comercial' | 'obras' | 'notas-fiscais' | 'estoque' | 'compras'
+  | 'mao-de-obra' | 'financeiro' | 'tributario' | 'pos-obra' | 'relatorios' | 'configuracoes'
+
+export interface Modulo {
+  id: ModuloId
+  titulo: string
+  rota: string
+  icone: LucideIcon
+  grupo: 'Visão geral' | 'Operação' | 'Suprimentos' | 'Gestão'
+  descricao: string
+  /** O que ainda não existe, com a fase do ROADMAP. */
+  previsto: { fase: number; itens: string[] } | null
+}
+
+/** Fonte única do menu e das rotas. */
+export const modulos: Modulo[] = [
+  {
+    id: 'dashboard', titulo: 'Dashboard executivo', rota: '/', icone: LayoutDashboard, grupo: 'Visão geral',
+    descricao: 'Onde a empresa ganha e onde perde dinheiro.', previsto: null,
+  },
+  {
+    id: 'clientes', titulo: 'Clientes', rota: '/clientes', icone: Users, grupo: 'Operação',
+    descricao: 'Quem contratou a empresa e quanto cada cliente representa.',
+    previsto: { fase: 2, itens: ['Cadastro e edição', 'Contatos e endereços de instalação', 'Histórico de relacionamento'] },
+  },
+  {
+    id: 'comercial', titulo: 'Comercial e contratos', rota: '/comercial', icone: Handshake, grupo: 'Operação',
+    descricao: 'Contratos assinados e a obra que cada um originou.',
+    previsto: { fase: 3, itens: ['Funil e propostas', 'Aditivos de contrato', 'Marcos de faturamento configuráveis'] },
+  },
+  {
+    id: 'obras', titulo: 'Gestão de obras', rota: '/obras', icone: HardHat, grupo: 'Operação',
+    descricao: 'Cada obra é um centro de custos: previsto, comprometido e realizado.',
+    previsto: { fase: 3, itens: ['Abertura e edição de obras', 'Versões do orçamento', 'Cronograma e avanço físico'] },
+  },
+  {
+    id: 'mao-de-obra', titulo: 'Mão de obra e produtividade', rota: '/mao-de-obra', icone: Clock, grupo: 'Operação',
+    descricao: 'Horas de equipe apropriadas a cada obra.',
+    previsto: { fase: 3, itens: ['Apontamento em campo pelo celular', 'Composição do custo da hora', 'Metas de produtividade'] },
+  },
+  {
+    id: 'pos-obra', titulo: 'Pós-obra e manutenção', rota: '/pos-obra', icone: Wrench, grupo: 'Operação',
+    descricao: 'Garantia, retrabalho e manutenção, com custo lançado na obra original.',
+    previsto: { fase: 6, itens: ['Abertura e atendimento de chamados', 'Prazos de garantia', 'Contratos de manutenção'] },
+  },
+  {
+    id: 'notas-fiscais', titulo: 'Central de notas fiscais', rota: '/notas-fiscais', icone: FileText, grupo: 'Suprimentos',
+    descricao: 'Documentos que sustentam receitas, compras e tributos.',
+    previsto: { fase: 4, itens: ['Leitura de XML', 'Leitura de PDF e imagem com revisão humana', 'Classificação e rateio editáveis'] },
+  },
+  {
+    id: 'estoque', titulo: 'Materiais e estoque', rota: '/estoque', icone: Package, grupo: 'Suprimentos',
+    descricao: 'O que foi comprado, o que as obras consumiram e o que restou.',
+    previsto: { fase: 3, itens: ['Entradas, saídas e devoluções', 'Custo médio e inventário', 'Reserva de material por obra'] },
+  },
+  {
+    id: 'compras', titulo: 'Compras e fornecedores', rota: '/compras', icone: ShoppingCart, grupo: 'Suprimentos',
+    descricao: 'Pedidos aprovados e o custo que ainda está comprometido.',
+    previsto: { fase: 3, itens: ['Cotações e aprovação de pedidos', 'Recebimento parcial', 'Avaliação de fornecedores'] },
+  },
+  {
+    id: 'financeiro', titulo: 'Financeiro', rota: '/financeiro', icone: Wallet, grupo: 'Gestão',
+    descricao: 'Títulos em aberto a pagar e a receber.',
+    previsto: { fase: 5, itens: ['Baixas e estornos', 'Conciliação bancária', 'Fluxo de caixa projetado'] },
+  },
+  {
+    id: 'tributario', titulo: 'Gestão tributária', rota: '/tributario', icone: Landmark, grupo: 'Gestão',
+    descricao: 'Tributos destacados, recuperados, devidos e pagos, sempre em separado.',
+    previsto: { fase: 5, itens: ['Parâmetros por regime e vigência', 'Validação por contador', 'Calendário de obrigações'] },
+  },
+  {
+    id: 'relatorios', titulo: 'Relatórios e inteligência', rota: '/relatorios', icone: ChartNoAxesCombined, grupo: 'Gestão',
+    descricao: 'Análises que cruzam obras, equipes, fornecedores e clientes.',
+    previsto: { fase: 6, itens: ['Lucratividade por cliente, equipe e porte de obra', 'Desvios recorrentes de orçamento', 'Exportação em PDF e planilha'] },
+  },
+  {
+    id: 'configuracoes', titulo: 'Configurações', rota: '/configuracoes', icone: Settings, grupo: 'Gestão',
+    descricao: 'Aparência e informações desta demonstração.',
+    previsto: { fase: 2, itens: ['Dados da empresa', 'Usuários e perfis de acesso', 'Categorias e parâmetros'] },
+  },
+]
+
+export function moduloPorId(id: ModuloId): Modulo {
+  const modulo = modulos.find((item) => item.id === id)
+  if (!modulo) throw new Error(`Módulo não catalogado: ${id}`)
+  return modulo
+}
+
+/** Módulo dono de um caminho, incluindo páginas de detalhe. */
+export const moduloDoCaminho = (caminho: string) =>
+  modulos.find((modulo) => modulo.rota !== '/' && (caminho === modulo.rota || caminho.startsWith(`${modulo.rota}/`))) ??
+  modulos.find((modulo) => modulo.rota === caminho)
