@@ -31,13 +31,13 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Diagnóstico em Configurações e no GitHub Actions, sem tabelas
 - [x] Contrato e tratamento de erros da fonte remota
 
-## Fase 2.1 — Estrutura do banco multiempresa (aguardando execução e aprovação)
+## Fase 2.1 — Estrutura do banco multiempresa (aguardando aprovação)
 
 - [x] Dez tabelas em quatro migrations, com relacionamento restrito à mesma empresa
 - [x] Row Level Security, oito perfis e auditoria sem edição
 - [x] Leitura dos cadastros pelo Supabase, ainda não ligada à interface
 - [x] Testes de integridade, isolamento e permissões
-- [ ] Execução das migrations no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
+- [x] Tabelas criadas e conferidas no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
 
 ## Fase 2.2 — Dados reais e acesso
 

@@ -2,7 +2,7 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** scripts prontos e testados localmente. Só passam a existir no projeto do Supabase depois da execução manual descrita abaixo. A aplicação continua nos dados demonstrativos.
+> **Situação:** tabelas criadas no projeto do Supabase em 23/12/2026, com as nove conferências em `OK`. Não execute de novo as migrations nesse projeto; o passo a passo abaixo serve para um projeto novo. A aplicação continua nos dados demonstrativos.
 
 ## Como executar no Supabase
 
@@ -135,4 +135,4 @@ Os módulos futuros se ligam à obra sem mudar o que existe. Cada tabela terá `
 
 `npm test` aplica as migrations em um PostgreSQL em memória (PGlite) e verifica integridade, isolamento, visitante sem login, os 48 cruzamentos de perfil e cadastro nas quatro operações, elevação de privilégios e auditoria.
 
-O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. Depois da execução manual, `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma das dez tabelas. O isolamento entre usuários reais no projeto deverá ser repetido na fase de autenticação.
+O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma das dez tabelas e que o esquema `privado` não está exposto. O isolamento entre usuários reais no projeto deverá ser repetido na fase de autenticação.
