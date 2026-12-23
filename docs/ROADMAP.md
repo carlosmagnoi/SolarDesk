@@ -39,7 +39,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Testes de integridade, isolamento e permissões
 - [x] Tabelas criadas e conferidas no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
 
-## Fase 2.2 — Autenticação e empresas (aguardando aprovação)
+## Fase 2.2 — Autenticação e empresas
 
 - [x] Cadastro, confirmação de e-mail, login, recuperação de senha e logout
 - [x] Cadastro de empresa pela própria pessoa, com dados cadastrais e logotipo (RN-20)
@@ -47,23 +47,29 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Seleção de empresa e módulos conforme o perfil
 - [x] Dashboard da empresa, zerado e com primeiros passos; demonstração separada em `/demo`
 - [x] Testes de fluxo e de isolamento em um Supabase local
-- [ ] Arquivos SQL 5 e 6 e configuração da autenticação no projeto real ([passo a passo](./BANCO_DE_DADOS.md#configurar-a-autenticação))
+- [x] Arquivos SQL 5 e 6 e configuração da autenticação no projeto real ([passo a passo](./BANCO_DE_DADOS.md#configurar-a-autenticação))
 - [ ] Teste com duas contas reais no projeto do Supabase
 
-## Fase 2.3 — Cadastros
+## Fase 2.3 — Cadastros (aguardando aprovação)
 
-- Criação e edição de clientes, fornecedores, materiais e equipes
-- Categorias de custo configuráveis
-- Consulta da auditoria
-- Envio do convite por e-mail
-- Estornos
+- [x] Clientes, com histórico de relacionamento
+- [x] Fornecedores, identificados por CNPJ e sem duplicidade (RN-25)
+- [x] Mão de obra própria, autônoma e terceirizada, com valores restritos (RN-23)
+- [x] Catálogo de materiais, com código em cada fornecedor
+- [x] Categorias de custo configuráveis, com 15 iniciais (RN-24)
+- [x] Pesquisa, filtros, ordenação, paginação e inativação (RN-22)
+- [x] Primeiros passos do dashboard ligados aos cadastros
+- [x] Testes pela API e pelo navegador em um Supabase local, com duas empresas
+- [ ] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+
+Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da auditoria na tela, envio do convite por e-mail e estornos, que dependem dos lançamentos financeiros. A formação de equipes começa na fase 3, com o apontamento de horas.
 
 ## Fase 3 — Operação da obra
 
 - Propostas, contratos e aditivos
 - Orçamento por obra e controle de versões
 - Pedidos de compra, recebimento, estoque com custo médio e inventário
-- Apontamento de horas em campo, pelo celular
+- Equipes e apontamento de horas em campo, pelo celular
 
 ## Fase 4 — Central fiscal
 
@@ -92,10 +98,10 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 | Despesas operacionais | Ratear entre obras? Por qual critério? Hoje o filtro por obra não as mostra (RN-17) | Direção |
 | Alertas | 15 dias para contas e 90 para garantias são prazos adequados? | Direção |
 | Regime tributário | Quais regimes atender primeiro? | Contabilidade |
-| Custo da hora | Quais encargos compõem o custo? | Direção e RH |
+| Custo da hora | Como salário, encargos e benefícios viram custo da hora na obra? | Direção e RH |
 | Valoração do estoque | Custo médio móvel ou PEPS? | Contabilidade |
 | Limite de empresas | Cinco por pessoa é adequado? O mesmo CNPJ pode ser cadastrado por pessoas diferentes, como hoje? | Direção |
-| Custo da hora do funcionário | Gestor de obras e contador devem vê-lo, como hoje? | Direção |
+| Valores de mão de obra | Hoje só direção e financeiro veem (RN-23). Gestor de obras e contador precisam? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
 | Hospedagem de produção | GitHub Pages serve só à demonstração. Qual será o ambiente final? | Direção |

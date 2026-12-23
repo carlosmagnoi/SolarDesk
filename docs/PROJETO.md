@@ -49,11 +49,11 @@ As rotas valem dentro de cada ambiente: `/demo` para a demonstração e `/empres
 | Financeiro e fiscal | Lucratividade | `/lucratividade` | Quais obras e clientes dão lucro? |
 | Administração | Configurações | `/configuracoes` | Como o sistema se comporta? |
 
-## Escopo das fases 1 a 2.2 (atual)
+## Escopo das fases 1 a 2.3 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites e perfis de acesso.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo.
 
-Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, cadastro de clientes, obras e demais registros operacionais, e qualquer cálculo de tributo com valor legal.
+Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, folha de pagamento, abertura de obras e demais registros operacionais, e qualquer cálculo de tributo com valor legal.
 
 As próximas fases estão em [ROADMAP.md](./ROADMAP.md).
 
