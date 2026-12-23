@@ -15,7 +15,9 @@ export const AUSENTE = '—'
 /** Conversões apenas para exibição; cálculos usam inteiros. */
 /** `|| 0` evita exibir "-R$ 0,00" quando o zero vem de uma negação. */
 export const formatarMoeda = (centavos: number) => moeda.format((centavos || 0) / 100)
-export const formatarMoedaCompacta = (centavos: number) => moedaCompacta.format(centavos / 100)
+/** Abaixo de mil reais não há o que abreviar. */
+export const formatarMoedaCompacta = (centavos: number) =>
+  Math.abs(centavos) < 100_000 ? formatarMoeda(centavos) : moedaCompacta.format(centavos / 100)
 export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(centavos / 100)
 export const formatarPercentual = (pontosBase: number | null) =>
   pontosBase === null ? AUSENTE : percentual.format(pontosBase / 10_000)
