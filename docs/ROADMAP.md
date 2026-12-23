@@ -60,7 +60,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Pesquisa, filtros, ordenação, paginação e inativação (RN-22)
 - [x] Primeiros passos do dashboard ligados aos cadastros
 - [x] Testes pela API e pelo navegador em um Supabase local, com duas empresas
-- [ ] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 
 Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da auditoria na tela, envio do convite por e-mail e estornos, que dependem dos lançamentos financeiros. A formação de equipes começa na fase 3, com o apontamento de horas.
 

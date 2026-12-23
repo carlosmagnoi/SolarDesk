@@ -2,7 +2,7 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** os arquivos 1 a 6 foram executados no projeto do Supabase em 23/12/2026, com as 17 conferências em `OK`. Não os execute de novo nesse projeto. **Falta o arquivo 7**, que precisa vir antes da publicação da fase 2.3: sem ele, as telas de cadastro mostram erro ao carregar.
+> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, com as conferências em `OK`. Não os execute de novo nesse projeto.
 
 ## Como executar no Supabase
 
