@@ -135,6 +135,12 @@ describe('estrutura', () => {
     expect(linhas.filter((linha) => linha.resultado !== 'OK')).toEqual([])
   })
 
+  it('a conferência acusa a falta do arquivo 4', async () => {
+    await banco.executar('drop function privado.criar_empresa(text, text)')
+    const linhas = await banco.consultar(lerSql('verificacao/conferir_estrutura.sql').replace(/;\s*$/, ''))
+    expect(linhas.filter((linha) => linha.resultado !== 'OK').map((linha) => linha.problemas)).toEqual(['função inexistente: execute o arquivo 4'])
+  })
+
   it('cria perfil para novos usuários, sem acesso a empresa alguma', async () => {
     expect(await contar('usuarios', `id = '${SEM_EMPRESA}' and nome = 'Pessoa d'`)).toBe(1)
     await como(SEM_EMPRESA)

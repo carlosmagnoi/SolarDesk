@@ -17,16 +17,23 @@ it('o mesmo projeto recusa uma chave falsa', async () => {
   expect(diagnostico).toMatchObject({ situacao: 'falha', acesso: { motivo: 'chave_recusada' }, dados: { motivo: 'chave_recusada' } })
 })
 
-// Vale antes das migrations (tabela inexistente) e depois delas (permissão negada). Nunca pode devolver dados.
-it.each([
-  'usuarios', 'empresas', 'membros_empresa', 'eventos_auditoria', 'clientes', 'fornecedores', 'materiais',
-  'funcionarios', 'categorias_custo', 'obras',
-])('visitante sem login não lê %s', async (tabela) => {
+const consultarSemLogin = async (tabela: string, cabecalhos: Record<string, string> = {}) => {
   const { url, chave } = lerConfiguracao({
     url: import.meta.env.VITE_SUPABASE_URL,
     chave: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   })
-  const resposta = await fetch(`${url}/rest/v1/${tabela}?select=*&limit=1`, { headers: { apikey: chave } })
-  const corpo: unknown = await resposta.json()
-  expect(corpo).toMatchObject({ code: expect.stringMatching(/^(PGRST205|42501)$/) })
+  const resposta = await fetch(`${url}/rest/v1/${tabela}?select=*&limit=1`, { headers: { apikey: chave, ...cabecalhos } })
+  return (await resposta.json()) as unknown
+}
+
+// 42501 = a tabela existe e o acesso foi negado. Tabela inexistente (PGRST205) também é falha: falta migration.
+it.each([
+  'usuarios', 'empresas', 'membros_empresa', 'eventos_auditoria', 'clientes', 'fornecedores', 'materiais',
+  'funcionarios', 'categorias_custo', 'obras',
+])('visitante sem login não lê %s', async (tabela) => {
+  expect(await consultarSemLogin(tabela)).toMatchObject({ code: '42501' })
+})
+
+it('o esquema interno não está exposto na API', async () => {
+  expect(await consultarSemLogin('permissoes', { 'Accept-Profile': 'privado' })).toMatchObject({ code: 'PGRST106' })
 })

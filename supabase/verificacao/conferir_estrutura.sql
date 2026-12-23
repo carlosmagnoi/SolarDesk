@@ -36,8 +36,9 @@ with tabelas (nome) as (
     (select string_agg(nome, ', ') from situacao s where nome not in ('usuarios', 'eventos_auditoria')
       and not exists (select 1 from pg_trigger where tgrelid = s.oid and tgname = 'registrar_auditoria' and tgenabled = 'O'))
   union all
-  select 8, 'Criação de empresa fechada para a aplicação',
-    (select string_agg(papel, ', ') from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) papel
+  select 8, 'Criação de empresa existe e está fechada para a aplicação',
+    (select case when to_regprocedure('privado.criar_empresa(text, text)') is null
+        then 'função inexistente: execute o arquivo 4' else string_agg(papel, ', ') end from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) papel
       where p.pronamespace = to_regnamespace('privado') and p.proname = 'criar_empresa'
         and has_function_privilege(papel, p.oid, 'execute'))
   union all
