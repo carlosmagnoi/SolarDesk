@@ -3,6 +3,9 @@ import { somarPor } from './dinheiro'
 
 export const notaValida = (nota: NotaFiscal) => nota.situacao === 'autorizada'
 
+/** Nota autorizada que ainda não foi validada e, por isso, não alimenta o sistema (RN-15). */
+export const aguardaConferencia = (nota: NotaFiscal) => notaValida(nota) && nota.statusValidacao !== 'validada'
+
 /** Chave de unicidade da nota (RN-13). */
 export const chaveDaNota = (nota: NotaFiscal) =>
   [nota.tipo, nota.fornecedorId ?? 'proprio', nota.serie, nota.numero].join(':')
