@@ -36,6 +36,12 @@ export default defineConfig([
     rules: proibir(dadosDemo),
   },
   {
+    // Toda chamada de rede passa por um repositório: o da API em Python ou o do Supabase.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/repositories/**', 'src/**/*.diagnostico.ts'],
+    rules: { 'no-restricted-globals': ['error', { name: 'fetch', message: 'Use um repositório em repositories/api ou repositories/supabase.' }] },
+  },
+  {
     files: ['src/repositories/supabase/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [dadosDemo] }] },
   },

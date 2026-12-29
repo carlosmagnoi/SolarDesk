@@ -13,6 +13,7 @@ import { useSecao } from '@/hooks/useSecao'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { DadosDaEmpresa } from '@/modules/configuracoes/DadosDaEmpresa'
+import { DiagnosticoApi } from '@/modules/configuracoes/DiagnosticoApi'
 import { DiagnosticoConexao } from '@/modules/configuracoes/DiagnosticoConexao'
 import { Equipe } from '@/modules/configuracoes/Equipe'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
@@ -97,6 +98,7 @@ export default function Configuracoes() {
             )}
           </div>
           <DiagnosticoConexao />
+          <DiagnosticoApi />
         </>
       )}
       <ProximasEtapas modulo={modulo} />

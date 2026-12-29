@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import casos from '../../../contratos/dinheiro.json'
 import { aplicarPercentual, centavos, milesimos, pontosBase, ratear, razao, somar, valorDaQuantidade } from './dinheiro'
 
 describe('RN-10: precisão monetária', () => {
@@ -49,5 +50,21 @@ describe('RN-04: rateio', () => {
     expect(() => ratear(centavos(10), [])).toThrow(RangeError)
     expect(() => ratear(centavos(10), [0, 0])).toThrow(RangeError)
     expect(() => ratear(centavos(10), [1, -1])).toThrow(RangeError)
+  })
+})
+
+/** Os mesmos casos rodam em backend/tests/test_dinheiro.py. */
+describe('RN-04 e RN-10: mesmos resultados do Python', () => {
+  it.each(casos.valorDaQuantidade)('quantidade: %o', ({ quantidade, unitario, esperado }) => {
+    expect(valorDaQuantidade(milesimos(quantidade), centavos(unitario))).toBe(esperado)
+  })
+  it.each(casos.aplicarPercentual)('percentual: %o', ({ valor, percentual, esperado }) => {
+    expect(aplicarPercentual(centavos(valor), pontosBase(percentual))).toBe(esperado)
+  })
+  it.each(casos.razao)('razão: %o', ({ parte, total, esperado }) => {
+    expect(razao(centavos(parte), centavos(total))).toBe(esperado)
+  })
+  it.each(casos.ratear)('rateio: %o', ({ total, pesos, esperado }) => {
+    expect(ratear(centavos(total), pesos)).toEqual(esperado)
   })
 })

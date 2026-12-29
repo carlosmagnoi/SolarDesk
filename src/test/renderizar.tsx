@@ -7,6 +7,7 @@ import { AplicacaoContext } from '@/hooks/aplicacao'
 import type { FonteRemota, Repositorios } from '@/repositories/contratos'
 import { criarRepositoriosDemo } from '@/repositories/demo'
 import { acessoFalso, administracaoFalsa, autenticacaoFalsa } from './acesso'
+import { fonteApiFalsa } from './fonteApi'
 import { fonteRemotaFalsa } from './fonteRemota'
 
 /** Abre qualquer endereço da aplicação, sem rede. Sem fontes informadas, a pessoa é visitante. */
@@ -14,6 +15,7 @@ export function renderizar(caminho: string, fontes: Partial<Fontes> = {}) {
   const aplicacao = criarAplicacao({
     demo: criarRepositoriosDemo(),
     fonteRemota: fonteRemotaFalsa(),
+    fonteApi: fonteApiFalsa(),
     autenticacao: autenticacaoFalsa().autenticacao,
     acesso: acessoFalso(),
     administracao: administracaoFalsa(),
