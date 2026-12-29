@@ -117,7 +117,9 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 - [x] Contrato, orçamento, custos registrados, diferença e percentual de execução, sem chamar de lucro (RN-28, RN-29)
 - [x] Testes de RLS por perfil e entre empresas, e fluxo no navegador com o Supabase em contêineres
 - [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
-- [ ] Arquivo SQL 8 no projeto real, **antes** de publicar o site ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Arquivo SQL 8 executado no projeto real em 29/12/2026 ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Na empresa real: criação com código automático, avanço, suspensão com motivo, retomada e histórico
+- [ ] Na empresa real: lista, cards e Kanban, também no celular
 
 ## Fase 3 — Operação da obra (restante)
 
