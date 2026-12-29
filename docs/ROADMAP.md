@@ -108,7 +108,7 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
   - dependências, cabeçalhos do site, CORS e configurações do Supabase, do Render e do GitHub;
   - LGPD: prazo de guarda, exclusão a pedido, backup e restauração testada.
 
-## Fase 3.1 — Cadastro e gestão de obras (aguardando aprovação)
+## Fase 3.1 — Cadastro e gestão de obras (concluída em 29/12/2026)
 
 - [x] Cadastro, edição, consulta e arquivamento, com código automático (RN-01, RN-27)
 - [x] Nove etapas, com suspensão, cancelamento e histórico (RN-26)
@@ -119,7 +119,7 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 - [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
 - [x] Arquivo SQL 8 executado no projeto real em 29/12/2026 ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 - [x] Na empresa real: criação com código automático, avanço, suspensão com motivo, retomada e histórico
-- [ ] Na empresa real: lista, cards e Kanban, também no celular
+- [x] Na empresa real: lista, cards e Kanban, também no celular
 
 ## Fase 3 — Operação da obra (restante)
 
