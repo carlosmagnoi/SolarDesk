@@ -30,6 +30,7 @@ const consultarSemLogin = async (tabela: string, cabecalhos: Record<string, stri
 it.each([
   'usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', 'clientes', 'fornecedores', 'materiais',
   'funcionarios', 'categorias_custo', 'obras', 'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores',
+  'notas_fiscais', 'notas_fiscais_itens', 'notas_fiscais_tributos', 'notas_fiscais_arquivos', 'importacoes_fiscais',
 ])('visitante sem login não lê %s', async (tabela) => {
   expect(await consultarSemLogin(tabela)).toMatchObject({ code: '42501' })
 })
@@ -38,12 +39,16 @@ it('o esquema interno não está exposto na API', async () => {
   expect(await consultarSemLogin('permissoes', { 'Accept-Profile': 'privado' })).toMatchObject({ code: 'PGRST106' })
 })
 
-// 42501 = a função existe e exige login. PGRST202 = não existe: falta executar o arquivo 5.
+// 42501 = a função existe e exige login. PGRST202 = não existe: falta executar o arquivo 5 ou, nas duas últimas, o 9.
 it.each([
   ['cadastrar_empresa', { p_razao_social: 'X', p_documento: 'X', p_cidade: 'X', p_uf: 'SP' }],
   ['meus_convites', {}],
   ['aceitar_convite', { p_convite: '00000000-0000-4000-8000-000000000000' }],
   ['membros_da_empresa', { p_empresa: '00000000-0000-4000-8000-000000000000' }],
+  ['registrar_tentativa_de_importacao', { p_empresa: '00000000-0000-4000-8000-000000000000', p_arquivo: 'x.xml', p_motivo: 'xml_invalido', p_nota: null }],
+  ['importar_nota', {
+    p_empresa: '00000000-0000-4000-8000-000000000000', p_nota: {}, p_itens: [], p_tributos: [], p_xml: '', p_arquivo: 'x.xml', p_destinacao: 'outra',
+  }],
 ])('visitante sem login não executa %s', async (funcao, corpo) => {
   const { url, chave } = lerConfiguracao(variaveis)
   const resposta = await fetch(`${url}/rest/v1/rpc/${funcao}`, {

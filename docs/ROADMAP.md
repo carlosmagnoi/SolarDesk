@@ -131,8 +131,12 @@ Antecipada pelo responsável em 29/12/2026. Só documenta a compra: não movimen
 - [x] Gravação em uma só transação, com o XML original e sem duplicidade, mesmo em pedidos simultâneos
 - [x] Lista com pesquisa e filtros, página da nota e histórico de importações
 - [x] Validação com XML fictícios em um Supabase local, com duas empresas, no celular e no computador
-- [ ] Arquivo SQL 9 no projeto real, **antes** de publicar o site ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Arquivo SQL 9 executado no projeto real em 29/12/2026, informado pelo responsável ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Site e API publicados na versão nova em 29/12/2026
+- [x] No sistema publicado, empresa de teste e NF-e fictícia: arquivo inválido recusado, totais da prévia corretos, nota gravada com fornecedor e destinação, segundo envio marcado como "Já importada" e as três tentativas no histórico
+- [ ] No sistema publicado: itens e tributos da prévia, que não aparecem nos prints do teste
 - [ ] Primeira importação com um XML real, na empresa real
+- [ ] Atualização automática da API no Render: não ocorreu após o merge do PR 14 ([detalhes](./BACKEND.md#colocar-a-api-no-ar-render))
 
 Não faz parte: consulta à SEFAZ, assinatura digital, certificado, PDF, OCR, câmera, NFS-e, CT-e, emissão e cálculo de impostos.
 
