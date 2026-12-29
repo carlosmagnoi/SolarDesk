@@ -79,7 +79,7 @@ function Controles({ detalhe, aoMudar }: { detalhe: DetalheDaObra; aoMudar: (men
     setAberto(null)
     aoMudar(mensagem)
   }
-  const irPara = (etapa: EtapaObra) => enviar(() => mudar({ etapa, situacao: 'ativa', motivo: '', dataConclusao: null }, `A obra passou para ${ETAPA_OBRA[etapa]}`))
+  const irPara = (etapa: EtapaObra, mensagem = `A obra passou para ${ETAPA_OBRA[etapa]}`) => enviar(() => mudar({ etapa, situacao: 'ativa', motivo: '', dataConclusao: null }, mensagem))
   const arquivar = (arquivada: boolean) => enviar(async () => {
     await obras.arquivar(obra.id, arquivada)
     aoMudar(arquivada ? 'Obra arquivada' : 'Obra de volta às listas')
@@ -112,7 +112,7 @@ function Controles({ detalhe, aoMudar }: { detalhe: DetalheDaObra; aoMudar: (men
           </BotaoEnvio>
         )}
         {ativa && <Botao onClick={() => setAberto('etapa')}>{proxima ? 'Mudar etapa' : 'Voltar a uma etapa'}</Botao>}
-        {!ativa && <BotaoEnvio type="button" enviando={enviando} onClick={() => void irPara(obra.etapa)}><CirclePlay aria-hidden className="size-4" />{obra.situacao === 'suspensa' ? 'Retomar obra' : 'Reabrir obra'}</BotaoEnvio>}
+        {!ativa && <BotaoEnvio type="button" enviando={enviando} onClick={() => void irPara(obra.etapa, `${obra.situacao === 'suspensa' ? 'Obra retomada' : 'Obra reaberta'} em ${ETAPA_OBRA[obra.etapa]}`)}><CirclePlay aria-hidden className="size-4" />{obra.situacao === 'suspensa' ? 'Retomar obra' : 'Reabrir obra'}</BotaoEnvio>}
         {ativa && proxima && <Botao onClick={() => setAberto('suspensa')}><CirclePause aria-hidden className="size-4" />Suspender</Botao>}
         {obra.situacao !== 'cancelada' && proxima && <Botao variante="discreto" onClick={() => setAberto('cancelada')}><Ban aria-hidden className="size-4" />Cancelar obra</Botao>}
         {podeArquivar(obra) && <Botao aria-disabled={enviando} onClick={() => void arquivar(true)}>Arquivar</Botao>}
