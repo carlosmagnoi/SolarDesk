@@ -2,7 +2,7 @@
 
 API em FastAPI, na pasta `backend/`. O SolarDesk passa a ter três partes: **React** (telas), **Supabase** (dados, login, RLS) e **Python** (processamentos que não cabem no navegador).
 
-> **Situação:** fundação pronta e testada, ainda **não hospedada**. Nada do que já funciona depende dela: cadastros, login e empresas continuam falando direto com o Supabase.
+> **Situação:** no ar desde 29/12/2026, em <https://solardesk-api.onrender.com/api/v1/saude>, no plano gratuito do Render, só para desenvolvimento. Nada do que já funciona depende dela: cadastros, login e empresas continuam falando direto com o Supabase.
 
 ## O que vai para cada lado
 

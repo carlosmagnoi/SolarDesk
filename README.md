@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 2.5, fundação do backend em Python.** A API está pronta e testada, mas ainda não hospedada, e nenhuma tela depende dela. É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.5, fundação do backend em Python.** A API está hospedada para desenvolvimento, e nenhuma tela depende dela. É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -64,7 +64,7 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
 - Diagnóstico da conexão com o Supabase e com a API
-- API em Python que confere sessão, empresa e permissões, pronta para hospedar
+- API em Python que confere sessão, empresa e permissões
 - Temas claro e escuro
 
 ## O que ainda não existe
