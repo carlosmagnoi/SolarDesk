@@ -20,7 +20,7 @@ export function CampoSelecao({ rotulo, formulario = false, dica, erro, className
         id={id} aria-invalid={erro ? true : undefined} aria-describedby={apoio ? `${id}-apoio` : undefined}
         className={classes(
           'block w-full truncate rounded-lg border bg-superficie px-3 text-texto transition-colors',
-          formulario ? 'min-h-11 text-base sm:text-sm' : 'min-h-10 text-sm',
+          formulario ? 'min-h-11 text-base sm:text-sm' : 'min-h-11 text-base sm:text-sm md:min-h-10',
           erro ? 'border-critico' : 'border-borda hover:border-texto-suave',
         )}
         {...props}

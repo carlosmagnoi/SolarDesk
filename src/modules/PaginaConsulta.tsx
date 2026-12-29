@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { type ReactNode, useCallback } from 'react'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { GrupoIndicadores, Indicador, type IndicadorProps } from '@/components/ui/Indicador'
@@ -19,18 +19,21 @@ interface PaginaConsultaProps<D extends { linhas: L[] }, L> {
   colunas: Coluna<L>[]
   chave: (linha: L) => string
   vazio?: string
+  /** Ligação com as outras páginas da mesma área. */
+  abas?: ReactNode
 }
 
 /** Página somente leitura dos módulos que ainda não têm operação própria. */
 export function PaginaConsulta<D extends { linhas: L[] }, L>({
-  modulo: id, buscar, indicadores, tituloTabela, colunas, chave, vazio,
+  modulo: id, buscar, indicadores, tituloTabela, colunas, chave, vazio, abas,
 }: PaginaConsultaProps<D, L>) {
   const modulo = moduloPorId(id)
   const servicos = useServicos()
   const estado = useConsulta(useCallback(() => buscar(servicos), [buscar, servicos]))
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo modulo={modulo} />
+      {abas}
       <Consulta estado={estado}>
         {(dados) => (
           <>

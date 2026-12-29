@@ -14,7 +14,7 @@ export function Cartao({ titulo, descricao, acoes, children, className }: Cartao
   return (
     <section
       aria-labelledby={titulo ? id : undefined}
-      className={classes('min-w-0 rounded-xl border border-borda bg-superficie p-5', className)}
+      className={classes('min-w-0 rounded-xl border border-borda bg-superficie p-4 md:p-5', className)}
     >
       {titulo && (
         <header className="mb-4 flex items-start justify-between gap-3">

@@ -1,8 +1,9 @@
 import { Building2, Check, ChevronDown } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { Ambiente } from '@/hooks/ambiente'
 import { useUsuario } from '@/hooks/sessao'
+import { useFechamento } from '@/hooks/useFechamento'
 import { classes } from '@/lib/classes'
 import { BotaoSair } from '@/modules/acesso/BotaoSair'
 import { LogotipoEmpresa } from '@/modules/empresas/LogotipoEmpresa'
@@ -17,36 +18,18 @@ export function MenuConta({ ambiente: { vinculo, vinculos } }: { ambiente: Extra
   const raiz = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    if (!aberto) return
-    const fora = (evento: Event) => {
-      if (!raiz.current?.contains(evento.target as Node)) setAberto(false)
-    }
-    const tecla = (evento: KeyboardEvent) => {
-      if (evento.key !== 'Escape') return
-      setAberto(false)
-      botao.current?.focus()
-    }
-    // focusin fecha o painel quando o Tab sai dele.
-    document.addEventListener('pointerdown', fora)
-    document.addEventListener('focusin', fora)
-    document.addEventListener('keydown', tecla)
-    return () => {
-      document.removeEventListener('pointerdown', fora)
-      document.removeEventListener('focusin', fora)
-      document.removeEventListener('keydown', tecla)
-    }
-  }, [aberto])
+  useFechamento(aberto, raiz, botao, useCallback(() => setAberto(false), []))
 
   return (
     <div ref={raiz} className="relative -mr-2">
       <button
         ref={botao} type="button" aria-expanded={aberto} aria-controls="menu-conta" onClick={() => setAberto(!aberto)}
-        aria-label={`Empresa ${vinculo.empresaNome}. Abrir menu da conta`}
         className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-superficie-2"
       >
         <LogotipoEmpresa empresaId={vinculo.empresaId} nome={vinculo.empresaNome} versao={vinculo.logotipoEm} />
-        <span className="max-w-48 truncate font-medium max-md:hidden">{vinculo.empresaNome}</span>
+        <span className="sr-only">Empresa </span>
+        <span className="max-w-48 truncate font-medium max-md:sr-only">{vinculo.empresaNome}</span>
+        <span className="sr-only">. Abrir menu da conta</span>
         <ChevronDown aria-hidden className={classes('size-4 text-texto-suave transition-transform', aberto && 'rotate-180')} />
       </button>
       {aberto && (

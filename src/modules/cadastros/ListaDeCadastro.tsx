@@ -7,6 +7,7 @@ import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { EstadoVazio } from '@/components/ui/Estados'
 import { LinkInterno } from '@/components/ui/LinkInterno'
+import { PainelFiltros } from '@/components/ui/PainelFiltros'
 import { Paginacao } from '@/components/ui/Paginacao'
 import { Selo } from '@/components/ui/Selo'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
@@ -42,7 +43,7 @@ interface ListaDeCadastroProps<T> {
 
 export function LinkNovo({ rota, children }: { rota: string; children: ReactNode }) {
   return (
-    <LinkInterno to={`${rota}/novo`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-acao px-4 font-medium text-sobre-acao transition-colors hover:opacity-90">
+    <LinkInterno to={`${rota}/novo`} className="inline-flex min-h-11 md:min-h-10 items-center justify-center gap-2 rounded-lg bg-acao px-4 font-medium text-sobre-acao transition-colors hover:opacity-90">
       <Plus aria-hidden className="size-4" />{children}
     </LinkInterno>
   )
@@ -123,20 +124,22 @@ export function ListaDeCadastro<T extends { id: string; ativo: boolean }>({
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-texto-suave" />
             <input
               id="pesquisa" type="search" autoComplete="off" maxLength={100} placeholder={dicaDaBusca} value={digitado} onChange={(evento) => setDigitado(evento.target.value)}
-              className="block min-h-10 w-full rounded-lg border border-borda bg-superficie pr-3 pl-9 text-base text-texto transition-colors placeholder:text-texto-suave hover:border-texto-suave sm:text-sm"
+              className="block min-h-11 md:min-h-10 w-full rounded-lg border border-borda bg-superficie pr-3 pl-9 text-base text-texto transition-colors placeholder:text-texto-suave hover:border-texto-suave sm:text-sm"
             />
           </div>
         </div>
-        {filtros.map(({ campo, rotulo, opcoes }) => (
-          <CampoSelecao key={campo} rotulo={rotulo} className="w-full sm:w-52" value={parametros.get(campo) ?? ''} onChange={(evento) => mudar({ [campo]: evento.target.value })}>
-            <option value="">Qualquer</option>
-            {Object.entries(opcoes).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+        <PainelFiltros rotulo={`Filtros de ${titulo.toLowerCase()}`} ativos={escolhidos.filter(([, valor]) => valor !== '').length + Number(situacao !== 'ativos')}>
+          {filtros.map(({ campo, rotulo, opcoes }) => (
+            <CampoSelecao key={campo} rotulo={rotulo} className="w-full sm:w-52" value={parametros.get(campo) ?? ''} onChange={(evento) => mudar({ [campo]: evento.target.value })}>
+              <option value="">Qualquer</option>
+              {Object.entries(opcoes).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+            </CampoSelecao>
+          ))}
+          <CampoSelecao rotulo="Situação" className="w-full sm:w-32" value={situacao} onChange={(evento) => mudar({ situacao: evento.target.value === 'ativos' ? '' : evento.target.value })}>
+            {Object.entries(SITUACOES).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
           </CampoSelecao>
-        ))}
-        <CampoSelecao rotulo="Situação" className="w-full sm:w-32" value={situacao} onChange={(evento) => mudar({ situacao: evento.target.value === 'ativos' ? '' : evento.target.value })}>
-          {Object.entries(SITUACOES).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-        </CampoSelecao>
-        {filtrado && <Botao variante="discreto" onClick={limpar}>Limpar filtros</Botao>}
+          {filtrado && <Botao variante="discreto" onClick={limpar}>Limpar filtros</Botao>}
+        </PainelFiltros>
       </div>
       <Consulta estado={estado}>
         {(dados) => dados.total === 0 ? (

@@ -11,6 +11,7 @@ import { formatarMoeda, formatarMoedaCompacta, formatarPercentual } from '@/lib/
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { LucratividadePorObra } from '@/modules/dashboard/graficosDeCusto'
+import { AbasFinanceiras } from '@/modules/financeiro/AbasFinanceiras'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 import type { LucratividadeDoCliente } from '@/services/lucratividade'
 
@@ -29,8 +30,9 @@ export default function Lucratividade() {
   const servicos = useServicos()
   const estado = useConsulta(useCallback(() => servicos.lucratividade.obter(), [servicos]))
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo modulo={modulo} />
+      <AbasFinanceiras atual="lucratividade" />
       <Consulta estado={estado}>
         {(dados) => (
           <>

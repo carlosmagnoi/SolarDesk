@@ -1,6 +1,7 @@
 import type { Coluna } from '@/components/ui/Tabela'
 import { useAmbiente } from '@/hooks/ambiente'
 import { formatarMesCurto, formatarMoeda, formatarMoedaCompacta } from '@/lib/formatar'
+import { AbasFinanceiras } from '@/modules/financeiro/AbasFinanceiras'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import type { Servicos } from '@/services'
 
@@ -21,6 +22,7 @@ export default function Tributario() {
   return (
     <PaginaConsulta
       modulo="tributario" buscar={buscar} tituloTabela="Apurações por competência" colunas={colunas} chave={(linha) => linha.apuracao.id}
+      abas={<AbasFinanceiras atual="tributos" />}
       indicadores={(dados) => [
         { rotulo: 'Destacado nas saídas', valor: formatarMoedaCompacta(dados.destacado) },
         { rotulo: 'Créditos usados', valor: formatarMoedaCompacta(dados.recuperado) },

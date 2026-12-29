@@ -66,7 +66,7 @@ describe('sessão', () => {
 
   it('sai pelo menu da conta', async () => {
     renderizar('/empresa/a', { autenticacao: autenticado(), acesso: acessoFalso([vinculo('a', 'Empresa A')]) })
-    await userEvent.click(await screen.findByRole('button', { name: /^Empresa Empresa A/ }, ESPERA))
+    await userEvent.click(await screen.findByRole('button', { name: /Empresa A.*Abrir menu da conta/ }, ESPERA))
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
     await titulo('Entrar')
     expect(screen.queryByText('Sua sessão terminou')).not.toBeInTheDocument()
@@ -192,10 +192,11 @@ describe('empresas', () => {
     }
     const { router } = renderizar('/empresa/a/clientes', { autenticacao: autenticado(), acesso })
     expect(await screen.findByText('Cliente de a', {}, ESPERA)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /^Empresa Empresa A/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Empresa A.*Abrir menu da conta/ }))
     await userEvent.click(screen.getByRole('link', { name: /^Empresa B/ }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/empresa/b'))
-    await userEvent.click(await screen.findByRole('link', { name: 'Clientes' }, ESPERA))
+    await userEvent.click(await screen.findByRole('button', { name: 'Comercial' }, ESPERA))
+    await userEvent.click(screen.getByRole('link', { name: 'Clientes' }))
     expect(await screen.findByText('Cliente de b', {}, ESPERA)).toBeInTheDocument()
     expect(screen.queryByText('Cliente de a')).not.toBeInTheDocument()
     expect(lidas).toContain('b')
@@ -204,8 +205,10 @@ describe('empresas', () => {
   it('RN-19: o menu e as rotas seguem o perfil', async () => {
     renderizar('/empresa/a/financeiro', { autenticacao: autenticado(), acesso: acessoFalso([vinculo('a', 'Empresa A', 'instalador')]) })
     expect(await screen.findByText('Sem acesso a este módulo', {}, ESPERA)).toBeInTheDocument()
-    const links = within(screen.getByRole('navigation', { name: 'Módulos' })).getAllByRole('link').map((link) => link.textContent)
-    expect(links).toEqual(['Obras', 'Materiais e estoque', 'Pós-obra e manutenção', 'Configurações'])
+    const menu = within(screen.getByRole('navigation', { name: 'Módulos' }))
+    await userEvent.click(menu.getByRole('button', { name: 'Obras' }))
+    expect(menu.getAllByRole('button').map((botao) => botao.textContent)).toEqual(['Obras'])
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Todas as obras', 'Pós-obra e manutenção', 'Materiais e estoque', 'Configurações'])
   })
 
   it('só a direção administra a equipe, e o administrador não oferece perfis de direção', async () => {
@@ -215,7 +218,7 @@ describe('empresas', () => {
       { id: 'm3', usuarioId: 'u3', nome: 'Colega', email: 'colega@exemplo.test', perfil: 'comercial' as const, ativo: true },
     ]
     const alterarMembro = vi.fn(async () => {})
-    const abrir = (perfil: PerfilAcesso) => renderizar('/empresa/a/configuracoes', {
+    const abrir = (perfil: PerfilAcesso) => renderizar('/empresa/a/configuracoes?secao=usuarios', {
       autenticacao: autenticado(), acesso: acessoFalso([vinculo('a', 'Empresa A', perfil)]), administracao: administracaoFalsa({ membros, alterarMembro }),
     })
     const { unmount } = abrir('administrador')
@@ -235,7 +238,7 @@ describe('empresas', () => {
 describe('acessibilidade', () => {
   it.each<[string, boolean]>([
     ['/entrar', false], ['/cadastro', false], ['/recuperar-senha', false], ['/auth/confirmar', false], ['/auth/nova-senha', true],
-    ['/empresas', true], ['/empresas/nova', true], ['/empresa/a', true], ['/empresa/a/configuracoes', true],
+    ['/empresas', true], ['/empresas/nova', true], ['/empresa/a', true], ['/empresa/a/configuracoes', true], ['/empresa/a/configuracoes?secao=usuarios', true],
   ])('%s não tem violações do axe', async (caminho, comSessao) => {
     const { container } = renderizar(caminho, {
       ...(comSessao && { autenticacao: autenticado() }), acesso: acessoFalso([vinculo('a', 'Empresa A')]),

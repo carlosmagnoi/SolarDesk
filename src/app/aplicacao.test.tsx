@@ -13,28 +13,29 @@ const titulo = (nome: string) => screen.findByRole('heading', { level: 1, name: 
 const carregado = () => waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), ESPERA)
 
 describe('navegação', () => {
-  it('leva a todos os módulos pelo menu', async () => {
+  it('leva a todos os módulos pelo menu, abrindo um departamento por vez', async () => {
     const usuario = userEvent.setup()
     renderizarApp()
     const menu = screen.getByRole('navigation', { name: 'Módulos' })
-    expect(within(menu).getAllByRole('link')).toHaveLength(14)
+    expect(new Set(modulos.map((modulo) => modulo.id)).size).toBe(14)
     for (const modulo of modulos) {
-      const link = within(menu).getByRole('link', { name: modulo.titulo })
+      const departamento = within(menu).queryByRole('button', { name: modulo.grupo })
+      if (departamento?.getAttribute('aria-expanded') === 'false') await usuario.click(departamento)
+      expect(within(menu).queryAllByRole('button', { expanded: true }).length).toBeLessThanOrEqual(1)
+      const link = within(menu).getByRole('link', { name: modulo.tituloNoMenu ?? modulo.titulo })
       await usuario.click(link)
       await titulo(modulo.titulo)
       expect(link).toHaveAttribute('aria-current', 'page')
     }
   }, 20_000)
 
-  it('separa o menu por departamentos, na ordem definida', () => {
-    renderizarApp()
+  it('começa com o departamento da página aberto', async () => {
+    renderizarApp('/tributario')
+    await titulo('Tributário')
     const menu = screen.getByRole('navigation', { name: 'Módulos' })
-    for (const grupo of GRUPOS) {
-      const lista = within(menu).getByText(grupo).nextElementSibling as HTMLElement
-      expect(within(lista).getAllByRole('link').map((link) => link.textContent)).toEqual(
-        modulos.filter((modulo) => modulo.grupo === grupo).map((modulo) => modulo.titulo),
-      )
-    }
+    expect(within(menu).getByRole('button', { name: 'Financeiro' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(['Notas fiscais', 'Contas e caixa', 'Tributário', 'Lucratividade', 'Configurações'])
+    expect(within(menu).getAllByRole('button').map((botao) => botao.textContent)).toEqual(GRUPOS.filter((grupo) => !['Notas fiscais', 'Configurações'].includes(grupo)))
   })
 
   it('avisa em cada módulo o que ainda está em desenvolvimento', async () => {
@@ -56,7 +57,7 @@ describe('navegação', () => {
 })
 
 describe('acessibilidade', () => {
-  it.each([...modulos.map((modulo) => modulo.rota), '/obras/obra-07', '/?periodo=3m&obra=obra-14'])('%s não tem violações do axe', async (rota) => {
+  it.each([...modulos.map((modulo) => modulo.rota), '/mais', '/obras/obra-07', '/obras/obra-07?aba=materiais', '/financeiro?secao=caixa', '/notas-fiscais?secao=importar', '/?periodo=3m&obra=obra-14'])('%s não tem violações do axe', async (rota) => {
     const { container } = renderizarApp(rota)
     await screen.findByRole('heading', { level: 1 }, ESPERA)
     await carregado()
@@ -133,9 +134,9 @@ describe('dashboard', () => {
 
 describe('central de notas fiscais', () => {
   it('declara que a leitura não existe e não aceita arquivos', async () => {
-    const { container } = renderizarApp('/notas-fiscais')
+    const { container } = renderizarApp('/notas-fiscais?secao=importar')
     expect(await screen.findByText('A leitura automática ainda não está implementada', {}, ESPERA)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Selecionar arquivos' })).toBeDisabled()
+    for (const forma of [/^Arquivo XML/, /^Arquivo PDF/, /^Foto da nota/]) expect(screen.getByRole('button', { name: forma })).toBeDisabled()
     expect(container.querySelector('input[type=file]')).toBeNull()
   })
 
@@ -168,7 +169,8 @@ describe('conexão com o Supabase', () => {
     await testar()
     expect(await screen.findByText('Sem conexão')).toBeInTheDocument()
     expect(screen.getAllByText(/recusou a chave.*HTTP 401/)).toHaveLength(2)
-    await userEvent.click(screen.getByRole('link', { name: 'Obras' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Obras' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Todas as obras' }))
     expect(await screen.findByRole('table', { name: 'Obras' }, ESPERA)).toBeInTheDocument()
   })
 
@@ -187,10 +189,16 @@ describe('preferências', () => {
     expect(localStorage.getItem('solardesk:tema')).toBe('escuro')
   })
 
-  it('recolhe o menu sem esconder os nomes de leitores de tela', async () => {
+  it('recolhido, o menu mantém os nomes e abre o departamento em um painel que fecha com Esc', async () => {
     renderizarApp('/configuracoes')
     await userEvent.click(screen.getByRole('button', { name: 'Recolher menu' }))
     expect(screen.getByRole('button', { name: 'Expandir menu' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Obras' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Notas fiscais' })).toBeInTheDocument()
+    const obras = screen.getByRole('button', { name: 'Obras' })
+    await userEvent.click(obras)
+    expect(screen.getByRole('link', { name: 'Todas as obras' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('link', { name: 'Todas as obras' })).not.toBeInTheDocument()
+    expect(obras).toHaveFocus()
   })
 })

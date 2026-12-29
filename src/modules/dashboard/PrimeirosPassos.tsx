@@ -45,7 +45,7 @@ export function PrimeirosPassos({ vinculo: { empresaId, perfil } }: { vinculo: V
     { titulo: 'Cadastrar a empresa', texto: 'Pronto.', situacao: 'feito' },
     ...(direcao ? [
       { titulo: 'Completar os dados da empresa', texto: 'Contato, endereço e regime tributário.', situacao: situacao(dadosCompletos), rota: '/configuracoes' },
-      { titulo: 'Convidar a equipe', texto: 'Cada pessoa com o perfil adequado ao que faz.', situacao: situacao(equipeConvidada), rota: '/configuracoes' },
+      { titulo: 'Convidar a equipe', texto: 'Cada pessoa com o perfil adequado ao que faz.', situacao: situacao(equipeConvidada), rota: '/configuracoes?secao=usuarios' },
     ] as Passo[] : []),
     ...CADASTROS.map(({ chave, recurso, titulo, texto, rota }): Passo => ({
       titulo, texto, situacao: situacao(iniciados[chave]), rota: pode('criar', recurso) ? rota : undefined,
@@ -53,7 +53,7 @@ export function PrimeirosPassos({ vinculo: { empresaId, perfil } }: { vinculo: V
     { titulo: 'Abrir a primeira obra e o orçamento', texto: 'Disponível em uma próxima etapa do SolarDesk.', situacao: 'em_breve' },
   ]
   return (
-    <Cartao titulo="Primeiros passos" descricao="Os indicadores abaixo começam zerados e passam a refletir os registros da empresa.">
+    <Cartao titulo="Primeiros passos" descricao="Os indicadores começam zerados e passam a refletir os registros da empresa.">
       <ol className="divide-y divide-borda">
         {passos.map(({ titulo, texto, situacao: atual, rota }) => {
           const Icone = ICONES[atual]
@@ -67,7 +67,7 @@ export function PrimeirosPassos({ vinculo: { empresaId, perfil } }: { vinculo: V
                 {atual !== 'feito' && <p className="text-texto-suave">{texto}</p>}
               </div>
               {atual === 'a_fazer' && rota && (
-                <LinkInterno to={rota} aria-label={`${titulo}: abrir`} className="inline-flex items-center gap-1 font-medium text-acao underline-offset-4 hover:underline">
+                <LinkInterno to={rota} aria-label={`${titulo}: abrir`} className="inline-flex min-h-11 items-center gap-1 font-medium text-acao md:min-h-0 underline-offset-4 hover:underline">
                   Abrir<ChevronRight aria-hidden className="size-4" />
                 </LinkInterno>
               )}

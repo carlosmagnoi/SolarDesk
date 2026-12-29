@@ -6,14 +6,18 @@ import { CampoSelecao } from '@/components/ui/CampoSelecao'
 import { Cartao } from '@/components/ui/Cartao'
 import { Consulta } from '@/components/ui/Consulta'
 import { EstadoCarregando, EstadoVazio } from '@/components/ui/Estados'
+import { Expansivel } from '@/components/ui/Expansivel'
+import { PainelFiltros } from '@/components/ui/PainelFiltros'
 import { useAmbiente } from '@/hooks/ambiente'
 import { useServicos } from '@/hooks/servicos'
+import { useCelular } from '@/hooks/useCelular'
 import { useConsulta } from '@/hooks/useConsulta'
 import { formatarData, formatarMesLongo } from '@/lib/formatar'
 import { moduloPorId } from '@/modules/catalogo'
+import { AcoesRapidas } from '@/modules/dashboard/AcoesRapidas'
 import { CentralDeAlertas } from '@/modules/dashboard/CentralDeAlertas'
 import { Demonstrativo } from '@/modules/dashboard/Demonstrativo'
-import { Indicadores } from '@/modules/dashboard/Indicadores'
+import { Indicadores, IndicadoresEssenciais } from '@/modules/dashboard/Indicadores'
 import { PrimeirosPassos } from '@/modules/dashboard/PrimeirosPassos'
 import { type Painel, PERIODO_PADRAO, PERIODOS_ACUMULADOS } from '@/services/painel'
 
@@ -25,7 +29,7 @@ function Filtros({ painel, aoMudar, aoLimpar }: { painel: Painel; aoMudar: (para
   const { filtro, opcoes } = painel
   const obraId = filtro.obra?.obra.id ?? ''
   return (
-    <div role="group" aria-label="Filtros do dashboard" className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+    <PainelFiltros rotulo="Filtros do dashboard" ativos={Number(obraId !== '') + Number(filtro.periodo !== PERIODO_PADRAO)}>
       <CampoSelecao rotulo="Período" className="w-full sm:w-48" value={filtro.periodo} onChange={(evento) => aoMudar('periodo', evento.target.value)}>
         <optgroup label="Acumulado">
           {PERIODOS_ACUMULADOS.map((meses) => <option key={meses} value={`${meses}m`}>Últimos {meses} meses</option>)}
@@ -41,7 +45,7 @@ function Filtros({ painel, aoMudar, aoLimpar }: { painel: Painel; aoMudar: (para
         {opcoes.obras.map((obra) => <option key={obra.id} value={obra.id}>{obra.codigo} · {obra.nome}</option>)}
       </CampoSelecao>
       {(obraId || filtro.periodo !== PERIODO_PADRAO) && <Botao variante="discreto" onClick={aoLimpar}>Limpar filtros</Botao>}
-    </div>
+    </PainelFiltros>
   )
 }
 
@@ -49,6 +53,8 @@ export default function Dashboard() {
   const modulo = moduloPorId('dashboard')
   const servicos = useServicos()
   const ambiente = useAmbiente()
+  const celular = useCelular()
+  const primeirosPassos = ambiente.tipo === 'empresa' && <PrimeirosPassos vinculo={ambiente.vinculo} />
   // O filtro fica no endereço: pode ser compartilhado e sobrevive a recarregar a página.
   const [parametros, setParametros] = useSearchParams()
   const periodo = parametros.get('periodo')
@@ -67,7 +73,7 @@ export default function Dashboard() {
     )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoPagina
         titulo={modulo.titulo}
         descricao={
@@ -77,22 +83,39 @@ export default function Dashboard() {
         }
         acoes={estado.status === 'sucesso' && <Filtros painel={estado.dados} aoMudar={filtrar} aoLimpar={() => setParametros({}, { preventScrollReset: true })} />}
       />
-      {ambiente.tipo === 'empresa' && <PrimeirosPassos vinculo={ambiente.vinculo} />}
+      {!celular && primeirosPassos}
       <Consulta estado={estado}>
-        {(painel) => (
-          <>
-            <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
-            <Indicadores painel={painel} />
-            <CentralDeAlertas obraId={painel.filtro.obra?.obra.id ?? null} />
-            {painel.semRegistros ? (
-              <Cartao><EstadoVazio titulo="Ainda não há o que mostrar em gráficos">Eles aparecem com as primeiras notas, custos e despesas da empresa.</EstadoVazio></Cartao>
-            ) : (
-              <Suspense fallback={<EstadoCarregando rotulo="Carregando gráficos" />}>
-                <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
-              </Suspense>
-            )}
-          </>
-        )}
+        {(painel) => {
+          const graficos = painel.semRegistros ? (
+            <Cartao><EstadoVazio titulo="Ainda não há o que mostrar em gráficos">Eles aparecem com as primeiras notas, custos e despesas da empresa.</EstadoVazio></Cartao>
+          ) : (
+            <Suspense fallback={<EstadoCarregando rotulo="Carregando gráficos" />}>
+              <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
+            </Suspense>
+          )
+          const demonstrativo = <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
+          const alertas = <CentralDeAlertas obraId={painel.filtro.obra?.obra.id ?? null} />
+          return celular ? (
+            // O essencial primeiro; o restante só aparece quando a pessoa pede.
+            <>
+              {demonstrativo}
+              <IndicadoresEssenciais painel={painel} />
+              {alertas}
+              <AcoesRapidas />
+              {primeirosPassos}
+              <Expansivel titulo="Mais indicadores" descricao="Contas, impostos, obras e despesas"><Indicadores painel={painel} /></Expansivel>
+              <Expansivel titulo="Gráficos" descricao="Evolução, custos e lucratividade">{graficos}</Expansivel>
+            </>
+          ) : (
+            <>
+              {demonstrativo}
+              <AcoesRapidas />
+              <Indicadores painel={painel} />
+              {alertas}
+              {graficos}
+            </>
+          )
+        }}
       </Consulta>
     </div>
   )

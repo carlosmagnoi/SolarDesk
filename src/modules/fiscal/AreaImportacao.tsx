@@ -1,30 +1,34 @@
-import { FileUp } from 'lucide-react'
+import { Camera, FileCode, FileText } from 'lucide-react'
 import { Aviso } from '@/components/ui/Aviso'
-import { Botao } from '@/components/ui/Botao'
 import { Cartao } from '@/components/ui/Cartao'
-import { useAmbiente } from '@/hooks/ambiente'
+import { Selo } from '@/components/ui/Selo'
 
-/** Apenas a estrutura visual: não recebe arquivos nesta fase. */
+const FORMAS = [
+  { icone: FileCode, titulo: 'Arquivo XML', texto: 'O documento oficial da NF-e, com todos os campos.' },
+  { icone: FileText, titulo: 'Arquivo PDF', texto: 'DANFE ou nota de serviço, com revisão humana.' },
+  { icone: Camera, titulo: 'Foto da nota', texto: 'Pela câmera do celular, com revisão humana.' },
+]
+
+/** Mostra por onde as notas entrarão. Não recebe arquivos nesta fase. */
 export function AreaImportacao() {
-  const demo = useAmbiente().tipo === 'demo'
   return (
-    <Cartao titulo="Importar documentos">
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-borda bg-superficie-2 px-6 py-8 text-center">
-          <FileUp aria-hidden className="size-6 text-texto-suave" />
-          <p className="text-texto-suave">XML, PDF ou imagem da nota</p>
-          <Botao disabled aria-describedby="importacao-indisponivel">Selecionar arquivos</Botao>
-        </div>
-        <div id="importacao-indisponivel">
-          <Aviso tom="alerta" titulo="A leitura automática ainda não está implementada">
-            <p>
-              Esta área mostra onde os arquivos serão recebidos. Nenhum arquivo é enviado, lido ou armazenado.
-              {demo && ' Os documentos abaixo são fictícios e fazem parte da demonstração.'}
-            </p>
-            <p className="mt-2">A leitura de XML, PDF e imagem está prevista para a fase 4.</p>
-          </Aviso>
-        </div>
-      </div>
+    <Cartao titulo="Importar notas fiscais">
+      <Aviso tom="alerta" titulo="A leitura automática ainda não está implementada">
+        Nenhum arquivo é enviado, lido ou armazenado. As três formas abaixo estão previstas para a fase 4.
+      </Aviso>
+      <ul className="mt-4 grid gap-3 md:grid-cols-3">
+        {FORMAS.map(({ icone: Icone, titulo, texto }) => (
+          <li key={titulo}>
+            <button type="button" disabled className="flex h-full w-full items-start gap-3 rounded-xl border border-dashed border-borda bg-superficie-2 p-4 text-left disabled:cursor-not-allowed">
+              <Icone aria-hidden className="mt-0.5 size-5 shrink-0 text-texto-suave" />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium">{titulo}</span><Selo>Em breve</Selo></span>
+                <span className="mt-1 block text-texto-suave">{texto}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </Cartao>
   )
 }

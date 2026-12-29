@@ -9,6 +9,7 @@ import { useConsulta } from '@/hooks/useConsulta'
 import { formatarMoeda, formatarPercentual } from '@/lib/formatar'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
+import { AbasDeObras } from '@/modules/obras/AbasDeObras'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 import { STATUS_OBRA } from '@/modules/rotulos'
 import { SeloStatus } from '@/modules/SeloStatus'
@@ -45,8 +46,9 @@ export default function Obras() {
   const servicos = useServicos()
   const estado = useConsulta(useCallback(() => servicos.obras.listar(), [servicos]))
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo modulo={modulo} />
+      <AbasDeObras atual="obras" />
       <Consulta estado={estado}>
         {(obras) => (
           <Cartao titulo="Obras" descricao="Somente leitura. O resultado é o acumulado até a data de referência, antes de despesas operacionais.">

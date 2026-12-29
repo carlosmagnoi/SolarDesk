@@ -3,7 +3,7 @@ import { Outlet, type RouteObject } from 'react-router'
 import { EstadoCarregando } from '@/components/ui/Estados'
 import { LayoutAcesso } from '@/layouts/LayoutAcesso'
 import { LayoutConta } from '@/layouts/LayoutConta'
-import { type ModuloId, modulos } from '@/modules/catalogo'
+import { type ModuloId, modulos, ROTA_MAIS } from '@/modules/catalogo'
 import { AmbienteDemo, AmbienteEmpresa, Entrada } from './ambientes'
 import { ErroDaAplicacao } from './ErroDaAplicacao'
 import { ExigirSessao, SomenteVisitante } from './guardas/ExigirSessao'
@@ -28,6 +28,7 @@ const paginas: Record<ModuloId, ComponentType> = {
   configuracoes: lazy(() => import('@/pages/Configuracoes')),
 }
 const ObraDetalhe = lazy(() => import('@/pages/ObraDetalhe'))
+const Mais = lazy(() => import('@/pages/Mais'))
 const NaoEncontrada = lazy(() => import('@/pages/NaoEncontrada'))
 const Entrar = lazy(() => import('@/pages/acesso/Entrar'))
 const Cadastro = lazy(() => import('@/pages/acesso/Cadastro'))
@@ -63,6 +64,7 @@ const rotasDosModulos = (extras: RouteObject[] = []): RouteObject[] => [
     return rota === '/' ? { index: true, element } : { path: rota.slice(1), element }
   }),
   { path: 'obras/:obraId', element: <RotaModulo modulo="obras"><ObraDetalhe /></RotaModulo> },
+  { path: ROTA_MAIS.slice(1), element: <Mais /> },
   ...extras,
   { path: '*', element: <NaoEncontrada /> },
 ]

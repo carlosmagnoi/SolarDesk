@@ -55,7 +55,7 @@ export default function Empresas() {
   const estado = useConsulta(useCallback(() => empresas.entrada(), [empresas]))
   const primeiroNome = nome.trim().split(/\s+/)[0]
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoPagina titulo={primeiroNome ? `Olá, ${primeiroNome}` : 'Suas empresas'} descricao="Escolha em qual empresa você quer trabalhar agora." />
       <Consulta estado={estado}>
         {({ vinculos, convites }) => (
