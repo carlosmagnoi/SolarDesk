@@ -13,8 +13,9 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/saude
-    # Publica só depois de as verificações do GitHub passarem.
-    autoDeployTrigger: checksPass
+    # Publica a cada merge na main. As verificações já rodam antes, no pull request: só faça o merge com todas verdes.
+    # Com checksPass, o Render não publicou após o PR 14, embora todas tivessem passado.
+    autoDeployTrigger: commit
     envVars:
       - key: AMBIENTE
         value: producao

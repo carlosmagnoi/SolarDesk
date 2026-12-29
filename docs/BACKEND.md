@@ -2,7 +2,7 @@
 
 API em FastAPI, na pasta `backend/`. O SolarDesk passa a ter três partes: **React** (telas), **Supabase** (dados, login, RLS) e **Python** (processamentos que não cabem no navegador).
 
-> **Situação:** no ar desde 29/12/2026, em <https://solardesk-api.onrender.com/api/v1/saude>, no plano gratuito do Render, só para desenvolvimento. Só a importação de notas depende dela: cadastros, obras, login e empresas falam direto com o Supabase. O Render deveria atualizá-la sozinho depois de cada merge, quando as verificações passam, mas isso falhou em 29/12/2026: [confira a cada publicação](#colocar-a-api-no-ar-render).
+> **Situação:** no ar desde 29/12/2026, em <https://solardesk-api.onrender.com/api/v1/saude>, no plano gratuito do Render, só para desenvolvimento. Só a importação de notas depende dela: cadastros, obras, login e empresas falam direto com o Supabase. O Render a atualiza depois de cada merge que mexa em `backend/`, sem esperar as verificações da `main`: só faça o merge com as do pull request verdes. [Confira a cada publicação](#colocar-a-api-no-ar-render).
 
 ## O que vai para cada lado
 
@@ -129,7 +129,7 @@ O frontend continua no GitHub Pages. A API é um contêiner (`backend/Dockerfile
 
 Nada muda no Supabase: nenhum SQL, nenhuma configuração de autenticação.
 
-**Confira a API depois de cada merge que mexa em `backend/`.** Após o PR 14, as verificações do GitHub passaram e, 13 minutos depois, o Render ainda servia a versão anterior; a causa não foi identificada. Se acontecer, use **Manual Deploy → Deploy latest commit** no serviço `solardesk-api`. `/api/v1/saude` não basta para conferir, porque responde igual nas duas versões: teste uma rota nova, que sem login deve dar 401, e não 404.
+**Confira a API depois de cada merge que mexa em `backend/`.** Após o PR 14, com a opção **After CI Checks Pass**, as verificações do GitHub passaram e, 13 minutos depois, o Render ainda servia a versão anterior. A causa não foi identificada, e o `render.yaml` passou a usar **On Commit**. Se acontecer de novo, use **Manual Deploy → Deploy latest commit** no serviço `solardesk-api`. `/api/v1/saude` não basta para conferir, porque responde igual nas duas versões: teste uma rota nova, que sem login deve dar 401, e não 404.
 
 ## Importação de NF-e por XML
 
