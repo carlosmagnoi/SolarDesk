@@ -18,7 +18,7 @@ type Linha = Awaited<ReturnType<ServicoCadastros['fornecedores']['pagina']>>['it
 const colunas: ColunaDaLista<Linha>[] = [
   { titulo: 'Fornecedor', celula: (linha) => linha.nome, ordem: 'nome' },
   { titulo: 'Nome fantasia', celula: (linha) => linha.nomeFantasia || AUSENTE, ordem: 'nomeFantasia' },
-  { titulo: 'CNPJ', celula: (linha) => <span className="whitespace-nowrap">{formatarDocumentoNaLista(linha.documento)}</span> },
+  { titulo: 'CNPJ ou CPF', celula: (linha) => <span className="whitespace-nowrap">{formatarDocumentoNaLista(linha.documento)}</span> },
   { titulo: 'Categoria', celula: (linha) => (linha.segmento ? SEGMENTO_FORNECEDOR[linha.segmento] : AUSENTE), ordem: 'segmento' },
   { titulo: 'Contato', celula: (linha) => linha.contato || AUSENTE },
   { titulo: 'Telefone', celula: (linha) => <span className="whitespace-nowrap">{formatarTelefone(linha.telefone)}</span> },
@@ -31,7 +31,7 @@ export function ListaDeFornecedores() {
     <ListaDeCadastro
       recurso="fornecedores" titulo="Fornecedores" rota={ROTA} rotuloNovo="Novo fornecedor" dicaDaBusca="Nome, CNPJ, contato ou município"
       consultar={fornecedores.pagina} colunas={colunas} filtros={[{ campo: 'segmento', rotulo: 'Categoria', opcoes: SEGMENTO_FORNECEDOR }]}
-      convite="Cadastre de quem a empresa compra. O CNPJ permitirá reconhecer o fornecedor nas notas fiscais."
+      convite="Cadastre de quem a empresa compra. O CNPJ permite reconhecer o fornecedor nas notas fiscais."
     />
   )
 }
@@ -50,7 +50,7 @@ function FormularioFornecedor({ inicial, existente, editavel, aoSalvar }: Formul
         <legend className="mb-4 font-semibold">Identificação</legend>
         <CampoTexto rotulo="Razão social" autoComplete="off" maxLength={200} className="sm:col-span-2" {...campo('nome')} />
         <CampoTexto rotulo="Nome fantasia" opcional autoComplete="off" maxLength={200} {...campo('nomeFantasia')} />
-        <CampoTexto rotulo="CNPJ" opcional autoComplete="off" maxLength={20} dica="É por ele que as notas fiscais encontrarão o fornecedor. Não pode se repetir." {...campo('documento')} />
+        <CampoTexto rotulo="CNPJ ou CPF" opcional autoComplete="off" maxLength={20} dica="É por ele que as notas fiscais encontram o fornecedor. Não pode se repetir." {...campo('documento')} />
         <CampoTexto rotulo="Inscrição estadual" opcional autoComplete="off" maxLength={20} dica="Número ou ISENTO." {...campo('inscricaoEstadual')} />
         <CampoSelecao rotulo="Categoria de fornecimento" formulario {...campo('segmento')}>
           <option value="">Escolha</option>

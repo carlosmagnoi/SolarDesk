@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter
 
-from app.rotas import acesso, saude
+from app.rotas import acesso, notas, saude
 
 PREFIXO = "/api/v1"
 
 roteador = APIRouter(prefix=PREFIXO)
 roteador.include_router(saude.roteador)
 roteador.include_router(acesso.roteador)
+roteador.include_router(notas.roteador)

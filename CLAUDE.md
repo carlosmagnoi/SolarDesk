@@ -23,12 +23,13 @@ uv run pytest -m integracao   # login e RLS com o Supabase em contêineres; exig
 
 ## Limites de escopo
 
-- Fase atual: **3.1 — cadastro e gestão de obras**. Funcionam os cadastros da fase 2.3 e as obras (ficha, etapas, equipe, valores, histórico), direto no Supabase. Orçamento por itens, compras, estoque, horas, fiscal e financeiro seguem somente leitura. Não avance de fase, não comece o leitor de notas fiscais nem implemente módulos operacionais sem aprovação explícita.
+- Fase atual: **4.1 — importação de NF-e por XML**. Funcionam os cadastros, as obras e a importação de notas de compra, lidas pela API em Python. Orçamento por itens, compras, estoque, horas e financeiro seguem somente leitura. Não avance de fase, não comece PDF, OCR ou consulta à SEFAZ nem implemente módulos operacionais sem aprovação explícita.
 - Não crie novos cadastros, tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
 - Cadastro não tem exclusão, só inativação (RN-22). Saldo e custo de material nunca são digitados (RN-25).
 - Etapa e situação da obra só mudam pelas funções de `GestaoDeObras`; `codigo` e `status` são do banco (RN-01, RN-26). Contrato e custo estimado ficam em `obras_valores`, nunca em `obras` (RN-28).
+- Nota importada é só documento: não gera custo, título ou estoque, nem entra em indicador (RN-30). Ausente no XML é nulo, nunca zero (RN-31). Não diga que a nota foi validada na SEFAZ (RN-32).
 - Orçamento menos custo não é lucro, e zero por falta de registro é identificado como tal (RN-29).
 - Antes de vender o sistema, é obrigatória a auditoria completa de segurança registrada no `ROADMAP.md`.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
@@ -53,6 +54,7 @@ uv run pytest -m integracao   # login e RLS com o Supabase em contêineres; exig
 - Consulta ao Supabase sempre com o token da pessoa e a chave publicável. Nunca chave privilegiada, nem para contornar um erro.
 - Rota de empresa declara `exigir_permissao(recurso, ação)`. A matriz de `validacoes/permissoes.py` muda junto com a migration.
 - Dinheiro entra e sai em centavos `int`; a conta usa `Decimal` em `calculos/dinheiro.py`. Conta que exista nos dois lados tem casos em `contratos/`.
+- Arquivo enviado é hostil: leitura em `leitores`, sem DTD, entidades ou rede, e com teste de recusa. XML de teste vem de `tests/nfe_ficticia.py`; nunca de nota real.
 - Log nunca recebe token, dado pessoal, parâmetro ou corpo do pedido.
 - No frontend, a API só é chamada por `repositories/api`. Não migre para ela o que já funciona direto no Supabase.
 

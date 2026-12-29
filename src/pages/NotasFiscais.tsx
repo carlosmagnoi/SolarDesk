@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Abas } from '@/components/ui/Abas'
 import { Consulta } from '@/components/ui/Consulta'
 import { aguardaConferencia } from '@/domain/calculations/notas'
+import { useAmbiente } from '@/hooks/ambiente'
 import { useServicos } from '@/hooks/servicos'
 import { useConsulta } from '@/hooks/useConsulta'
 import { useSecao } from '@/hooks/useSecao'
@@ -9,9 +10,14 @@ import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { AreaImportacao } from '@/modules/fiscal/AreaImportacao'
 import { HistoricoDocumentos } from '@/modules/fiscal/HistoricoDocumentos'
+import { NotasDaEmpresa } from '@/modules/fiscal/NotasDaEmpresa'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 
 export default function NotasFiscais() {
+  return useAmbiente().tipo === 'demo' ? <Demonstracao /> : <NotasDaEmpresa />
+}
+
+function Demonstracao() {
   const modulo = moduloPorId('notas-fiscais')
   const servicos = useServicos()
   const secao = useSecao('secao', ['historico', 'pendencias', 'importar'])

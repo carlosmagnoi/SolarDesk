@@ -97,7 +97,7 @@ Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKE
 - [x] Sessão real aceita pela API, com "Conectado" em **Testar API**, informado pelo responsável em 29/12/2026
 - [ ] Isolamento conferido pela API publicada com duas contas reais (hoje só no Supabase local)
 
-As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com aprovação.
+As fases 3 a 6 usarão esta API. A leitura de PDF e OCR só começa com aprovação.
 
 ## Pendência obrigatória antes da comercialização
 
@@ -121,6 +121,21 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 - [x] Na empresa real: criação com código automático, avanço, suspensão com motivo, retomada e histórico
 - [x] Na empresa real: lista, cards e Kanban, também no celular
 
+## Fase 4.1 — Importação de NF-e por XML (aguardando aprovação)
+
+Antecipada pelo responsável em 29/12/2026. Só documenta a compra: não movimenta estoque, contas ou custos (RN-30).
+
+- [x] Leitura da NF-e modelo 55, leiaute 4.00, com ou sem protocolo, incluindo IBS, CBS e IS
+- [x] Recusa de DTD, entidades externas, arquivo acima de 1 MB e chave incoerente
+- [x] Prévia, avisos, fornecedor pelo documento, destinação e vínculo opcional com obra
+- [x] Gravação em uma só transação, com o XML original e sem duplicidade, mesmo em pedidos simultâneos
+- [x] Lista com pesquisa e filtros, página da nota e histórico de importações
+- [x] Validação com XML fictícios em um Supabase local, com duas empresas, no celular e no computador
+- [ ] Arquivo SQL 9 no projeto real, **antes** de publicar o site ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [ ] Primeira importação com um XML real, na empresa real
+
+Não faz parte: consulta à SEFAZ, assinatura digital, certificado, PDF, OCR, câmera, NFS-e, CT-e, emissão e cálculo de impostos.
+
 ## Fase 3 — Operação da obra (restante)
 
 - Propostas, contratos e aditivos
@@ -129,11 +144,10 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 - Pedidos de compra, recebimento, estoque com custo médio e inventário
 - Equipes e apontamento de horas em campo, pelo celular
 
-## Fase 4 — Central fiscal
+## Fase 4 — Central fiscal (restante)
 
-- Importação de XML de NF-e e NFS-e, com chave de acesso contra duplicidade
-- Armazenamento dos arquivos originais
-- Conferência, classificação de materiais e rateio assistido
+- XML de NFS-e
+- Classificação de materiais e rateio dos itens entre obras e estoque
 - Leitura de PDF e imagem, sempre com revisão humana
 - Integração com compras, estoque, contas a pagar e custos
 
@@ -161,6 +175,7 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 | Limite de empresas | Cinco por pessoa é adequado? O mesmo CNPJ pode ser cadastrado por pessoas diferentes, como hoje? | Direção |
 | Valores de mão de obra | Hoje só direção e financeiro veem (RN-23). Gestor de obras e contador precisam? | Direção |
 | Valores da obra | Contrato e custo estimado são vistos por direção, financeiro, comercial, gestor de obras e contador (RN-28). Está adequado? | Direção |
+| Notas importadas por engano | A nota não pode ser excluída. É preciso um cancelamento com motivo? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
 | Hospedagem da API | O plano gratuito do Render adormece e não serve a clientes. Render pago ou Google Cloud Run em São Paulo? | Direção |

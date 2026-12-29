@@ -24,6 +24,7 @@ type Recurso = Literal[
     "interacoes_cliente",
     "remuneracoes",
     "materiais_fornecedores",
+    "notas_fiscais",
     "auditoria",
 ]
 
@@ -67,6 +68,7 @@ PERMISSOES: dict[Recurso, dict[Acao, frozenset[Perfil]]] = {
         "criar": _ALMOXARIFE,
         "excluir": _ALMOXARIFE,
     },
+    "notas_fiscais": {"ler": _FINANCEIRO | {_P.CONTADOR}, "criar": _FINANCEIRO, "atualizar": _FINANCEIRO},
     "auditoria": {"ler": _DIRECAO},
 }
 

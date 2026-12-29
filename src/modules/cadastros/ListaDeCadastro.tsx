@@ -39,6 +39,10 @@ interface ListaDeCadastroProps<T> {
   filtros?: { campo: string; rotulo: string; opcoes: Record<string, string> }[]
   /** Mostrado quando ainda não há nenhum registro. */
   convite: ReactNode
+  /** Registros que não são ativados nem inativados. */
+  semSituacao?: boolean
+  /** Botão de inclusão, quando não é o da ficha. */
+  novo?: ReactNode
 }
 
 export function LinkNovo({ rota, children }: { rota: string; children: ReactNode }) {
@@ -50,8 +54,8 @@ export function LinkNovo({ rota, children }: { rota: string; children: ReactNode
 }
 
 /** Pesquisa, filtros, ordenação e páginas de um cadastro, tudo resolvido no banco. */
-export function ListaDeCadastro<T extends { id: string; ativo: boolean }>({
-  recurso, titulo, rota, rotuloNovo, dicaDaBusca, consultar, colunas, filtros = [], convite,
+export function ListaDeCadastro<T extends { id: string; ativo?: boolean }>({
+  recurso, titulo, rota, rotuloNovo, dicaDaBusca, consultar, colunas, filtros = [], convite, semSituacao = false, novo,
 }: ListaDeCadastroProps<T>) {
   const pode = usePermissao()
   const [parametros, setParametros] = useSearchParams()
@@ -112,7 +116,7 @@ export function ListaDeCadastro<T extends { id: string; ativo: boolean }>({
         },
       }),
     })),
-    { titulo: 'Situação', celula: ({ ativo }) => (ativo ? <Selo tom="positivo">Ativo</Selo> : <Selo>Inativo</Selo>) },
+    ...(semSituacao ? [] : [{ titulo: 'Situação', celula: ({ ativo }: T) => (ativo ? <Selo tom="positivo">Ativo</Selo> : <Selo>Inativo</Selo>) }]),
   ]
 
   return (
@@ -135,18 +139,18 @@ export function ListaDeCadastro<T extends { id: string; ativo: boolean }>({
               {Object.entries(opcoes).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
             </CampoSelecao>
           ))}
-          <CampoSelecao rotulo="Situação" className="w-full sm:w-32" value={situacao} onChange={(evento) => mudar({ situacao: evento.target.value === 'ativos' ? '' : evento.target.value })}>
+          {!semSituacao && <CampoSelecao rotulo="Situação" className="w-full sm:w-32" value={situacao} onChange={(evento) => mudar({ situacao: evento.target.value === 'ativos' ? '' : evento.target.value })}>
             {Object.entries(SITUACOES).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-          </CampoSelecao>
+          </CampoSelecao>}
           {filtrado && <Botao variante="discreto" onClick={limpar}>Limpar filtros</Botao>}
         </PainelFiltros>
       </div>
       <Consulta estado={estado}>
         {(dados) => dados.total === 0 ? (
-          filtrado ? <EstadoVazio titulo="Nada encontrado com estes filtros">Confira a escrita ou procure também entre os inativos.</EstadoVazio> : (
+          filtrado ? <EstadoVazio titulo="Nada encontrado com estes filtros">{semSituacao ? 'Confira a escrita ou limpe os filtros.' : 'Confira a escrita ou procure também entre os inativos.'}</EstadoVazio> : (
             <EstadoVazio titulo="Nenhum registro ainda">
               <p>{convite}</p>
-              {pode('criar', recurso) && <div className="mt-4"><LinkNovo rota={rota}>{rotuloNovo}</LinkNovo></div>}
+              {pode('criar', recurso) && <div className="mt-4">{novo ?? <LinkNovo rota={rota}>{rotuloNovo}</LinkNovo>}</div>}
             </EstadoVazio>
           )
         ) : (

@@ -22,7 +22,13 @@ def test_saude_nao_depende_do_supabase(pedir: Pedir, supabase: SupabaseFalso) ->
 
 def test_openapi_descreve_a_seguranca(pedir: Pedir) -> None:
     esquema = pedir("/openapi.json").json()
-    assert set(esquema["paths"]) == {"/api/v1/saude", "/api/v1/eu", "/api/v1/empresas/{empresa_id}/acesso"}
+    assert set(esquema["paths"]) == {
+        "/api/v1/saude",
+        "/api/v1/eu",
+        "/api/v1/empresas/{empresa_id}/acesso",
+        "/api/v1/empresas/{empresa_id}/notas/analise",
+        "/api/v1/empresas/{empresa_id}/notas",
+    }
     assert esquema["paths"]["/api/v1/eu"]["get"]["security"] == [{"HTTPBearer": []}]
     assert "security" not in esquema["paths"]["/api/v1/saude"]["get"]
     assert pedir("/docs").status_code == 200
@@ -158,6 +164,10 @@ def test_cors_so_para_o_site_configurado(api: TestClient) -> None:
     for outra in ("https://outro.test", "https://site.exemplo.test.outro.test", "http://site.exemplo.test", "null"):
         assert "access-control-allow-origin" not in consultar_cors(api, outra).headers
         assert "access-control-allow-origin" not in api.get("/api/v1/saude", headers={"Origin": outra}).headers
+
+
+def test_cors_aceita_envio_em_json(api: TestClient) -> None:
+    assert consultar_cors(api, SITE, metodo="POST", cabecalho="authorization, content-type").status_code == 200
 
 
 def test_cors_recusa_metodo_e_cabecalho_fora_da_lista(api: TestClient) -> None:

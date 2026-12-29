@@ -17,7 +17,8 @@ const CADASTROS = [
   'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores', 'obras_equipe', 'obras_valores',
 ] as const
 type Cadastro = (typeof CADASTROS)[number]
-const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', 'obras_historico', ...CADASTROS]
+const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', 'obras_historico',
+  'notas_fiscais', 'notas_fiscais_itens', 'notas_fiscais_tributos', 'notas_fiscais_arquivos', 'importacoes_fiscais', ...CADASTROS]
 
 /** A matriz documentada em docs/BANCO_DE_DADOS.md, escrita de novo para conferir a do banco. */
 const direcao: Perfil[] = ['proprietario', 'administrador']

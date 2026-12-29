@@ -3,8 +3,9 @@ import type { TipoAlerta } from '@/domain/calculations/alertas'
 import type { SituacaoTitulo } from '@/domain/calculations/financeiro'
 import type { SituacaoDoFiltro } from '@/domain/calculations/obras'
 import type {
-  CategoriaCusto, ChamadoPosObra, ClassificacaoCusto, Cliente, Contrato, EtapaObra, Garantia, GrupoDeCusto, Material, PedidoCompra, PerfilAcesso,
-  RegimeTributario, SegmentoFornecedor, StatusObra, StatusValidacao, TipoContratacao, TipoEstrutura, TipoInteracao, TipoTelhado, UnidadeMedida,
+  CategoriaCusto, ChamadoPosObra, ClassificacaoCusto, Cliente, Contrato, DestinacaoDaCompra, EtapaObra, Garantia, GrupoDeCusto, Material, PedidoCompra, PerfilAcesso,
+  RegimeTributario, SegmentoFornecedor, StatusObra, StatusValidacao, TentativaDeImportacao, TipoContratacao, TipoEstrutura, TipoInteracao, TipoTelhado, TributoFiscal,
+  UnidadeMedida,
 } from '@/domain/types'
 
 type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
@@ -120,4 +121,18 @@ export const PERFIL_ACESSO: Record<PerfilAcesso, { texto: string; descricao: str
 }
 export const REGIME_TRIBUTARIO: Record<RegimeTributario, string> = {
   mei: 'MEI', simples_nacional: 'Simples Nacional', lucro_presumido: 'Lucro Presumido', lucro_real: 'Lucro Real',
+}
+export const DESTINACAO_DA_COMPRA: Record<DestinacaoDaCompra, string> = {
+  estoque: 'Estoque', obra: 'Obra específica', uso_consumo: 'Uso e consumo da empresa', imobilizado: 'Equipamento ou ferramenta (imobilizado)', outra: 'Outra',
+}
+export const RESULTADO_DA_IMPORTACAO: Rotulos<TentativaDeImportacao['resultado']> = {
+  importada: { texto: 'Importada', tom: 'positivo' },
+  repetida: { texto: 'Já importada', tom: 'neutro' },
+  recusada: { texto: 'Recusada', tom: 'critico' },
+}
+export const TRIBUTO_FISCAL: Record<TributoFiscal, string> = {
+  icms: 'ICMS', icms_st: 'ICMS-ST', icms_st_retido: 'ICMS-ST retido antes', icms_desonerado: 'ICMS desonerado', icms_credito_simples: 'Crédito de ICMS do Simples',
+  icms_uf_destino: 'ICMS da UF de destino', fcp: 'FCP', fcp_st: 'FCP-ST', fcp_st_retido: 'FCP-ST retido antes', fcp_uf_destino: 'FCP da UF de destino',
+  ipi: 'IPI', ii: 'Imposto de Importação', pis: 'PIS', pis_st: 'PIS-ST', cofins: 'Cofins', cofins_st: 'Cofins-ST', is: 'Imposto Seletivo',
+  ibs_uf: 'IBS, parte do estado', ibs_municipio: 'IBS, parte do município', ibs: 'IBS, total', cbs: 'CBS',
 }

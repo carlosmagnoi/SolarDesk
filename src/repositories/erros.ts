@@ -28,6 +28,14 @@ export type MotivoRecusa =
   | 'ja_participa' | 'sem_proprietario' | 'nao_permitido' | 'arquivo_recusado' | 'logotipo_indisponivel'
   // Cadastros
   | 'cadastro_repetido' | 'registro_indisponivel'
+  // Importação de notas, com os mesmos códigos da API
+  | RecusaDaImportacao
+
+export const RECUSAS_DA_IMPORTACAO = [
+  'arquivo_grande', 'xml_invalido', 'xml_inseguro', 'nao_e_nfe', 'modelo_nao_aceito', 'versao_nao_aceita', 'nota_incompleta',
+  'chave_de_acesso_invalida', 'nota_nao_autorizada', 'nota_propria', 'fornecedor_ausente',
+] as const
+export type RecusaDaImportacao = (typeof RECUSAS_DA_IMPORTACAO)[number]
 
 export class ErroDeAcesso extends Error {
   readonly motivo: MotivoRecusa

@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 3.1, cadastro e gestão de obras.** É possível criar conta, cadastrar a empresa, convidar a equipe, manter os cadastros e acompanhar cada obra, do planejamento à conclusão. Compras, estoque, horas e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial. A auditoria completa de segurança está pendente e é obrigatória antes da comercialização.
+> **Fase atual: 4.1, importação de NF-e por XML.** É possível criar conta, cadastrar a empresa, convidar a equipe, manter os cadastros, acompanhar cada obra e guardar as notas de compra. Compras, estoque, horas e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. A nota importada é só o documento: não gera custo, conta a pagar nem estoque. Não há leitura de PDF, consulta à SEFAZ nem cálculo tributário oficial. A auditoria completa de segurança está pendente e é obrigatória antes da comercialização.
 
 ## Como executar
 
@@ -30,7 +30,7 @@ Abra <http://localhost:5173>.
 
 ### API em Python
 
-Opcional: hoje só o teste de conexão a usa. Execução, hospedagem e segurança em [BACKEND](docs/BACKEND.md).
+Necessária para importar notas fiscais; o restante funciona sem ela. Execução, hospedagem e segurança em [BACKEND](docs/BACKEND.md).
 
 ```bash
 cd backend && cp .env.example .env && uv sync
@@ -56,6 +56,7 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 - Cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo, com pesquisa, filtros, paginação, inativação e auditoria
 - Obras: cadastro com código automático, nove etapas, suspensão, cancelamento e arquivamento, em lista, cards ou Kanban, com filtros por cliente, período e situação
 - Página da obra em 11 áreas, com dados técnicos, equipe, histórico, contrato e execução do orçamento
+- Importação de NF-e por XML, com prévia, tributos, fornecedor, destinação, histórico e proteção contra duplicidade
 - Barra inferior com cinco opções no celular e menu por departamentos, expansível e recolhível, no computador
 - Dashboard do celular com o essencial primeiro, tabelas em cartões e filtros recolhidos
 - Dashboard executivo com 14 indicadores e oito gráficos interativos, cada um com tabela equivalente
@@ -65,16 +66,16 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
 - Diagnóstico da conexão com o Supabase e com a API
-- API em Python que confere sessão, empresa e permissões
+- API em Python que confere sessão, empresa e permissões e lê o XML das notas
 - Temas claro e escuro
 
 ## O que ainda não existe
 
-Orçamento por itens, datas planejadas por etapa, documentos da obra, lançamento de custos, compras, movimentação de estoque, folha de pagamento, envio de convite por e-mail, importação e leitura de arquivos, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
+Orçamento por itens, datas planejadas por etapa, documentos da obra, lançamento de custos, compras, movimentação de estoque, folha de pagamento, envio de convite por e-mail, leitura de PDF e foto de notas, consulta à SEFAZ, baixas financeiras, exportação de relatórios e regras tributárias. O plano está no [roadmap](docs/ROADMAP.md).
 
 ## Tecnologias
 
-React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3, Lucide React e cliente do Supabase. Testes com Vitest, Testing Library e axe. No backend, Python 3.13, FastAPI, Pydantic e Pytest.
+React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3, Lucide React e cliente do Supabase. Testes com Vitest, Testing Library e axe. No backend, Python 3.13, FastAPI, Pydantic, lxml e Pytest.
 
 ## Publicação no GitHub Pages
 
@@ -96,10 +97,10 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | --- | --- |
 | [PROJETO](docs/PROJETO.md) | Objetivo, módulos, escopo e glossário |
 | [ARQUITETURA](docs/ARQUITETURA.md) | Camadas, decisões e integração futura |
-| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-29 e fórmulas |
+| [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-32 e fórmulas |
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
 | [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, segurança, perfis e execução no Supabase |
-| [BACKEND](docs/BACKEND.md) | API em Python: segurança, execução, hospedagem e preparação fiscal |
+| [BACKEND](docs/BACKEND.md) | API em Python: segurança, execução, hospedagem e leitura de notas |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
 | [PWA](docs/PWA.md) | Avaliação para instalar no celular |
 | [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |

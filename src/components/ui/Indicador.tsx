@@ -30,7 +30,7 @@ export function Indicador({ rotulo, valor, apoio, para, tom = 'normal' }: Indica
   )
 }
 
-const COLUNAS: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' }
+const COLUNAS: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 6: 'lg:grid-cols-3' }
 
 /** Uma só superfície dividida por linhas finas, em vez de um cartão por número. */
 export function GrupoIndicadores({ titulo, children }: { titulo?: string; children: ReactNode }) {

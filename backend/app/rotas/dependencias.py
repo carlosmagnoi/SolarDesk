@@ -11,6 +11,7 @@ from app.modelos.acesso import Vinculo
 from app.nucleo.erros import NaoAutenticado
 from app.repositorios.contratos import Autenticador
 from app.servicos.acesso import ServicoAcesso
+from app.servicos.notas import ServicoNotas
 from app.validacoes.permissoes import Acao, Recurso
 from app.validacoes.token import Identidade
 
@@ -27,7 +28,13 @@ def obter_servico_acesso(request: Request) -> ServicoAcesso:
     return servico
 
 
+def obter_servico_notas(request: Request) -> ServicoNotas:
+    servico: ServicoNotas = request.app.state.servico_notas
+    return servico
+
+
 AcessoDep = Annotated[ServicoAcesso, Depends(obter_servico_acesso)]
+NotasDep = Annotated[ServicoNotas, Depends(obter_servico_notas)]
 
 
 async def pessoa_autenticada(

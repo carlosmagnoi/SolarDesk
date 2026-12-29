@@ -6,7 +6,7 @@ export function AvisoSemLancamentos() {
   if (useAmbiente().tipo === 'demo') return null
   return (
     <Aviso titulo="Ainda não há resultado para apurar">
-      Notas fiscais, custos e despesas ainda não são lançados no SolarDesk. Os valores abaixo estão zerados por falta de registros, e não porque as obras não deram lucro ou prejuízo.
+      Custos, receitas e despesas ainda não são lançados no SolarDesk, e as notas importadas são só documentos. Os valores abaixo estão zerados por falta de registros, e não porque as obras não deram lucro ou prejuízo.
     </Aviso>
   )
 }

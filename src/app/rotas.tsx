@@ -47,6 +47,8 @@ const fichas: { modulo: ModuloId; rota: string; Pagina: ComponentType }[] = [
   { modulo: 'estoque', rota: 'estoque/materiais', Pagina: lazy(() => import('@/pages/cadastros/Material')) },
   { modulo: 'configuracoes', rota: 'configuracoes/categorias', Pagina: lazy(() => import('@/pages/cadastros/Categoria')) },
 ]
+const ImportarNota = lazy(() => import('@/pages/ImportarNota'))
+const NotaImportada = lazy(() => import('@/pages/NotaImportada'))
 const Categorias = lazy(() => import('@/pages/cadastros/Categorias'))
 
 function Raiz() {
@@ -72,6 +74,8 @@ const rotasDosModulos = (extras: RouteObject[] = []): RouteObject[] => [
 /** Só em uma empresa real: a demonstração não grava nada. */
 const rotasDosCadastros: RouteObject[] = [
   { path: 'configuracoes/categorias', element: <RotaModulo modulo="configuracoes"><Categorias /></RotaModulo> },
+  { path: 'notas-fiscais/importar', element: <RotaModulo modulo="notas-fiscais"><ImportarNota /></RotaModulo> },
+  { path: 'notas-fiscais/:notaId', element: <RotaModulo modulo="notas-fiscais"><NotaImportada /></RotaModulo> },
   ...['obras/novo', 'obras/:obraId/editar'].map((path): RouteObject => (
     { path, element: <RotaModulo modulo="obras"><FormularioDeObra key={path} /></RotaModulo> }
   )),

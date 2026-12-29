@@ -96,6 +96,22 @@ Fica em `src/domain/types/obras.ts` e é lida só na página da obra. A lista e 
 
 A demonstração tem fichas e históricos fictícios, coerentes com contratos, orçamentos e status; `integridade.test.ts` confere.
 
+## Nota importada
+
+Fica em `src/domain/types/notas.ts`. É o documento de compra como está no XML, separado de `NotaFiscal`, que alimenta os cálculos da demonstração (RN-30). Nela, `null` é ausente e zero é zero informado (RN-31).
+
+| Tipo | Papel |
+| --- | --- |
+| `NotaFiscalLida`, `ParticipanteDaNota` | Identificação, emitente, destinatário, totais e avisos |
+| `ItemDaNotaFiscal` | Produto. Quantidade e unitário são texto decimal, para não perder casas |
+| `TributoDaNotaFiscal` | Tributo de um item ou do total, com base, alíquota e valor informados |
+| `PreviaDaNota` | O que foi lido, o fornecedor encontrado e se a nota já existe |
+| `ConfirmacaoDaNota`, `DestinoDaNota` | Decisão da pessoa: destinação, obra e categoria do fornecedor novo |
+| `NotaImportada`, `NotaNaLista` | Nota gravada, na página e na lista |
+| `TentativaDeImportacao` | Uma linha do histórico, inclusive de arquivos recusados |
+
+Existem só no banco: a demonstração não recebe arquivos. A futura distribuição de itens entre obras apontará para o item, que tem identidade própria.
+
 ## Entidade derivada: `LancamentoCusto`
 
 O razão de custos **não é digitado**: é consolidado por `consolidarCustos` a partir dos documentos de origem.
@@ -136,4 +152,4 @@ Existem só no banco: a demonstração não tem login, então não há dados fic
 
 ## Entidades previstas para fases futuras
 
-`Proposta`, `ArquivoFiscal`, `ParametroTributario`, `ContaBancaria`, `Inventario`.
+`Proposta`, `RateioDoItem`, `ParametroTributario`, `ContaBancaria`, `Inventario`.

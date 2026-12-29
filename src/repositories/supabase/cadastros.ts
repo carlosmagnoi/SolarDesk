@@ -4,8 +4,9 @@ import type {
 } from '@/domain/types'
 import type { GestaoCadastros, RepositorioCadastro } from '../contratos'
 import { ErroDeConexao } from '../erros'
-import { criarChamadas, RECUSAS, UUID } from './chamadas'
+import { comoTexto, criarChamadas, naPaginaExistente, RECUSAS, UUID } from './chamadas'
 import type { ClienteSupabase } from './cliente'
+import { criarNotasSupabase } from './notas'
 import { criarGestaoDeObras } from './obras'
 
 type Linha = Record<string, unknown>
@@ -65,12 +66,6 @@ const COLUNAS_REMUNERACAO: Record<keyof Remuneracao, string> = {
   encargos: 'encargos', beneficiosMensais: 'beneficios_mensais',
 }
 
-/** A página pedida começa depois do último registro. */
-const PAGINA_INEXISTENTE = 'HTTP 416'
-
-/** `%`, `_` e `\` têm sentido próprio no LIKE; `*` a API troca por `%`. */
-const comoTexto = (palavra: string) => `%${palavra.replace(/\*/g, '').replace(/[\\%_]/g, '\\$&')}%`
-
 const lerCampos = <F extends object, K extends keyof F>(linha: Linha, colunas: Record<keyof F, string>, campos: readonly K[]) =>
   Object.fromEntries(campos.map((campo) => [campo, linha[colunas[campo]] ?? ''])) as Pick<F, K>
 
@@ -88,28 +83,23 @@ export function criarGestaoSupabase(obterCliente: () => Promise<ClienteSupabase>
       Object.fromEntries(enviados.map((campo) => [colunas[campo], ficha[campo] === '' ? null : ficha[campo]]))
 
     const metodos: RepositorioCadastro<F, K> = {
-      async pagina(consulta) {
-        const { termo, filtros, ordem, crescente, pagina, porPagina } = consulta
+      pagina: (consulta) => naPaginaExistente(consulta.pagina, async (pagina) => {
+        const { termo, filtros, ordem, crescente, porPagina } = consulta
         const inicio = (pagina - 1) * porPagina
-        try {
-          const { linhas, total } = await executarContando<Linha>((cliente, sinal) => {
-            let pedido = cliente.from(tabela).select(selecao(lista), { count: 'exact' }).eq('empresa_id', empresaId)
-            if (consulta.situacao !== 'todos') pedido = pedido.eq(situacao, consulta.situacao === 'ativos')
-            for (const [campo, valor] of Object.entries(filtros)) {
-              const coluna: string | undefined = colunas[campo as keyof F]
-              if (valor && coluna) pedido = pedido.eq(coluna, valor)
-            }
-            for (const palavra of palavrasDaBusca(termo)) pedido = pedido.ilike('busca', comoTexto(palavra))
-            // Campo que não é da lista não ordena; o id desempata, para nenhum registro mudar de página.
-            const coluna = colunas[lista.find((campo) => campo === ordem) ?? lista[0]!]
-            return pedido.order(coluna, { ascending: crescente, nullsFirst: false }).order('id').range(inicio, inicio + porPagina - 1).abortSignal(sinal)
-          })
-          return { itens: linhas.map((linha) => registro(linha, lista)), total, pagina }
-        } catch (erro) {
-          if (pagina > 1 && erro instanceof ErroDeConexao && erro.detalhe?.startsWith(PAGINA_INEXISTENTE)) return metodos.pagina({ ...consulta, pagina: 1 })
-          throw erro
-        }
-      },
+        const { linhas, total } = await executarContando<Linha>((cliente, sinal) => {
+          let pedido = cliente.from(tabela).select(selecao(lista), { count: 'exact' }).eq('empresa_id', empresaId)
+          if (consulta.situacao !== 'todos') pedido = pedido.eq(situacao, consulta.situacao === 'ativos')
+          for (const [campo, valor] of Object.entries(filtros)) {
+            const coluna: string | undefined = colunas[campo as keyof F]
+            if (valor && coluna) pedido = pedido.eq(coluna, valor)
+          }
+          for (const palavra of palavrasDaBusca(termo)) pedido = pedido.ilike('busca', comoTexto(palavra))
+          // Campo que não é da lista não ordena; o id desempata, para nenhum registro mudar de página.
+          const coluna = colunas[lista.find((campo) => campo === ordem) ?? lista[0]!]
+          return pedido.order(coluna, { ascending: crescente, nullsFirst: false }).order('id').range(inicio, inicio + porPagina - 1).abortSignal(sinal)
+        })
+        return { itens: linhas.map((linha) => registro(linha, lista)), total, pagina }
+      }),
       async obter(id) {
         // Endereço digitado errado: o banco recusaria o pedido em vez de dizer que não existe.
         if (!UUID.test(id)) return null
@@ -141,6 +131,7 @@ export function criarGestaoSupabase(obterCliente: () => Promise<ClienteSupabase>
     categorias: { ...categorias.metodos, criar: (ficha, codigo) => categorias.incluir(ficha, { codigo }) },
 
     obras: criarGestaoDeObras(obterCliente, empresaId),
+    notas: criarNotasSupabase(obterCliente, empresaId),
 
     async interacoes(clienteId) {
       const linhas = await executar<(Omit<Interacao, 'ocorridoEm'> & { ocorrido_em: string })[]>((cliente, sinal) => cliente.from('interacoes_cliente')

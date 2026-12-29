@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.modelos.erros import CampoInvalido, CodigoErro, DetalheDoErro, RespostaDeErro
+from app.modelos.erros import CampoInvalido, CodigoErro, DetalheDoErro, MotivoDaRecusa, RespostaDeErro
 from app.nucleo.requisicao import id_da_requisicao
 
 registro = logging.getLogger("solardesk.erros")
@@ -60,9 +60,52 @@ class RespostaInesperada(ErroDaApi):
     mensagem = "O banco de dados respondeu de um jeito inesperado."
 
 
+class FornecedorAusente(ErroDaApi):
+    status = 422
+    codigo = "fornecedor_ausente"
+    mensagem = "O emitente ainda não está cadastrado como fornecedor. Confirme o cadastro para continuar."
+
+
+class RegistroIndisponivel(ErroDaApi):
+    status = 422
+    codigo = "registro_indisponivel"
+    mensagem = "Um dos registros escolhidos não existe nesta empresa."
+
+
+class DadosRecusados(ErroDaApi):
+    status = 422
+    codigo = "dados_recusados"
+    mensagem = "O banco de dados não aceitou algum valor. Nada foi gravado."
+
+
+_RECUSAS: dict[MotivoDaRecusa, str] = {
+    "arquivo_grande": "O arquivo passa do limite de 1 MB.",
+    "xml_invalido": "O arquivo não é um XML válido ou está corrompido.",
+    "xml_inseguro": "O arquivo contém instruções que uma NF-e não tem e foi recusado por segurança.",
+    "nao_e_nfe": "Este XML não é de uma NF-e.",
+    "modelo_nao_aceito": "Só a NF-e modelo 55 é aceita.",
+    "versao_nao_aceita": "Só o leiaute 4.00 da NF-e é aceito.",
+    "nota_incompleta": "Falta uma informação obrigatória, ou ela está fora do formato da NF-e.",
+    "chave_de_acesso_invalida": "A chave de acesso não confere com os dados da nota.",
+    "nota_nao_autorizada": "O protocolo no arquivo diz que a nota não foi autorizada.",
+    "nota_propria": "Esta nota foi emitida pela própria empresa. Só notas de compra são importadas.",
+}
+
+
+class NotaRecusada(ErroDaApi):
+    """O arquivo não pode virar uma nota. `campo` é o nome da tag, nunca o conteúdo dela."""
+
+    def __init__(self, motivo: MotivoDaRecusa, campo: str | None = None) -> None:
+        super().__init__(f"{motivo}: {campo}" if campo else motivo)
+        self.status = 413 if motivo == "arquivo_grande" else 422
+        self.codigo: CodigoErro = motivo
+        self.mensagem = _RECUSAS[motivo]
+
+
 _POR_STATUS: dict[int, tuple[CodigoErro, str]] = {
     404: ("nao_encontrado", "Endereço não encontrado."),
     405: ("metodo_nao_permitido", "Este endereço não aceita esta operação."),
+    413: ("arquivo_grande", _RECUSAS["arquivo_grande"]),
 }
 
 
