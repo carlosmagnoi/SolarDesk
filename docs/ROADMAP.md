@@ -92,8 +92,10 @@ Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKE
 - [x] Camada única de acesso à API no frontend e teste em Configurações
 - [x] Testes de login e isolamento com os serviços do Supabase em contêineres, também no GitHub Actions
 - [x] Imagem de contêiner e configuração do Render, no plano gratuito
-- [ ] Hospedar a API e definir `VITE_API_URL` ([passo a passo](./BACKEND.md#colocar-a-api-no-ar-render))
-- [ ] Testar a API com o projeto real do Supabase
+- [x] API hospedada no Render e ligada ao site por `VITE_API_URL`, em 29/12/2026 ([passo a passo](./BACKEND.md#colocar-a-api-no-ar-render))
+- [x] API publicada conferida: recusa de visitante e de token falso, CORS só para o site
+- [x] Sessão real aceita pela API, com "Conectado" em **Testar API**, informado pelo responsável em 29/12/2026
+- [ ] Isolamento conferido pela API publicada com duas contas reais (hoje só no Supabase local)
 
 As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com aprovação.
 
