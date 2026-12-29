@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 2.3, cadastros.** É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.4, refinamento de UX/UI e experiência Mobile First.** É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -45,12 +45,13 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 - Cadastro de empresas, logotipo, convites, equipe e oito perfis de acesso
 - Empresas isoladas no banco por Row Level Security, com seleção para quem participa de mais de uma
 - Cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo, com pesquisa, filtros, paginação, inativação e auditoria
-- Menu por departamentos com 14 módulos, recolhível e em gaveta no celular
+- Barra inferior com cinco opções no celular e menu por departamentos, expansível e recolhível, no computador
+- Dashboard do celular com o essencial primeiro, tabelas em cartões e filtros recolhidos
 - Dashboard executivo com 14 indicadores e oito gráficos interativos, cada um com tabela equivalente
 - Filtros por período (3, 6 ou 12 meses, ou um único mês) e por obra, guardados no endereço da página
 - Central de alertas com oito tipos de situação que pedem ação
 - Indicadores mês a mês e lucratividade por obra e por cliente
-- Obras como centro de custos, com previsto, comprometido e realizado
+- Obras como centro de custos, com ficha em abas: resumo, cronograma, custos, equipes, materiais e pós-obra
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
 - Diagnóstico da conexão com o Supabase
@@ -88,5 +89,6 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
 | [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, segurança, perfis e execução no Supabase |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
+| [PWA](docs/PWA.md) | Avaliação para instalar no celular |
 | [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |
 | [CLAUDE.md](CLAUDE.md) | Instruções permanentes de desenvolvimento |

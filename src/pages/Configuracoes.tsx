@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Abas } from '@/components/ui/Abas'
 import { Cartao } from '@/components/ui/Cartao'
 import { GrupoOpcoes } from '@/components/ui/GrupoOpcoes'
 import { LinkInterno } from '@/components/ui/LinkInterno'
@@ -8,6 +9,7 @@ import { useAmbiente } from '@/hooks/ambiente'
 import { usePermissao } from '@/hooks/permissao'
 import { useUsuario } from '@/hooks/sessao'
 import { type PreferenciaTema, useTema } from '@/hooks/tema'
+import { useSecao } from '@/hooks/useSecao'
 import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { DadosDaEmpresa } from '@/modules/configuracoes/DadosDaEmpresa'
@@ -33,7 +35,7 @@ function MinhaConta() {
     <Cartao titulo="Minha conta">
       {nome && <p className="font-medium break-words">{nome}</p>}
       <p className="break-all text-texto-suave">{email}</p>
-      <Link to="/auth/nova-senha" className="mt-3 inline-flex min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Trocar a senha</Link>
+      <Link to="/auth/nova-senha" className="mt-3 inline-flex min-h-11 md:min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Trocar a senha</Link>
     </Cartao>
   )
 }
@@ -43,41 +45,60 @@ export default function Configuracoes() {
   const ambiente = useAmbiente()
   const pode = usePermissao()
   const { preferencia, definir } = useTema()
+  const empresa = ambiente.tipo === 'empresa' ? ambiente : null
+  const direcao = empresa !== null && ehDirecao(empresa.vinculo.perfil)
+  const pedida = useSecao('secao', ['empresa', 'usuarios', 'preferencias'])
+  // A demonstração só tem preferências; a equipe é só da direção.
+  const secao = !empresa ? 'preferencias' : pedida === 'usuarios' && !direcao ? 'empresa' : pedida
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo
         modulo={modulo}
         acoes={ambiente.tipo === 'demo' ? <Selo tom="info">Em desenvolvimento: só o tema pode ser alterado</Selo> : <span />}
       />
-      {ambiente.tipo === 'empresa' && (
+      {empresa && (
+        <Abas
+          rotulo="Configurações"
+          abas={[
+            { rotulo: 'Dados da empresa', para: '/configuracoes', ativa: secao === 'empresa' },
+            ...(direcao ? [{ rotulo: 'Usuários e permissões', para: '/configuracoes?secao=usuarios', ativa: secao === 'usuarios' }] : []),
+            { rotulo: 'Preferências', para: '/configuracoes?secao=preferencias', ativa: secao === 'preferencias' },
+          ]}
+        />
+      )}
+      {empresa && secao === 'empresa' && (
         <>
-          <DadosDaEmpresa ambiente={ambiente} />
-          {ehDirecao(ambiente.vinculo.perfil) && <Equipe vinculo={ambiente.vinculo} />}
+          <DadosDaEmpresa ambiente={empresa} />
           {pode('ler', 'categorias_custo') && (
             <Cartao titulo="Categorias de custo" descricao="Custos diretos, indiretos e despesas, do jeito que a empresa os separa.">
-              <LinkInterno to="/configuracoes/categorias" className="inline-flex min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Abrir categorias de custo</LinkInterno>
+              <LinkInterno to="/configuracoes/categorias" className="inline-flex min-h-11 md:min-h-10 items-center font-medium text-acao underline-offset-4 hover:underline">Abrir categorias de custo</LinkInterno>
             </Cartao>
           )}
         </>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Cartao titulo="Tema" descricao="A escolha fica salva neste navegador.">
-          <div className="flex"><GrupoOpcoes legenda="Tema da interface" opcoes={TEMAS} valor={preferencia} aoMudar={definir} /></div>
-        </Cartao>
-        {ambiente.tipo === 'empresa' ? <MinhaConta /> : (
-          <Cartao titulo="Sobre esta demonstração">
-            <dl className="space-y-2">
-              {INFORMACOES.map(([rotulo, valor]) => (
-                <div key={rotulo} className="flex flex-wrap justify-between gap-x-6">
-                  <dt className="text-texto-suave">{rotulo}</dt>
-                  <dd>{valor}</dd>
-                </div>
-              ))}
-            </dl>
-          </Cartao>
-        )}
-      </div>
-      <DiagnosticoConexao />
+      {empresa && secao === 'usuarios' && <Equipe vinculo={empresa.vinculo} />}
+      {secao === 'preferencias' && (
+        <>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Cartao titulo="Tema" descricao="A escolha fica salva neste navegador.">
+              <div className="flex"><GrupoOpcoes legenda="Tema da interface" opcoes={TEMAS} valor={preferencia} aoMudar={definir} /></div>
+            </Cartao>
+            {ambiente.tipo === 'empresa' ? <MinhaConta /> : (
+              <Cartao titulo="Sobre esta demonstração">
+                <dl className="space-y-2">
+                  {INFORMACOES.map(([rotulo, valor]) => (
+                    <div key={rotulo} className="flex flex-wrap justify-between gap-x-6">
+                      <dt className="text-texto-suave">{rotulo}</dt>
+                      <dd>{valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Cartao>
+            )}
+          </div>
+          <DiagnosticoConexao />
+        </>
+      )}
       <ProximasEtapas modulo={modulo} />
     </div>
   )

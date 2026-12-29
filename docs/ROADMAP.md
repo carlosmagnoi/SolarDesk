@@ -49,6 +49,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Testes de fluxo e de isolamento em um Supabase local
 - [x] Arquivos SQL 5 e 6 e configuração da autenticação no projeto real ([passo a passo](./BANCO_DE_DADOS.md#configurar-a-autenticação))
 - [ ] Teste com duas contas reais no projeto do Supabase
+- [ ] Testes de acesso no projeto real, adiados em 23/12/2026: confirmação da conta usada na "Solar Desk Teste", sessão após recarregar, sair e recuperação de senha
 
 ## Fase 2.3 — Cadastros (aguardando aprovação)
 
@@ -63,6 +64,26 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 
 Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da auditoria na tela, envio do convite por e-mail e estornos, que dependem dos lançamentos financeiros. A formação de equipes começa na fase 3, com o apontamento de horas.
+
+## Fase 2.4 — Refinamento UX/UI e Mobile First (aguardando aprovação)
+
+Só experiência de uso: sem mudança no banco, nas regras de negócio, nas rotas ou nos perfis, e sem módulo operacional novo.
+
+- [x] Barra inferior no celular: Início, Obras, Notas, Financeiro e Mais
+- [x] Página Mais, por categorias e conforme o perfil
+- [x] Menu do computador em sete departamentos expansíveis, recolhível
+- [x] Dashboard do celular com o essencial primeiro e o restante sob demanda
+- [x] Ações rápidas, limitadas ao que já funciona (hoje, só "Novo cliente")
+- [x] Ficha da obra, Notas fiscais, Financeiro e Configurações divididos em abas com endereço próprio
+- [x] No celular, tabelas em cartões e filtros em painel expansível
+- [x] Ícones Lucide com traço único e alvos de toque de 44 px
+- [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
+- [x] [Avaliação para PWA](./PWA.md), sem implementação
+- [ ] Teste em aparelhos reais com Android e iOS
+
+## Próxima etapa — Módulos operacionais em Python
+
+As fases 3 a 6 serão retomadas com backend em Python, conforme definido pelo responsável. Ainda não há código Python neste repositório. Antes de começar é preciso decidir a arquitetura (ver "Decisões em aberto").
 
 ## Fase 3 — Operação da obra
 
@@ -104,4 +125,5 @@ Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da audito
 | Valores de mão de obra | Hoje só direção e financeiro veem (RN-23). Gestor de obras e contador precisam? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
+| Backend em Python | O que ele assume e o que continua no Supabase? Como recebe a sessão e respeita o isolamento por empresa (RN-18)? Onde fica hospedado? | Direção |
 | Hospedagem de produção | GitHub Pages serve só à demonstração. Qual será o ambiente final? | Direção |

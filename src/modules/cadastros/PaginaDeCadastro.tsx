@@ -20,7 +20,7 @@ export function PaginaDeCadastro({ modulo: id, recurso, rota, rotuloNovo, descri
   const pode = usePermissao()
   const modulo = moduloPorId(id)
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo modulo={modulo} descricao={descricao} acoes={pode('criar', recurso) ? <LinkNovo rota={rota}>{rotuloNovo}</LinkNovo> : <span />} />
       {children}
       <ProximasEtapas modulo={modulo} />

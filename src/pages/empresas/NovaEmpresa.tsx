@@ -18,8 +18,8 @@ export default function NovaEmpresa() {
     await navegar(`/empresa/${empresaId}`, { replace: true })
   }
   return (
-    <div className="space-y-6">
-      <Link to="/empresas" className="inline-flex min-h-10 items-center gap-2 text-texto-suave hover:text-texto">
+    <div className="space-y-4 md:space-y-6">
+      <Link to="/empresas" className="inline-flex min-h-11 md:min-h-10 items-center gap-2 text-texto-suave hover:text-texto">
         <ArrowLeft aria-hidden className="size-4" /> Suas empresas
       </Link>
       <CabecalhoPagina titulo="Cadastrar empresa" descricao="Você será o proprietário e poderá convidar a equipe em seguida. O logotipo é enviado depois, em Configurações." />

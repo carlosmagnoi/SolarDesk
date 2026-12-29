@@ -37,3 +37,22 @@ export function posicaoDoMaterial(
     ),
   }
 }
+
+export interface ConsumoDeMaterial {
+  materialId: string
+  quantidade: Milesimos
+  valor: Centavos
+}
+
+/** O que a obra consumiu de cada material: saídas menos devoluções, pelo custo de cada movimento (RN-03). */
+export function consumoDaObra(obraId: string, movimentos: MovimentoEstoque[]): ConsumoDeMaterial[] {
+  const daObra = movimentos.filter((movimento) => movimento.obraId === obraId && movimento.tipo !== 'entrada')
+  return [...new Set(daObra.map((movimento) => movimento.materialId))].map((materialId) => {
+    const doMaterial = daObra.filter((movimento) => movimento.materialId === materialId)
+    const saidas = doMaterial.filter((movimento) => movimento.tipo === 'saida_obra')
+    const devolucoes = doMaterial.filter((movimento) => movimento.tipo === 'devolucao_obra')
+    const quantidade = (itens: MovimentoEstoque[]) => itens.reduce((soma, item) => soma + item.quantidade, 0)
+    const valor = (itens: MovimentoEstoque[]) => somarPor(itens, (item) => valorDaQuantidade(item.quantidade, item.custoUnitario))
+    return { materialId, quantidade: milesimos(quantidade(saidas) - quantidade(devolucoes)), valor: subtrair(valor(saidas), valor(devolucoes)) }
+  })
+}

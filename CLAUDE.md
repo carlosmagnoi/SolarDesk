@@ -19,7 +19,7 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 
 ## Limites de escopo
 
-- Fase atual: **2.3 — cadastros** (clientes, fornecedores, mão de obra, materiais e categorias de custo; obras, compras, estoque, fiscal e financeiro somente leitura). Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Fase atual: **2.4 — refinamento UX/UI e Mobile First**: só experiência de uso, navegação e responsividade. Nada muda no banco nem nas regras. Funcionam os cadastros da fase 2.3; obras, compras, estoque, fiscal e financeiro seguem somente leitura. Depois vêm os módulos operacionais em Python. Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
 - Não crie novos cadastros, tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
@@ -37,7 +37,7 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 - TypeScript estrito, sem `any`. Sem `console.log`.
 - Nova regra ou fórmula: teste com o código RN e atualização de `REGRAS_DE_NEGOCIO.md` no mesmo commit.
 - Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
-- Novo módulo ou rota: registre em `src/modules/catalogo.ts`; menu (por departamento) e rotas derivam dele. Cadastro novo reutiliza `ListaDeCadastro` e `FichaDeCadastro`. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
+- Novo módulo ou rota: registre em `src/modules/catalogo.ts`, com `grupo` (menu do computador) e `area` (barra do celular); menus e rotas derivam dele. Módulo da área `mais` entra também em `pages/Mais.tsx`. Cadastro novo reutiliza `ListaDeCadastro` e `FichaDeCadastro`. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
 - Nova dependência só com justificativa em `ARQUITETURA.md`.
 
 ## Banco de dados
@@ -52,7 +52,10 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 - Tokens semânticos (`bg-superficie`, `text-texto-suave`), nunca hexadecimal em componente.
 - Reutilize `components/ui`. Toda página trata carregamento, erro e vazio.
 - Todo gráfico usa `CartaoGrafico`, com tabela equivalente.
-- Confira nos dois temas e em 375, 768 e 1440 px, por teclado também.
+- Mobile First: o essencial primeiro, o secundário em `Expansivel` ou `Abas`. A barra inferior tem exatamente cinco opções; não acrescente outra.
+- Largura de celular vem de `useCelular`. Use `Tabela` (vira cartões), `PainelFiltros` e alvos de toque de 44 px.
+- Ícones só de `lucide-react`, sem `strokeWidth` próprio nem emoji. Ação rápida só aparece se funciona e o perfil pode usar.
+- Confira nos dois temas e em 360, 390, 430, 768, 1024 e 1440 px, por teclado também.
 
 ## Tributos
 

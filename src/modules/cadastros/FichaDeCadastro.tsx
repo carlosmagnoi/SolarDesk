@@ -66,7 +66,7 @@ export function Formulario({ editavel, enviando, falha, rotulo, formulario, aoEn
       <fieldset disabled={!editavel} className="min-w-0 space-y-8">{children}</fieldset>
       <div className="mt-6 space-y-4 empty:hidden">
         <AvisoDeFalha falha={falha} titulo="Os dados não foram gravados" />
-        {editavel && <BotaoEnvio enviando={enviando}>{enviando ? 'Salvando…' : rotulo}</BotaoEnvio>}
+        {editavel && <BotaoEnvio enviando={enviando} className="max-sm:w-full">{enviando ? 'Salvando…' : rotulo}</BotaoEnvio>}
       </div>
     </form>
   )
@@ -112,13 +112,13 @@ export function FichaDeCadastro<F extends object>({
   const [estado, recarregar] = useRecarregavel(useCallback(async () => (registroId ? repositorio.obter(registroId) : null), [repositorio, registroId]))
 
   const voltar = (
-    <LinkInterno to={rotaDaLista} className="inline-flex min-h-10 items-center gap-2 font-medium text-acao underline-offset-4 hover:underline">
+    <LinkInterno to={rotaDaLista} className="inline-flex min-h-11 md:min-h-10 items-center gap-2 font-medium text-acao underline-offset-4 hover:underline">
       <ArrowLeft aria-hidden className="size-4" />{tituloDaLista}
     </LinkInterno>
   )
   if (!pode(registroId ? 'ler' : 'criar', recurso)) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         {voltar}
         <CabecalhoPagina titulo={registroId ? tituloDaLista : rotuloNovo} descricao="Este cadastro não faz parte do seu perfil nesta empresa." />
         <Cartao><EstadoVazio titulo="Sem acesso">Quem administra a empresa pode alterar o seu perfil em Configurações.</EstadoVazio></Cartao>
@@ -132,7 +132,7 @@ export function FichaDeCadastro<F extends object>({
       await navegar(endereco(`${rota}/${id}`), { replace: true, state: { criado: true } })
     }
     return (
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         {voltar}
         <CabecalhoPagina titulo={rotuloNovo} descricao={descricaoNovo} />
         <Cartao><Campos inicial={vazia} existente={false} editavel aoSalvar={criar} /></Cartao>
@@ -146,7 +146,7 @@ export function FichaDeCadastro<F extends object>({
     recarregar()
   }
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {voltar}
       <Consulta estado={estado}>
         {(registro) => !registro ? (

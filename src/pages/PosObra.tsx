@@ -1,6 +1,7 @@
 import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { Coluna } from '@/components/ui/Tabela'
 import { formatarData, formatarMoeda } from '@/lib/formatar'
+import { AbasDeObras } from '@/modules/obras/AbasDeObras'
 import { PaginaConsulta } from '@/modules/PaginaConsulta'
 import { STATUS_CHAMADO, TIPO_CHAMADO } from '@/modules/rotulos'
 import { SeloStatus } from '@/modules/SeloStatus'
@@ -22,6 +23,7 @@ export default function PosObra() {
   return (
     <PaginaConsulta
       modulo="pos-obra" buscar={buscar} tituloTabela="Chamados" colunas={colunas} chave={(linha) => linha.chamado.id}
+      abas={<AbasDeObras atual="pos-obra" />}
       indicadores={(dados) => [
         { rotulo: 'Custo de pós-obra', valor: formatarMoeda(dados.custo), apoio: 'Lançado nas obras originais' },
         { rotulo: 'Chamados em aberto', valor: String(dados.abertos), apoio: `de ${dados.linhas.length} registrados` },

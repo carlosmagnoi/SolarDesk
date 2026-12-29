@@ -17,7 +17,7 @@ export function Botao({
     <button
       type={type}
       className={classes(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex min-h-11 md:min-h-10 items-center justify-center gap-2 rounded-lg px-3 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
         VARIANTES[variante],
         className,
       )}

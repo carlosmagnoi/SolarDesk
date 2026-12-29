@@ -92,6 +92,17 @@
 }
 
 @layer base {
+  /* O item com foco não fica escondido atrás do cabeçalho nem da barra inferior. */
+  html {
+    scroll-padding-top: 5rem;
+    @apply max-md:scroll-pb-24;
+  }
+
+  /* Traço único em toda a interface. */
+  .lucide {
+    stroke-width: 1.75;
+  }
+
   body {
     @apply bg-fundo text-texto text-sm antialiased;
   }
@@ -128,4 +139,17 @@
 
 .recharts-surface:focus-visible {
   outline-offset: -2px;
+}
+
+/* Com um campo de texto em foco, o teclado virtual ocupa o lugar da barra. */
+body:has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='file']):focus) .barra-inferior {
+  display: none;
+}
+
+@utility sem-barra-de-rolagem {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

@@ -59,7 +59,7 @@ export function DetalheDocumento({ documento }: { documento: DocumentoFiscal }) 
         </span>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         {nota.observacaoValidacao && <p className="rounded-lg bg-superficie-2 px-3 py-2">{nota.observacaoValidacao}</p>}
         <div className="grid gap-6 sm:grid-cols-2">
           <Dados

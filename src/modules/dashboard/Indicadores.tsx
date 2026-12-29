@@ -15,11 +15,11 @@ export function Indicadores({ painel }: { painel: Painel }) {
         <Indicador rotulo="Faturamento bruto" valor={moeda(resultado.faturamentoBruto)} apoio={`${moeda(painel.recebimentos)} recebidos no período`} para="/notas-fiscais" />
         <Indicador rotulo="Receita líquida" valor={moeda(resultado.receitaLiquida)} apoio={`${moeda(resultado.tributosSobreReceita)} de impostos destacados`} para="/relatorios" />
         <Indicador rotulo="Custos diretos" valor={moeda(resultado.custosDiretos)} apoio={`${formatarPercentual(painel.custosDiretosSobreReceita)} da receita líquida`} para="/obras" />
-        <Indicador rotulo="Despesas operacionais" valor={obra ? AUSENTE : moeda(resultado.despesasOperacionais)} apoio={obra ? DA_EMPRESA : 'Sem vínculo com obra'} para="/financeiro" />
+        <Indicador rotulo="Despesas operacionais" valor={obra ? AUSENTE : moeda(resultado.despesasOperacionais)} apoio={obra ? DA_EMPRESA : 'Sem vínculo com obra'} para="/financeiro?secao=resultado" />
       </GrupoIndicadores>
 
       <GrupoIndicadores titulo="Contas e impostos">
-        <Indicador rotulo="Contas a receber" valor={moeda(contasAReceber.total)} apoio={`${moeda(contasAReceber.vencido)} em atraso ${posicao}`} para="/financeiro" />
+        <Indicador rotulo="Contas a receber" valor={moeda(contasAReceber.total)} apoio={`${moeda(contasAReceber.vencido)} em atraso ${posicao}`} para="/financeiro?secao=receber" />
         <Indicador
           rotulo="Contas a pagar" valor={moeda(contasAPagar.total)} para="/financeiro"
           apoio={obra ? `Sem folha e tributos, ${posicao}` : `${moeda(contasAPagar.vencido)} em atraso ${posicao}`}
@@ -47,5 +47,22 @@ export function Indicadores({ painel }: { painel: Painel }) {
         </GrupoIndicadores>
       )}
     </>
+  )
+}
+
+/** O essencial do celular, logo abaixo do resultado. Tocar em um número abre o detalhe dele. */
+export function IndicadoresEssenciais({ painel }: { painel: Painel }) {
+  const { resultado, filtro: { obra } } = painel
+  const detalhe = obra ? `/obras/${obra.obra.id}` : '/financeiro?secao=resultado'
+  return (
+    <GrupoIndicadores>
+      <Indicador rotulo="Receitas" valor={moeda(resultado.receitaLiquida)} apoio="Líquidas de impostos da nota" para={detalhe} />
+      <Indicador rotulo="Custos totais" valor={moeda(resultado.custosTotais)} apoio={obra ? 'Diretos e pós-obra' : 'Diretos, pós-obra e despesas'} para={obra ? `${detalhe}?aba=custos` : detalhe} />
+      {obra ? (
+        <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e comprometido sobre o previsto" para={`${detalhe}?aba=custos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'} />
+      ) : (
+        <Indicador rotulo="Obras em andamento" valor={String(painel.obrasEmAndamento)} apoio={painel.obrasAcimaDoOrcamento > 0 ? `${painel.obrasAcimaDoOrcamento} de ${painel.obras.length} ativas no período acima do orçamento` : 'Nenhuma acima do orçamento'} para="/obras" />
+      )}
+    </GrupoIndicadores>
   )
 }

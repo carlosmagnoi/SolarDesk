@@ -6,7 +6,7 @@ import { diasEntre } from './datas'
 import { negar } from './dinheiro'
 import { estoqueBaixo, posicaoDoMaterial } from './estoque'
 import { saldoEmAberto, situacaoDoTitulo } from './financeiro'
-import { notaValida } from './notas'
+import { aguardaConferencia } from './notas'
 import type { ResultadoDaObra } from './resultado'
 
 /** Antecedência dos alertas (RN-16). Serão configuráveis por empresa. */
@@ -80,7 +80,7 @@ export function identificarAlertas(fontes: FontesDeAlerta, referencia: DataISO):
   }
 
   for (const nota of fontes.notas) {
-    if (!notaValida(nota) || nota.statusValidacao === 'validada') continue
+    if (!aguardaConferencia(nota)) continue
     alertas.push({
       tipo: 'nota_em_conferencia', registroId: nota.id,
       gravidade: nota.statusValidacao === 'divergente' ? 'critico' : 'atencao', valor: nota.valorTotal, data: nota.emissao,
