@@ -99,6 +99,10 @@ describe('RN-26 e RN-27: andamento', () => {
     expect(await obra()).toMatchObject({ etapa: 'projeto', status: 'suspensa' })
     await clicar('Retomar obra')
     await screen.findByRole('button', { name: 'Avançar para Homologação' }, ESPERA)
+    expect(screen.getByText('Obra retomada em Projeto e engenharia')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Cronograma' }))
+    expect(screen.queryByText('Obra retomada em Projeto e engenharia')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Visão geral' }))
 
     await clicar('Cancelar obra')
     await preencher({ Motivo: 'Desistência' })

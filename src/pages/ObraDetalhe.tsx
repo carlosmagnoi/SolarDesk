@@ -62,6 +62,12 @@ export default function ObraDetalhe() {
   const demo = ambiente.tipo === 'demo'
   const secoes = SECOES.filter(({ recurso }) => demo || !recurso || pode('ler', recurso))
   const secao = useSecao('aba', secoes.map(({ id }) => id) as [string, ...string[]])
+  // O aviso é da ação feita nesta área: ao abrir outra, já foi lido.
+  const [areaDoAviso, setAreaDoAviso] = useState(secao)
+  if (areaDoAviso !== secao) {
+    setAreaDoAviso(secao)
+    setMensagem(null)
+  }
   const { Conteudo } = secoes.find(({ id }) => id === secao) ?? SECOES[0]
   const editavel = pode('atualizar', 'obras')
   const temDashboard = demo || modulosDoPerfil(ambiente.vinculo.perfil).some(({ id }) => id === 'dashboard')
