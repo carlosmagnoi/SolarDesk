@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 2.4, refinamento de UX/UI e experiência Mobile First.** É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
+> **Fase atual: 2.5, fundação do backend em Python.** A API está pronta e testada, mas ainda não hospedada, e nenhuma tela depende dela. É possível criar conta, cadastrar a empresa, convidar a equipe e manter clientes, fornecedores, mão de obra, materiais e categorias de custo. Obras, compras, estoque e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. Não há leitura de notas fiscais nem cálculo tributário oficial.
 
 ## Como executar
 
@@ -27,6 +27,15 @@ Abra <http://localhost:5173>.
 | `npm run preview` | Serve o build localmente |
 | `npm run verify` | Lint, tipos, testes e build |
 | `npm run diagnostico` | Testa a conexão real com o Supabase |
+
+### API em Python
+
+Opcional: hoje só o teste de conexão a usa. Execução, hospedagem e segurança em [BACKEND](docs/BACKEND.md).
+
+```bash
+cd backend && cp .env.example .env && uv sync
+uv run uvicorn app.principal:criar_app --factory --reload
+```
 
 ### Supabase
 
@@ -54,7 +63,8 @@ Na interface, use **Configurações → Testar conexão**. No GitHub, as mesmas 
 - Obras como centro de custos, com ficha em abas: resumo, cronograma, custos, equipes, materiais e pós-obra
 - Consulta de clientes, contratos, estoque, compras, mão de obra, títulos, tributos e pós-obra
 - Central fiscal: estrutura visual, histórico filtrável, produtos, tributos e vínculo com obras
-- Diagnóstico da conexão com o Supabase
+- Diagnóstico da conexão com o Supabase e com a API
+- API em Python que confere sessão, empresa e permissões, pronta para hospedar
 - Temas claro e escuro
 
 ## O que ainda não existe
@@ -63,7 +73,7 @@ Abertura de obras, orçamento, compras, movimentação de estoque, folha de paga
 
 ## Tecnologias
 
-React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3, Lucide React e cliente do Supabase. Testes com Vitest, Testing Library e axe.
+React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Recharts 3, Lucide React e cliente do Supabase. Testes com Vitest, Testing Library e axe. No backend, Python 3.13, FastAPI, Pydantic e Pytest.
 
 ## Publicação no GitHub Pages
 
@@ -88,6 +98,7 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | [REGRAS_DE_NEGOCIO](docs/REGRAS_DE_NEGOCIO.md) | Regras RN-01 a RN-25 e fórmulas |
 | [MODELO_DE_DADOS](docs/MODELO_DE_DADOS.md) | Entidades e integridade |
 | [BANCO_DE_DADOS](docs/BANCO_DE_DADOS.md) | Tabelas, segurança, perfis e execução no Supabase |
+| [BACKEND](docs/BACKEND.md) | API em Python: segurança, execução, hospedagem e preparação fiscal |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
 | [PWA](docs/PWA.md) | Avaliação para instalar no celular |
 | [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |

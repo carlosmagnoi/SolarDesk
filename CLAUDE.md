@@ -4,7 +4,7 @@ SaaS de gestão para integradoras de energia solar. A **obra é o centro de cust
 
 ## Antes de alterar
 
-Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/BANCO_DE_DADOS.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
+Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/BANCO_DE_DADOS.md`, `docs/BACKEND.md` (API em Python), `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
 
 ## Comandos
 
@@ -15,11 +15,15 @@ npm run verify     # lint + typecheck + testes + build; obrigatório antes de co
 npx vitest run src/domain/calculations   # só uma pasta
 npx vitest run supabase   # migrations e RLS, em PostgreSQL em memória
 npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
+
+# Em backend/, obrigatório ao mexer nele, nas migrations ou em contratos/
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+uv run pytest -m integracao   # login e RLS com o Supabase em contêineres; exige Docker
 ```
 
 ## Limites de escopo
 
-- Fase atual: **2.4 — refinamento UX/UI e Mobile First**: só experiência de uso, navegação e responsividade. Nada muda no banco nem nas regras. Funcionam os cadastros da fase 2.3; obras, compras, estoque, fiscal e financeiro seguem somente leitura. Depois vêm os módulos operacionais em Python. Não avance de fase nem implemente módulos operacionais sem aprovação explícita.
+- Fase atual: **2.5 — fundação do backend em Python**: API, segurança e preparação, sem módulo de negócio e sem mudança no banco. Funcionam os cadastros da fase 2.3, direto no Supabase; obras, compras, estoque, fiscal e financeiro seguem somente leitura. Não avance de fase, não comece o leitor de notas fiscais nem implemente módulos operacionais sem aprovação explícita.
 - Não crie novos cadastros, tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
@@ -39,6 +43,15 @@ npm run diagnostico   # conexão real com o Supabase; usa a rede e .env.local
 - Nova entidade: tipo, contrato de repositório, dados demonstrativos, teste de integridade e `MODELO_DE_DADOS.md`.
 - Novo módulo ou rota: registre em `src/modules/catalogo.ts`, com `grupo` (menu do computador) e `area` (barra do celular); menus e rotas derivam dele. Módulo da área `mais` entra também em `pages/Mais.tsx`. Cadastro novo reutiliza `ListaDeCadastro` e `FichaDeCadastro`. Módulo sem operação usa `CabecalhoModulo` e `ProximasEtapas`.
 - Nova dependência só com justificativa em `ARQUITETURA.md`.
+
+## Backend em Python
+
+- Camadas: `rotas → servicos → repositorios (contrato)`; `calculos` e `validacoes` são puros. Regras para rotas novas em `docs/BACKEND.md`.
+- Consulta ao Supabase sempre com o token da pessoa e a chave publicável. Nunca chave privilegiada, nem para contornar um erro.
+- Rota de empresa declara `exigir_permissao(recurso, ação)`. A matriz de `validacoes/permissoes.py` muda junto com a migration.
+- Dinheiro entra e sai em centavos `int`; a conta usa `Decimal` em `calculos/dinheiro.py`. Conta que exista nos dois lados tem casos em `contratos/`.
+- Log nunca recebe token, dado pessoal, parâmetro ou corpo do pedido.
+- No frontend, a API só é chamada por `repositories/api`. Não migre para ela o que já funciona direto no Supabase.
 
 ## Banco de dados
 
