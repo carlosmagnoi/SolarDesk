@@ -11,7 +11,7 @@ interface Acao {
 }
 
 const ACOES: Acao[] = [
-  { titulo: 'Nova obra', icone: HardHat, destino: null },
+  { titulo: 'Nova obra', icone: HardHat, destino: { rota: '/obras/novo', recurso: 'obras' } },
   { titulo: 'Importar nota fiscal', icone: ScanLine, destino: null },
   { titulo: 'Lançar custo', icone: ReceiptText, destino: null },
   { titulo: 'Novo cliente', icone: UserPlus, destino: { rota: '/clientes/novo', recurso: 'clientes' } },

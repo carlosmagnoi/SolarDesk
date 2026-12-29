@@ -30,6 +30,12 @@ export function criarServicoCadastros(gestao: GestaoCadastros, leitura: Reposito
     async opcoesDeFornecedor(): Promise<Registro<{ nome: string }>[]> {
       return (await gestao.fornecedores.pagina({ ...TODOS, situacao: 'ativos', porPagina: 1000 })).itens
     },
+    /** Clientes e pessoas para o formulário da obra. Traz os inativos, para a ficha antiga continuar mostrando quem foi escolhido. */
+    async opcoesDeObra() {
+      const todos: ConsultaCadastro = { ...TODOS, porPagina: 1000 }
+      const [clientes, pessoas] = await Promise.all([gestao.clientes.pagina(todos), gestao.funcionarios.pagina(todos)])
+      return { clientes: clientes.itens, pessoas: pessoas.itens }
+    },
     /** Quais cadastros já começaram, para os primeiros passos. */
     async iniciados() {
       const total = async ({ pagina }: { pagina: (consulta: ConsultaCadastro) => Promise<{ total: number }> }) => (await pagina(TODOS)).total > 0

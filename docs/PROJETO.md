@@ -49,11 +49,11 @@ As rotas valem dentro de cada ambiente: `/demo` para a demonstração e `/empres
 | Financeiro | Lucratividade | `/lucratividade` | Financeiro | Quais obras e clientes dão lucro? |
 | Configurações | Configurações | `/configuracoes` | Mais | Como o sistema se comporta? |
 
-## Escopo das fases 1 a 2.5 (atual)
+## Escopo das fases 1 a 3.1 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo. A fase 2.4 reorganizou a navegação e adaptou as telas ao celular, sem acrescentar operações. A fase 2.5 criou a fundação da API em Python, que ainda não atende a nenhum módulo.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo. A fase 2.4 reorganizou a navegação e adaptou as telas ao celular, sem acrescentar operações. A fase 2.5 criou a fundação da API em Python, que ainda não atende a nenhum módulo. A fase 3.1 trouxe o cadastro e a gestão de obras.
 
-Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, folha de pagamento, abertura de obras e demais registros operacionais, e qualquer cálculo de tributo com valor legal.
+Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, folha de pagamento, orçamento por itens, compras, horas e demais lançamentos, e qualquer cálculo de tributo com valor legal.
 
 As próximas fases estão em [ROADMAP.md](./ROADMAP.md).
 

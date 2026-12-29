@@ -2,7 +2,7 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, com as conferências em `OK`. Não os execute de novo nesse projeto.
+> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, com as conferências em `OK`. Não os execute de novo nesse projeto. **O arquivo 8 ainda precisa ser executado, antes de publicar a versão do site com a gestão de obras.**
 
 ## Como executar no Supabase
 
@@ -20,9 +20,10 @@ Nenhum script apaga tabelas ou registros. Cada migration é uma transação: se 
    | 5 | `20261223200000_autenticacao_e_empresas.sql` | Dados cadastrais da empresa, cadastro pela própria pessoa, convites |
    | 6 | `20261223200100_logotipos.sql` | Espaço privado para logotipos. Sem ele, só o envio do logotipo não funciona |
    | 7 | `20261223210000_cadastros_fundamentais.sql` | Campos novos dos cadastros, histórico de clientes, valores de mão de obra, códigos nos fornecedores, 15 categorias |
+   | 8 | `20261229180000_gestao_de_obras.sql` | Código automático, etapas, situação, dados técnicos, equipe, valores e histórico das obras |
 
-   O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS. No arquivo 7, o aviso de operação destrutiva se deve a comandos `drop`: eles trocam listas de valores aceitos e refazem a coluna `natureza`, que é calculada. Nenhum dado digitado se perde.
-3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas) e `supabase/verificacao/conferir_cadastros.sql` (sete linhas). Eles só leem, e todas as linhas devem dizer `OK`.
+   O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS. No arquivo 7, o aviso de operação destrutiva se deve a comandos `drop`: eles trocam listas de valores aceitos e refazem a coluna `natureza`, que é calculada. Nenhum dado digitado se perde. No arquivo 8, o motivo é um `drop constraint`, que amplia a lista de status aceitos.
+3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas), `supabase/verificacao/conferir_cadastros.sql` (sete linhas) e `supabase/verificacao/conferir_obras.sql` (oito linhas). Eles só leem, e todas as linhas devem dizer `OK`.
 4. **Confira os esquemas expostos.** Nas configurações da **Data API**, deixe `public` e nunca acrescente `privado`.
 5. **Confira o acesso sem login.** Execute `npm run diagnostico`, ou veja a tarefa "Conexão com o Supabase" no GitHub Actions.
 
@@ -68,6 +69,12 @@ Os dois caminhos criam a empresa, o vínculo de proprietário e onze categorias 
 - **Custo da hora:** passa de `funcionarios.custo_hora` para `remuneracoes.valor_hora`, e a API deixa de alcançar a coluna antiga.
 - **Materiais:** as quatro classificações antigas viram as novas; `eletrico` vira `diversos`.
 
+### O que o arquivo 8 faz com o que já existe
+
+- **Site publicado:** a versão anterior continua funcionando depois dele. A nova **não funciona sem ele**: o dashboard e as obras da empresa dariam erro.
+- **Obras que já existam:** mantêm o código e recebem a etapa mais próxima do status antigo. "Em andamento" vira "Em instalação".
+- **`status`** passa a ser calculado por gatilho; `codigo`, gerado na criação. A API deixa de aceitar os dois.
+
 ## Modelo
 
 ```mermaid
@@ -88,6 +95,10 @@ erDiagram
   funcionarios ||--o| remuneracoes : "mesma empresa"
   materiais ||--o{ materiais_fornecedores : "mesma empresa"
   fornecedores ||--o{ materiais_fornecedores : "mesma empresa"
+  obras ||--o{ obras_equipe : "mesma empresa"
+  funcionarios ||--o{ obras_equipe : "mesma empresa"
+  obras ||--o| obras_valores : "mesma empresa"
+  obras ||--o{ obras_historico : "mesma empresa"
   membros_empresa |o--o| funcionarios : "mesma empresa"
 ```
 
@@ -99,7 +110,10 @@ erDiagram
 | invitations | `convites` | empresa_id, email, perfil, expira_em, aceito_em |
 | customers | `clientes` | tipo, nome, nome_fantasia, documento, email, telefone, whatsapp, cep, endereco, cidade, uf, observacoes, ativo |
 | suppliers | `fornecedores` | nome, nome_fantasia, documento, inscricao_estadual, segmento, contato, email, telefone, whatsapp, cep, endereco, cidade, uf, condicoes_pagamento, observacoes, ativo |
-| projects | `obras` | codigo, nome, cliente_id, status, potencia_wp, cidade, uf, datas |
+| projects | `obras` | codigo, nome, cliente_id, etapa, situacao, motivo_situacao, status (derivado), arquivada, cep, endereco, cidade, uf, responsavel_tecnico_id, responsavel_comercial_id, potencia_wp, quantidade_modulos, modelo_inversor, quantidade_inversores, tipo_estrutura, tipo_telhado, datas, observacoes |
+| equipe da obra | `obras_equipe` | obra_id, funcionario_id |
+| valores da obra | `obras_valores` | obra_id, valor_contrato, custo_estimado |
+| histórico da obra | `obras_historico` | obra_id, evento, de, para, motivo, autor |
 | products | `materiais` | codigo, descricao, classificacao, fabricante, modelo, unidade, ncm, especificacoes, estoque_minimo, ativo |
 | employees | `funcionarios` | usuario_id, nome, tipo_contratacao, funcao, especialidade, telefone, whatsapp, email, observacoes, ativo |
 | cost_categories | `categorias_custo` | codigo, nome, grupo, natureza (derivada), classificacao, ativa |
@@ -140,6 +154,8 @@ As funções de `public` só repassam a chamada às de `privado`, que identifica
 
 Ninguém inclui membros diretamente: a API não tem permissão de `INSERT` em `empresas` nem em `membros_empresa`.
 
+`salvar_obra` é diferente: grava obra, equipe e valores em uma só transação, **com a permissão de quem chama** (`security invoker`). O RLS e as permissões por coluna valem dentro dela.
+
 ### Logotipos
 
 Ficam no espaço privado `logotipos`, em `<empresa>/logotipo`: PNG, JPEG ou WebP de até 1 MB. Quem participa da empresa lê, e a direção troca. A tela usa endereços temporários de uma hora.
@@ -171,9 +187,18 @@ Tabelas ligadas aos cadastros:
 | Instalador | — | — | — |
 | Contador | — | — | L |
 
+Tabelas ligadas à obra. O histórico é lido por quem lê a obra e gravado só por gatilho:
+
+| Perfil | Equipe | Valores (RN-28) |
+| --- | --- | --- |
+| Proprietário, administrador e gestor de obras | LCE | LCA |
+| Financeiro e contador | L | L |
+| Comercial | — | L |
+| Almoxarife e instalador | — | — |
+
 ¹ Exceto vínculos de proprietário e administrador, que só o proprietário gerencia. ² Vê só o próprio vínculo. Ninguém altera ou remove o próprio. ³ A entrada é só por convite; a direção cria e cancela convites, com o mesmo limite da nota ¹.
 
-O RLS protege linhas, e não colunas. Por isso os valores ficam em tabela própria: quem lê funcionários não vê quanto ganham (RN-23). Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
+O RLS protege linhas, e não colunas. Por isso os valores ficam em tabela própria: quem lê funcionários não vê quanto ganham (RN-23), e quem lê a obra pode não ver o contrato (RN-28). Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
 
 ### Auditoria
 
@@ -187,6 +212,8 @@ Os módulos futuros se ligam à obra sem mudar o que existe. Cada tabela terá `
 
 | Integração | Tabelas previstas | Ligação |
 | --- | --- | --- |
+| Orçamento por itens | `itens_orcamento` | obra, categoria; substitui o custo estimado (RN-29) |
+| Documentos da obra | `documentos` e arquivos privados | obra |
 | Receitas e contratos | `contratos`, `notas_fiscais` de saída | obra, cliente |
 | Notas fiscais XML | `notas_fiscais`, itens, `rateios` | fornecedor por documento; rateio por obra (RN-04) |
 | Compras | `pedidos_compra` | obra, fornecedor, categoria (RN-02) |
@@ -225,4 +252,4 @@ Material ou fornecedor não encontrado será uma sugestão a conferir, nunca um 
 
 `npm test` aplica as migrations em um PostgreSQL em memória (PGlite) e verifica integridade, isolamento, visitante sem login, os cruzamentos de perfil e cadastro nas quatro operações, elevação de privilégios e auditoria.
 
-O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma tabela, não executa as funções e que o esquema `privado` não está exposto. Na fase 2.3, os cadastros também foram testados assim, pela API e pelo navegador. O arquivo 7 é testado ainda sobre um banco que já tem registros. Na fase 2.2, o fluxo completo e o isolamento entre duas empresas foram testados com os serviços do Supabase (banco, autenticação, API e arquivos) executados localmente, com dados fictícios. No projeto real, o teste com duas contas fica para depois da configuração.
+O que o PGlite não cobre são os serviços do Supabase em volta do banco: login real, Data API e configurações do projeto. `npm run diagnostico` confirma no projeto real que um visitante não lê nenhuma tabela, não executa as funções e que o esquema `privado` não está exposto. Na fase 3.1, a gestão de obras foi testada pelo navegador nos contêineres de `backend/tests/integracao`, com duas empresas e um instalador. Na fase 2.3, os cadastros também foram testados assim, pela API e pelo navegador. O arquivo 7 é testado ainda sobre um banco que já tem registros. Na fase 2.2, o fluxo completo e o isolamento entre duas empresas foram testados com os serviços do Supabase (banco, autenticação, API e arquivos) executados localmente, com dados fictícios. No projeto real, o teste com duas contas fica para depois da configuração.

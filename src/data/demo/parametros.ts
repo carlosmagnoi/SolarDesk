@@ -1,5 +1,5 @@
 import { centavos, milesimos, pontosBase } from '@/domain/calculations/dinheiro'
-import type { CategoriaDeCusto, CategoriaDespesa, Cliente, Equipe, Fornecedor, Funcionario, Material, Obra } from '@/domain/types'
+import type { CategoriaDeCusto, CategoriaDespesa, Cliente, Equipe, EtapaObra, Fornecedor, Funcionario, Material, Obra } from '@/domain/types'
 
 /**
  * Premissas do conjunto demonstrativo. Tudo aqui é fictício.
@@ -167,6 +167,9 @@ export const premissasObras: PremissaObra[] = [
   obra(15, 'Condomínio Mirante — bloco B', 'cli-07', 'eq-01', 56, 332, '2026-11-09', 7, 'em_andamento'),
   obra(16, 'Cooperativa Vale Verde — sede', 'cli-09', 'eq-02', 100, 323, '2027-01-11', 8, 'planejada'),
 ]
+
+/** Etapa das obras que ainda não terminaram. */
+export const ETAPA_DA_OBRA: Record<number, EtapaObra> = { 13: 'em_instalacao', 14: 'comissionamento', 15: 'em_instalacao', 16: 'planejamento' }
 
 /** Prazos fictícios, em meses a partir da conclusão. */
 export const MESES_DE_GARANTIA = { instalacao: 12, inversor: 60 } as const

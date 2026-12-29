@@ -63,7 +63,7 @@ As fronteiras mais importantes são verificadas pelo ESLint (`no-restricted-impo
 
 `Repositorios` (`src/repositories/contratos.ts`) é a única porta de entrada de dados. Para ligar um novo módulo ao banco:
 
-1. Trocar a lista vazia em `src/repositories/supabase/empresa.ts`. Os seis cadastros de `RepositoriosCadastro` já são lidos do banco.
+1. Trocar a lista vazia em `src/repositories/supabase/empresa.ts`. Os cadastros e as obras de `RepositoriosCadastro` já são lidos do banco.
 2. Mapear linhas (`snake_case`) para os tipos do domínio em `linhas.ts`, e falhas para `ErroDeConexao`.
 3. Retirar o aviso de etapa futura do módulo.
 
@@ -88,6 +88,17 @@ O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ve
 - Uma alteração que não alcança nenhuma linha é tratada como recusa: o RLS não dá erro.
 - `usePermissao` esconde o que o perfil não pode fazer. Quem recusa é o banco.
 
+## Obras
+
+| Parte | Onde | Papel |
+| --- | --- | --- |
+| Etapas, prazos, filtros, orçamento e conferência da ficha | `domain/calculations/obras.ts` | Regras puras (RN-26, RN-27 e RN-29) |
+| Leitura da ficha e do histórico | `FichasDeObra`, em `repositories/supabase/obras.ts` e na demonstração | Só a página da obra a usa |
+| Gravação | `GestaoDeObras`, no mesmo arquivo | Ficha pela função `salvar_obra`; andamento e arquivamento, por atualização simples |
+| Lista, cards e Kanban | `modules/obras/PainelDeObras.tsx` | Três visões da mesma lista filtrada |
+
+Não há rota em Python: são gravações simples, protegidas por RLS, e a única com várias tabelas é uma transação do banco. A API entra quando houver processamento ou regras que atravessem módulos, como confirmar uma nota.
+
 ## Conexão com o Supabase
 
 | Arquivo | Papel |
@@ -100,6 +111,7 @@ O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ve
 | `repositories/supabase/autenticacao.ts` | Implementa `Autenticacao` e traduz os erros de acesso |
 | `repositories/supabase/administracao.ts` | Implementa `AdministracaoEmpresas` |
 | `repositories/supabase/cadastros.ts` | Implementa `GestaoCadastros` |
+| `repositories/supabase/obras.ts` | Implementa `FichasDeObra` e `GestaoDeObras` |
 | `repositories/supabase/chamadas.ts` | Limite de tempo e tradução das recusas, comum às gravações |
 | `repositories/supabase/empresa.ts` | Implementa `Repositorios` para uma empresa real |
 | `repositories/supabase/linhas.ts` | Tabela, colunas e conversão de cada cadastro |

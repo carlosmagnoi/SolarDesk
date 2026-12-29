@@ -50,7 +50,7 @@ Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_po
 | --- | --- | --- |
 | `Cliente` | Contratante | nome, tipo (PF/PJ), cidade, uf |
 | `Contrato` | Venda formalizada | numero, clienteId, obraId, valor, dataAssinatura, status |
-| `Obra` | **Centro de custos** | codigo, contratoId, clienteId, status, potenciaWp, datas |
+| `Obra` | **Centro de custos** | codigo, contratoId, clienteId, etapa, situacao, status (derivado), arquivada, potenciaWp, datas |
 | `ItemOrcamento` | Custo previsto | obraId, categoria, valorPrevisto |
 | `Fornecedor` | Origem de compras | nome, segmento |
 | `PedidoCompra` | Custo comprometido | fornecedorId, obraId, categoria, valor, status |
@@ -82,6 +82,19 @@ As entidades acima são o que os cálculos e as listas usam. A ficha completa, q
 | `ConsultaCadastro` | Pesquisa, filtros, ordem e página de uma lista |
 
 `Remuneracao`, `Interacao` e `CodigoNoFornecedor` existem só no banco: a demonstração é uma consulta sem gravação e não tem dados fictícios deles. A formação de equipes não tem tabela: a pessoa já tem função, especialidade e a chave composta que a futura `equipes` usará.
+
+## Ficha da obra
+
+Fica em `src/domain/types/obras.ts` e é lida só na página da obra. A lista e os cálculos usam `Obra`.
+
+| Tipo | Papel |
+| --- | --- |
+| `FichaObra` | Campos editáveis: endereço, responsáveis, equipe, dados técnicos, valores (RN-28), datas e observações |
+| `DetalhesObra` | Ficha, motivo da situação e pessoas ligadas à obra |
+| `EventoDaObra` | Uma linha do histórico: criação, etapa, situação ou arquivamento (RN-26) |
+| `AndamentoObra` | Mudança de etapa ou situação, com motivo ou data de conclusão |
+
+A demonstração tem fichas e históricos fictícios, coerentes com contratos, orçamentos e status; `integridade.test.ts` confere.
 
 ## Entidade derivada: `LancamentoCusto`
 

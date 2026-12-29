@@ -19,6 +19,8 @@ type Recurso = Literal[
     "funcionarios",
     "categorias_custo",
     "obras",
+    "obras_equipe",
+    "obras_valores",
     "interacoes_cliente",
     "remuneracoes",
     "materiais_fornecedores",
@@ -56,6 +58,8 @@ PERMISSOES: dict[Recurso, dict[Acao, frozenset[Perfil]]] = {
     "funcionarios": {"ler": _CONSULTA, "criar": _DIRECAO, "atualizar": _DIRECAO, "excluir": _DIRECAO},
     "categorias_custo": {"ler": _CONSULTA, "criar": _FINANCEIRO, "atualizar": _FINANCEIRO, "excluir": _DIRECAO},
     "obras": {"ler": _TODOS, "criar": _OBRAS, "atualizar": _OBRAS, "excluir": _DIRECAO},
+    "obras_equipe": {"ler": _CONSULTA, "criar": _OBRAS, "excluir": _OBRAS},
+    "obras_valores": {"ler": _CONSULTA | {_P.COMERCIAL}, "criar": _OBRAS, "atualizar": _OBRAS},
     "interacoes_cliente": {"ler": _COMERCIAL | {_P.GESTOR_OBRAS}, "criar": _COMERCIAL},
     "remuneracoes": {"ler": _FINANCEIRO, "criar": _DIRECAO, "atualizar": _DIRECAO},
     "materiais_fornecedores": {

@@ -1,6 +1,6 @@
 import { DATA_REFERENCIA, EMPRESA_ID, gerarDadosDemonstrativos } from '@/data/demo'
 import type { Entidade } from '@/domain/types'
-import type { AcessoEmpresas, RepositorioLeitura, Repositorios } from '../contratos'
+import type { AcessoEmpresas, FichasDeObra, RepositorioLeitura, Repositorios } from '../contratos'
 
 function emMemoria<T extends Entidade>(itens: T[]): RepositorioLeitura<T> {
   return {
@@ -9,6 +9,11 @@ function emMemoria<T extends Entidade>(itens: T[]): RepositorioLeitura<T> {
   }
 }
 
+const fichasEmMemoria = ({ fichasDeObra, historicoDeObra }: ReturnType<typeof gerarDadosDemonstrativos>): FichasDeObra => ({
+  obter: async (id) => structuredClone(fichasDeObra[id] ?? null),
+  historico: async (id) => structuredClone(historicoDeObra[id] ?? []),
+})
+
 export function criarRepositoriosDemo(): Repositorios {
   const dados = gerarDadosDemonstrativos()
   return {
@@ -16,6 +21,7 @@ export function criarRepositoriosDemo(): Repositorios {
     clientes: emMemoria(dados.clientes),
     contratos: emMemoria(dados.contratos),
     obras: emMemoria(dados.obras),
+    fichasDeObra: fichasEmMemoria(dados),
     orcamento: emMemoria(dados.orcamento),
     fornecedores: emMemoria(dados.fornecedores),
     pedidos: emMemoria(dados.pedidos),
@@ -49,6 +55,7 @@ export function criarAcessoDemo(): AcessoEmpresas {
         funcionarios: daEmpresa(dados.funcionarios),
         categoriasCusto: daEmpresa(dados.categoriasCusto),
         obras: daEmpresa(dados.obras),
+        fichasDeObra: fichasEmMemoria(dados),
       }
     },
   }

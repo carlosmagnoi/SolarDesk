@@ -21,10 +21,10 @@ export function CamposDeContato({ campo }: { campo: Ligar<'telefone' | 'whatsapp
   )
 }
 
-export function CamposDeEndereco({ campo, obrigatorio }: { campo: Ligar<'cep' | 'endereco' | 'cidade' | 'uf'>; obrigatorio: boolean }) {
+export function CamposDeEndereco({ campo, obrigatorio, titulo = 'Endereço' }: { campo: Ligar<'cep' | 'endereco' | 'cidade' | 'uf'>; obrigatorio: boolean; titulo?: string }) {
   return (
     <fieldset className="grid min-w-0 gap-4 sm:grid-cols-6">
-      <legend className="mb-4 font-semibold">Endereço</legend>
+      <legend className="mb-4 font-semibold">{titulo}</legend>
       <CampoTexto rotulo="CEP" opcional inputMode="numeric" autoComplete="off" maxLength={10} className="sm:col-span-2" {...campo('cep')} />
       <CampoTexto rotulo="Endereço" opcional autoComplete="off" maxLength={300} dica="Rua, número, complemento e bairro." className="sm:col-span-4" {...campo('endereco')} />
       <CampoTexto rotulo="Município" opcional={!obrigatorio} autoComplete="off" maxLength={120} className="sm:col-span-4" {...campo('cidade')} />

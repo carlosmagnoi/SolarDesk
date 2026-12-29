@@ -33,6 +33,7 @@ export const PESSOA: Usuario = { id: 'usuario-1', email: 'pessoa@exemplo.test', 
 const vazio = { listar: async () => [], obterPorId: async () => null }
 export const cadastrosVazios: RepositoriosCadastro = {
   clientes: vazio, fornecedores: vazio, materiais: vazio, funcionarios: vazio, categoriasCusto: vazio, obras: vazio,
+  fichasDeObra: { obter: async () => null, historico: async () => [] },
 }
 
 export const acessoFalso = (vinculos: VinculoEmpresa[] = [], cadastros = () => cadastrosVazios, gestao = gestaoFalsa()): AcessoEmpresas => ({

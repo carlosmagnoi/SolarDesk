@@ -28,6 +28,7 @@ const paginas: Record<ModuloId, ComponentType> = {
   configuracoes: lazy(() => import('@/pages/Configuracoes')),
 }
 const ObraDetalhe = lazy(() => import('@/pages/ObraDetalhe'))
+const FormularioDeObra = lazy(() => import('@/pages/FormularioDeObra'))
 const Mais = lazy(() => import('@/pages/Mais'))
 const NaoEncontrada = lazy(() => import('@/pages/NaoEncontrada'))
 const Entrar = lazy(() => import('@/pages/acesso/Entrar'))
@@ -71,6 +72,9 @@ const rotasDosModulos = (extras: RouteObject[] = []): RouteObject[] => [
 /** Só em uma empresa real: a demonstração não grava nada. */
 const rotasDosCadastros: RouteObject[] = [
   { path: 'configuracoes/categorias', element: <RotaModulo modulo="configuracoes"><Categorias /></RotaModulo> },
+  ...['obras/novo', 'obras/:obraId/editar'].map((path): RouteObject => (
+    { path, element: <RotaModulo modulo="obras"><FormularioDeObra key={path} /></RotaModulo> }
+  )),
   ...fichas.flatMap(({ modulo, rota, Pagina }) => [`${rota}/novo`, `${rota}/:registroId`].map((path): RouteObject => (
     { path, element: <RotaModulo modulo={modulo}><Pagina key={path} /></RotaModulo> }
   ))),

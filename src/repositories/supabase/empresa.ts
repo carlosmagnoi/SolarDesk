@@ -6,10 +6,10 @@ import type { RepositorioLeitura, Repositorios, RepositoriosCadastro } from '../
 const semRegistros = <T extends Entidade>(): RepositorioLeitura<T> => ({ listar: async () => [], obterPorId: async () => null })
 
 /** Dados reais de uma empresa, no mesmo contrato da demonstração. */
-export function criarRepositoriosEmpresa({ clientes, fornecedores, materiais, obras }: RepositoriosCadastro): Repositorios {
+export function criarRepositoriosEmpresa({ clientes, fornecedores, materiais, obras, fichasDeObra }: RepositoriosCadastro): Repositorios {
   return {
     dataReferencia: async () => hoje(),
-    clientes, fornecedores, materiais, obras,
+    clientes, fornecedores, materiais, obras, fichasDeObra,
     contratos: semRegistros(),
     orcamento: semRegistros(),
     pedidos: semRegistros(),

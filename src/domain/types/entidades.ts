@@ -16,7 +16,13 @@ export interface Contrato extends Entidade {
   status: 'vigente' | 'encerrado' | 'cancelado'
 }
 
-export type StatusObra = 'planejada' | 'em_andamento' | 'concluida' | 'cancelada'
+export type EtapaObra =
+  | 'planejamento' | 'projeto' | 'homologacao' | 'aquisicao' | 'aguardando_instalacao' | 'em_instalacao'
+  | 'comissionamento' | 'aguardando_conexao' | 'concluida'
+/** Suspensa ou cancelada, a obra guarda a etapa em que parou. */
+export type SituacaoObra = 'ativa' | 'suspensa' | 'cancelada'
+/** Resumo de etapa e situação, usado pelos indicadores (RN-26). */
+export type StatusObra = 'planejada' | 'em_andamento' | 'suspensa' | 'concluida' | 'cancelada'
 
 export interface Obra extends Entidade {
   /** Identificador legível e único, como OB-2026-001 (RN-01). */
@@ -26,6 +32,10 @@ export interface Obra extends Entidade {
   /** null enquanto a obra não tem contrato registrado. */
   contratoId: string | null
   status: StatusObra
+  etapa: EtapaObra
+  situacao: SituacaoObra
+  /** Fora das listas; continua nos indicadores (RN-27). */
+  arquivada: boolean
   potenciaWp: number
   cidade: string
   uf: string

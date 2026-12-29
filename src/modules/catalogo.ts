@@ -61,7 +61,7 @@ export const modulos: Modulo[] = [
     id: 'clientes', titulo: 'Clientes', rota: '/clientes', icone: Users, grupo: 'Comercial', area: 'mais',
     descricao: 'Quem contratou a empresa e quanto cada cliente representa.',
     perfis: ['financeiro', 'comercial', 'gestor_obras', 'contador'],
-    previsto: { fase: 3, itens: ['Propostas, contratos e obras na ficha', 'Endereços de instalação'] },
+    previsto: { fase: 3, itens: ['Propostas, contratos e obras na ficha'] },
   },
   {
     id: 'comercial', titulo: 'Propostas e contratos', rota: '/comercial', icone: Handshake, grupo: 'Comercial', area: 'mais',
@@ -71,9 +71,9 @@ export const modulos: Modulo[] = [
   },
   {
     id: 'obras', titulo: 'Obras', tituloNoMenu: 'Todas as obras', rota: '/obras', icone: HardHat, grupo: 'Obras', area: 'obras',
-    descricao: 'Cada obra é um centro de custos: previsto, comprometido e realizado.',
+    descricao: 'Cada obra é um centro de custos, da primeira visita à conexão.',
     perfis: ['financeiro', 'comercial', 'gestor_obras', 'almoxarife', 'instalador', 'contador'],
-    previsto: { fase: 3, itens: ['Abertura e edição de obras', 'Versões do orçamento', 'Cronograma e avanço físico'] },
+    previsto: { fase: 3, itens: ['Orçamento por itens e versões', 'Lançamento de custos e materiais', 'Datas planejadas por etapa'] },
   },
   {
     id: 'mao-de-obra', titulo: 'Mão de obra', rota: '/mao-de-obra', icone: Clock, grupo: 'Obras', area: 'mais',

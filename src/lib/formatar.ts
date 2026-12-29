@@ -22,7 +22,8 @@ export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(cent
 export const formatarPercentual = (pontosBase: number | null) =>
   pontosBase === null ? AUSENTE : percentual.format(pontosBase / 10_000)
 export const formatarQuantidade = (milesimos: number) => numero.format(milesimos / 1000)
-export const formatarPotencia = (wp: number) => `${numero.format(wp / 1000)} kWp`
+const potencia = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 })
+export const formatarPotencia = (wp: number) => `${potencia.format(wp / 1000)} kWp`
 
 /** AAAA-MM-DD → DD/MM/AAAA, sem passar por fuso horário. */
 export const formatarData = (data: string | null) =>
@@ -37,6 +38,9 @@ export const formatarMesLongo = (competencia: string) => mesLongo.format(dataDaC
 const dataDoInstante = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 /** Instante ISO 8601 → data no fuso de quem lê. */
 export const formatarInstante = (instante: string) => dataDoInstante.format(new Date(instante))
+
+const momentoDoInstante = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+export const formatarMomento = (instante: string) => momentoDoInstante.format(new Date(instante))
 
 /** 11 números viram CPF, 14 caracteres viram CNPJ. */
 export const formatarDocumento = (documento: string) => {

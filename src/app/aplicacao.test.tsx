@@ -61,7 +61,7 @@ describe('navegação', () => {
 })
 
 describe('acessibilidade', () => {
-  it.each([...modulos.map((modulo) => modulo.rota), '/mais', '/obras/obra-07', '/obras/obra-07?aba=materiais', '/financeiro?secao=caixa', '/notas-fiscais?secao=importar', '/?periodo=3m&obra=obra-14'])('%s não tem violações do axe', async (rota) => {
+  it.each([...modulos.map((modulo) => modulo.rota), '/mais', '/obras?visao=cards', '/obras?visao=kanban', '/obras/obra-07', '/obras/obra-07?aba=materiais', '/obras/obra-13?aba=cronograma', '/obras/obra-07?aba=financeiro', '/financeiro?secao=caixa', '/notas-fiscais?secao=importar', '/?periodo=3m&obra=obra-14'])('%s não tem violações do axe', async (rota) => {
     const { container } = renderizarApp(rota)
     await screen.findByRole('heading', { level: 1 }, ESPERA)
     await carregado()

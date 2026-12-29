@@ -1,7 +1,7 @@
 import type {
-  ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConsultaCadastro, Contrato,
-  Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, Entidade, Equipe, FichaCategoria, FichaCliente, FichaFornecedor,
-  FichaFuncionario, FichaMaterial, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
+  AndamentoObra, ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConsultaCadastro, Contrato,
+  Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, DetalhesObra, Entidade, Equipe, EventoDaObra, FichaCategoria, FichaCliente, FichaFornecedor,
+  FichaFuncionario, FichaMaterial, FichaObra, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
   NotaFiscal, Obra, PaginaDeCadastro, PedidoCompra, PerfilAcesso, Registro, Remuneracao, TituloFinanceiro, Usuario, VinculoEmpresa,
 } from '@/domain/types'
 
@@ -21,6 +21,7 @@ export interface Repositorios {
   clientes: RepositorioLeitura<Cliente>
   contratos: RepositorioLeitura<Contrato>
   obras: RepositorioLeitura<Obra>
+  fichasDeObra: FichasDeObra
   orcamento: RepositorioLeitura<ItemOrcamento>
   fornecedores: RepositorioLeitura<Fornecedor>
   pedidos: RepositorioLeitura<PedidoCompra>
@@ -44,6 +45,23 @@ export interface RepositoriosCadastro {
   funcionarios: RepositorioLeitura<Funcionario>
   categoriasCusto: RepositorioLeitura<CategoriaDeCusto>
   obras: RepositorioLeitura<Obra>
+  fichasDeObra: FichasDeObra
+}
+
+/** O que só a página de uma obra precisa ler. */
+export interface FichasDeObra {
+  obter(id: string): Promise<DetalhesObra | null>
+  /** Do mais recente para o mais antigo. */
+  historico(id: string): Promise<EventoDaObra[]>
+}
+
+/** Gravação de obras. O código nasce no banco, e não há exclusão (RN-01, RN-27). */
+export interface GestaoDeObras {
+  /** Grava obra, equipe e valores de uma só vez e devolve o id. */
+  criar(ficha: FichaObra): Promise<string>
+  atualizar(id: string, ficha: FichaObra): Promise<void>
+  mudarAndamento(id: string, andamento: AndamentoObra): Promise<void>
+  arquivar(id: string, arquivada: boolean): Promise<void>
 }
 
 /**
@@ -78,6 +96,7 @@ export interface GestaoCadastros {
   codigosDoMaterial(materialId: string): Promise<CodigoNoFornecedor[]>
   adicionarCodigo(materialId: string, codigo: Pick<CodigoNoFornecedor, 'fornecedorId' | 'codigo' | 'descricao'>): Promise<void>
   removerCodigo(id: string): Promise<void>
+  obras: GestaoDeObras
 }
 
 /** Porta de entrada multiempresa: primeiro as empresas da pessoa, depois os cadastros de uma delas. */

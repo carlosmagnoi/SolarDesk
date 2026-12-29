@@ -4,6 +4,7 @@ import { ErroDeConexao } from '../erros'
 import { criarGestaoSupabase } from './cadastros'
 import type { ClienteSupabase } from './cliente'
 import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
+import { criarFichasDeObra } from './obras'
 import {
   CATEGORIAS_CUSTO, CLIENTES, FORNECEDORES, FUNCIONARIOS, type LinhaVinculo, type Mapeamento, MATERIAIS, OBRAS,
 } from './linhas'
@@ -73,6 +74,7 @@ export function criarAcessoSupabase(obterCliente: () => Promise<ClienteSupabase>
       funcionarios: leitura(FUNCIONARIOS, empresaId),
       categoriasCusto: leitura(CATEGORIAS_CUSTO, empresaId),
       obras: leitura(OBRAS, empresaId),
+      fichasDeObra: criarFichasDeObra(obterCliente, empresaId),
     }),
     gestao: (empresaId) => criarGestaoSupabase(obterCliente, empresaId),
   }

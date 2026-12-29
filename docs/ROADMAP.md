@@ -73,7 +73,7 @@ Só experiência de uso: sem mudança no banco, nas regras de negócio, nas rota
 - [x] Página Mais, por categorias e conforme o perfil
 - [x] Menu do computador em sete departamentos expansíveis, recolhível
 - [x] Dashboard do celular com o essencial primeiro e o restante sob demanda
-- [x] Ações rápidas, limitadas ao que já funciona (hoje, só "Novo cliente")
+- [x] Ações rápidas, limitadas ao que já funciona
 - [x] Ficha da obra, Notas fiscais, Financeiro e Configurações divididos em abas com endereço próprio
 - [x] No celular, tabelas em cartões e filtros em painel expansível
 - [x] Ícones Lucide com traço único e alvos de toque de 44 px
@@ -99,10 +99,31 @@ Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKE
 
 As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com aprovação.
 
-## Fase 3 — Operação da obra
+## Pendência obrigatória antes da comercialização
+
+- [ ] **Auditoria completa de segurança.** Registrada pelo responsável em 29/12/2026. Não impede o desenvolvimento, que segue com as validações básicas de cada fase, mas nenhum cliente entra antes dela. No mínimo:
+  - isolamento entre empresas no projeto real, pela Data API e pela API publicada, com duas contas reais;
+  - revisão das políticas RLS, das funções `security definer` e da matriz de permissões;
+  - sessão, recuperação de senha, convites e limites de tentativas;
+  - dependências, cabeçalhos do site, CORS e configurações do Supabase, do Render e do GitHub;
+  - LGPD: prazo de guarda, exclusão a pedido, backup e restauração testada.
+
+## Fase 3.1 — Cadastro e gestão de obras (aguardando aprovação)
+
+- [x] Cadastro, edição, consulta e arquivamento, com código automático (RN-01, RN-27)
+- [x] Nove etapas, com suspensão, cancelamento e histórico (RN-26)
+- [x] Lista, cards e Kanban, com filtros por cliente, período e situação
+- [x] Página da obra em 11 áreas; o que depende de módulo futuro diz "Ainda não implementado"
+- [x] Contrato, orçamento, custos registrados, diferença e percentual de execução, sem chamar de lucro (RN-28, RN-29)
+- [x] Testes de RLS por perfil e entre empresas, e fluxo no navegador com o Supabase em contêineres
+- [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
+- [ ] Arquivo SQL 8 no projeto real, **antes** de publicar o site ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+
+## Fase 3 — Operação da obra (restante)
 
 - Propostas, contratos e aditivos
-- Orçamento por obra e controle de versões
+- Orçamento por itens, controle de versões e datas planejadas por etapa
+- Documentos e fotos da obra
 - Pedidos de compra, recebimento, estoque com custo médio e inventário
 - Equipes e apontamento de horas em campo, pelo celular
 
@@ -137,6 +158,7 @@ As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com apro
 | Valoração do estoque | Custo médio móvel ou PEPS? | Contabilidade |
 | Limite de empresas | Cinco por pessoa é adequado? O mesmo CNPJ pode ser cadastrado por pessoas diferentes, como hoje? | Direção |
 | Valores de mão de obra | Hoje só direção e financeiro veem (RN-23). Gestor de obras e contador precisam? | Direção |
+| Valores da obra | Contrato e custo estimado são vistos por direção, financeiro, comercial, gestor de obras e contador (RN-28). Está adequado? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
 | Hospedagem da API | O plano gratuito do Render adormece e não serve a clientes. Render pago ou Google Cloud Run em São Paulo? | Direção |
