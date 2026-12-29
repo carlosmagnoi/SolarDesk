@@ -87,7 +87,7 @@ describe('dashboard', () => {
   it('ações rápidas: só o que funciona e o perfil pode fazer', async () => {
     const { unmount } = abrir('')
     const acoes = (await screen.findByRole('heading', { name: 'Ações rápidas' }, ESPERA)).closest('section')!
-    expect(textos(within(acoes).getAllByRole('link'))).toEqual(['Novo cliente'])
+    expect(textos(within(acoes).getAllByRole('link'))).toEqual(['Nova obra', 'Novo cliente'])
     unmount()
     abrir('', 'contador')
     await screen.findByRole('heading', { name: 'Pendências e alertas' }, ESPERA)
@@ -128,7 +128,7 @@ describe('listas', () => {
 })
 
 describe('acessibilidade no celular', () => {
-  it.each(['/', '/mais', '/obras', '/obras/obra-07?aba=custos', '/notas-fiscais', '/financeiro?secao=resultado', '/relatorios', '/configuracoes'])('%s não tem violações do axe', async (rota) => {
+  it.each(['/', '/mais', '/obras', '/obras?visao=cards', '/obras?visao=kanban', '/obras/obra-07?aba=custos', '/notas-fiscais', '/financeiro?secao=resultado', '/relatorios', '/configuracoes'])('%s não tem violações do axe', async (rota) => {
     const { container } = renderizarApp(rota)
     await screen.findByRole('heading', { level: 1 }, ESPERA)
     await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), ESPERA)

@@ -15,6 +15,7 @@ import { useConsulta } from '@/hooks/useConsulta'
 import { formatarData, formatarMesLongo } from '@/lib/formatar'
 import { moduloPorId } from '@/modules/catalogo'
 import { AcoesRapidas } from '@/modules/dashboard/AcoesRapidas'
+import { AvisoSemLancamentos } from '@/modules/dashboard/AvisoSemLancamentos'
 import { CentralDeAlertas } from '@/modules/dashboard/CentralDeAlertas'
 import { Demonstrativo } from '@/modules/dashboard/Demonstrativo'
 import { Indicadores, IndicadoresEssenciais } from '@/modules/dashboard/Indicadores'
@@ -93,7 +94,12 @@ export default function Dashboard() {
               <Graficos painel={painel} aoEscolherObra={(id) => filtrar('obra', id)} />
             </Suspense>
           )
-          const demonstrativo = <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
+          const demonstrativo = (
+            <>
+              {painel.semRegistros && painel.opcoes.obras.length > 0 && <AvisoSemLancamentos />}
+              <Demonstrativo resultado={painel.resultado} nomeDaObra={painel.filtro.obra?.obra.nome} />
+            </>
+          )
           const alertas = <CentralDeAlertas obraId={painel.filtro.obra?.obra.id ?? null} />
           return celular ? (
             // O essencial primeiro; o restante só aparece quando a pessoa pede.

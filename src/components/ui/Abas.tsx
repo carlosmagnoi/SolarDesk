@@ -27,7 +27,7 @@ export function Abas({ rotulo, abas }: { rotulo: string; abas: Aba[] }) {
   if (abas.length < 2) return null
   return (
     <nav aria-label={rotulo} className="-mx-4 border-b border-borda md:mx-0">
-      <ul ref={lista} className="sem-barra-de-rolagem relative flex gap-1 overflow-x-auto px-2 md:px-0">
+      <ul ref={lista} className="sem-barra-de-rolagem relative flex gap-1 overflow-x-auto px-2 md:flex-wrap md:px-0">
         {abas.map(({ rotulo: texto, para, ativa: atual }) => (
           <li key={para} className="shrink-0">
             <LinkInterno

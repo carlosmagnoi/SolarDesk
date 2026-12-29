@@ -12,6 +12,7 @@ import { CabecalhoModulo } from '@/modules/CabecalhoModulo'
 import { moduloPorId } from '@/modules/catalogo'
 import { LucratividadePorObra } from '@/modules/dashboard/graficosDeCusto'
 import { AbasFinanceiras } from '@/modules/financeiro/AbasFinanceiras'
+import { AvisoSemLancamentos } from '@/modules/dashboard/AvisoSemLancamentos'
 import { ProximasEtapas } from '@/modules/ProximasEtapas'
 import type { LucratividadeDoCliente } from '@/services/lucratividade'
 
@@ -33,6 +34,7 @@ export default function Lucratividade() {
     <div className="space-y-4 md:space-y-6">
       <CabecalhoModulo modulo={modulo} />
       <AbasFinanceiras atual="lucratividade" />
+      <AvisoSemLancamentos />
       <Consulta estado={estado}>
         {(dados) => (
           <>

@@ -1,6 +1,7 @@
 import { calcularCustosDaObra } from '@/domain/calculations/custos'
 import { milesimos, somarPor, valorDaQuantidade } from '@/domain/calculations/dinheiro'
 import { consumoDaObra } from '@/domain/calculations/estoque'
+import { acompanharOrcamento } from '@/domain/calculations/obras'
 import { calcularResultadoDaObra } from '@/domain/calculations/resultado'
 import type { Centavos, ChamadoPosObra, Equipe, Material, Milesimos } from '@/domain/types'
 import type { Repositorios } from '@/repositories/contratos'
@@ -48,8 +49,16 @@ export function criarServicoObras(repositorios: Repositorios) {
 
   return {
     listar,
+    /** As obras com a data que decide o que está atrasado. */
+    async quadro() {
+      const [referencia, obras] = await Promise.all([repositorios.dataReferencia(), listar()])
+      return { referencia, obras }
+    },
     async obter(id: string) {
-      const [obras, chamados, garantias, apontamentos, equipes, movimentos, materiais] = await Promise.all([
+      const [referencia, detalhes, historico, obras, chamados, garantias, apontamentos, equipes, movimentos, materiais] = await Promise.all([
+        repositorios.dataReferencia(),
+        repositorios.fichasDeObra.obter(id),
+        repositorios.fichasDeObra.historico(id),
         listar(),
         repositorios.chamados.listar(),
         repositorios.garantias.listar(),
@@ -61,9 +70,18 @@ export function criarServicoObras(repositorios: Repositorios) {
       const encontrada = obras.find((item) => item.obra.id === id)
       const material = indexar(materiais, 'Material')
       const horasDaObra = apontamentos.filter((item) => item.obraId === id)
-      return encontrada
+      return encontrada && detalhes
         ? {
             ...encontrada,
+            ...detalhes,
+            referencia,
+            historico,
+            // O orçamento por itens, quando existir, vale mais que a estimativa inicial (RN-29).
+            acompanhamento: acompanharOrcamento(
+              encontrada.contrato?.valor ?? detalhes.ficha.valorContrato,
+              encontrada.custos.previsto > 0 ? encontrada.custos.previsto : detalhes.ficha.custoEstimado,
+              encontrada.custos.realizado,
+            ),
             equipes: equipes.flatMap((equipe): EquipeDaObra[] => {
               const daEquipe = horasDaObra.filter((item) => item.equipeId === equipe.id)
               if (daEquipe.length === 0) return []
@@ -86,5 +104,6 @@ export function criarServicoObras(repositorios: Repositorios) {
   }
 }
 
+export type QuadroDeObras = Awaited<ReturnType<ReturnType<typeof criarServicoObras>['quadro']>>
 export type ObraDetalhada = Awaited<ReturnType<ReturnType<typeof criarServicoObras>['listar']>>[number]
 export type DetalheDaObra = NonNullable<Awaited<ReturnType<ReturnType<typeof criarServicoObras>['obter']>>>

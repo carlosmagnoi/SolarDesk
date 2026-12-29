@@ -1,9 +1,10 @@
 import type { TomSelo } from '@/components/ui/Selo'
 import type { TipoAlerta } from '@/domain/calculations/alertas'
 import type { SituacaoTitulo } from '@/domain/calculations/financeiro'
+import type { SituacaoDoFiltro } from '@/domain/calculations/obras'
 import type {
-  CategoriaCusto, ChamadoPosObra, ClassificacaoCusto, Cliente, Contrato, Garantia, GrupoDeCusto, Material, PedidoCompra, PerfilAcesso,
-  RegimeTributario, SegmentoFornecedor, StatusObra, StatusValidacao, TipoContratacao, TipoInteracao, UnidadeMedida,
+  CategoriaCusto, ChamadoPosObra, ClassificacaoCusto, Cliente, Contrato, EtapaObra, Garantia, GrupoDeCusto, Material, PedidoCompra, PerfilAcesso,
+  RegimeTributario, SegmentoFornecedor, StatusObra, StatusValidacao, TipoContratacao, TipoEstrutura, TipoInteracao, TipoTelhado, UnidadeMedida,
 } from '@/domain/types'
 
 type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
@@ -11,8 +12,24 @@ type Rotulos<T extends string> = Record<T, { texto: string; tom: TomSelo }>
 export const STATUS_OBRA: Rotulos<StatusObra> = {
   planejada: { texto: 'Planejada', tom: 'neutro' },
   em_andamento: { texto: 'Em andamento', tom: 'info' },
+  suspensa: { texto: 'Suspensa', tom: 'alerta' },
   concluida: { texto: 'Concluída', tom: 'positivo' },
   cancelada: { texto: 'Cancelada', tom: 'critico' },
+}
+export const ETAPA_OBRA: Record<EtapaObra, string> = {
+  planejamento: 'Planejamento', projeto: 'Projeto e engenharia', homologacao: 'Homologação', aquisicao: 'Aquisição de materiais',
+  aguardando_instalacao: 'Aguardando instalação', em_instalacao: 'Em instalação', comissionamento: 'Comissionamento',
+  aguardando_conexao: 'Aguardando conexão', concluida: 'Concluída',
+}
+export const SITUACAO_DO_FILTRO: Record<SituacaoDoFiltro, string> = {
+  em_aberto: 'Em aberto', atrasada: 'Atrasadas', suspensa: 'Suspensas', concluida: 'Concluídas', cancelada: 'Canceladas', arquivada: 'Arquivadas',
+}
+export const TIPO_ESTRUTURA: Record<TipoEstrutura, string> = {
+  mini_trilho: 'Mini trilho', trilho: 'Trilho', inclinada: 'Inclinada (triângulo)', solo: 'Solo', estacionamento: 'Estacionamento',
+  rastreador: 'Rastreador solar', outra: 'Outra',
+}
+export const TIPO_TELHADO: Record<TipoTelhado, string> = {
+  ceramico: 'Cerâmico', fibrocimento: 'Fibrocimento', metalico: 'Metálico', laje: 'Laje', sem_telhado: 'Sem telhado', outro: 'Outro',
 }
 export const STATUS_VALIDACAO: Rotulos<StatusValidacao> = {
   pendente: { texto: 'Pendente', tom: 'neutro' },

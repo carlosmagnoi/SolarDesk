@@ -8,7 +8,7 @@ it('formata em português do Brasil', () => {
   expect(normal(formatarMoeda(-5))).toBe('-R$ 0,05')
   expect(normal(formatarMoeda(-0))).toBe('R$ 0,00')
   expect(formatarPercentual(901)).toBe('9,0%')
-  expect(formatarPotencia(56_160)).toBe('56,2 kWp')
+  expect(formatarPotencia(56_160)).toBe('56,16 kWp')
 })
 
 it('mostra ausência em vez de zero e não desloca datas pelo fuso', () => {
