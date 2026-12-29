@@ -81,9 +81,21 @@ Só experiência de uso: sem mudança no banco, nas regras de negócio, nas rota
 - [x] [Avaliação para PWA](./PWA.md), sem implementação
 - [ ] Teste em aparelhos reais com Android e iOS
 
-## Próxima etapa — Módulos operacionais em Python
+## Fase 2.5 — Fundação do backend em Python (aguardando aprovação)
 
-As fases 3 a 6 serão retomadas com backend em Python, conforme definido pelo responsável. Ainda não há código Python neste repositório. Antes de começar é preciso decidir a arquitetura (ver "Decisões em aberto").
+Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKEND.md)). Sem mudança no banco, nas telas existentes ou nas regras de negócio.
+
+- [x] API em camadas, versionada em `/api/v1`, com OpenAPI, erros em formato único, logs sem dados pessoais e CORS restrito
+- [x] Sessão do Supabase conferida no servidor; consultas em nome da pessoa, com RLS
+- [x] Vínculo e permissões conferidos a cada pedido, com teste que compara a matriz com a do banco
+- [x] Cálculos monetários com `Decimal`, com os mesmos casos de teste do TypeScript
+- [x] Camada única de acesso à API no frontend e teste em Configurações
+- [x] Testes de login e isolamento com os serviços do Supabase em contêineres, também no GitHub Actions
+- [x] Imagem de contêiner e configuração do Render, no plano gratuito
+- [ ] Hospedar a API e definir `VITE_API_URL` ([passo a passo](./BACKEND.md#colocar-a-api-no-ar-render))
+- [ ] Testar a API com o projeto real do Supabase
+
+As fases 3 a 6 usarão esta API. A leitura de notas fiscais só começa com aprovação.
 
 ## Fase 3 — Operação da obra
 
@@ -125,5 +137,5 @@ As fases 3 a 6 serão retomadas com backend em Python, conforme definido pelo re
 | Valores de mão de obra | Hoje só direção e financeiro veem (RN-23). Gestor de obras e contador precisam? | Direção |
 | Auditoria e LGPD | Por quanto tempo guardar? Como atender pedido de exclusão de dados pessoais? | Direção e jurídico |
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
-| Backend em Python | O que ele assume e o que continua no Supabase? Como recebe a sessão e respeita o isolamento por empresa (RN-18)? Onde fica hospedado? | Direção |
+| Hospedagem da API | O plano gratuito do Render adormece e não serve a clientes. Render pago ou Google Cloud Run em São Paulo? | Direção |
 | Hospedagem de produção | GitHub Pages serve só à demonstração. Qual será o ambiente final? | Direção |

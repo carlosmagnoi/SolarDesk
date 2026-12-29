@@ -2,11 +2,12 @@
 
 ## Visão geral
 
-Aplicação React de página única, sem servidor próprio. As dependências apontam sempre para dentro: a interface conhece os serviços, os serviços conhecem os contratos de repositório e os cálculos, e o domínio não conhece ninguém.
+Aplicação React de página única. Fala direto com o Supabase e, para os processamentos futuros, com uma API própria em Python, descrita em [BACKEND.md](./BACKEND.md). As dependências apontam sempre para dentro: a interface conhece os serviços, os serviços conhecem os contratos de repositório e os cálculos, e o domínio não conhece ninguém.
 
 ```
 pages / modules ──► services ──► repositories (contratos) ◄── repositories/demo ──► data/demo
        │                │                                 ◄── repositories/supabase (autenticação, empresas e cadastros)
+       │                │                                 ◄── repositories/api ──► backend (Python)
        ▼                ▼
 components/ui     domain/calculations ──► domain/types
 components/charts
@@ -28,6 +29,8 @@ components/charts
 | `src/services` | Casos de uso: busca nos repositórios e chama os cálculos | Importar `data/demo` |
 | `src/repositories` | Contratos de acesso e implementações | Calcular indicadores |
 | `src/data/demo` | Conjunto demonstrativo fictício | Ser importado fora de `repositories/demo` e testes |
+| `backend` | API em Python, com camadas próprias ([BACKEND.md](./BACKEND.md)) | Receber chave privilegiada do Supabase |
+| `contratos` | Casos de cálculo que o TypeScript e o Python precisam responder igual | Conter dado real |
 | `src/lib` | Formatação e utilidades sem domínio | Conter regra de negócio |
 
 As fronteiras mais importantes são verificadas pelo ESLint (`no-restricted-imports`), e não só por convenção.
@@ -115,9 +118,20 @@ A biblioteca só é baixada fora da demonstração ou no teste de conexão. Sem 
 
 O 404 da segunda chamada no console do navegador é, portanto, o resultado esperado. Ele roda em **Configurações → Testar conexão** e em `npm run diagnostico`, que também confirma que uma chave falsa é recusada. No GitHub Actions é uma tarefa separada: sua falha fica visível, mas não impede a publicação da demonstração.
 
+## Conexão com a API em Python
+
+| Arquivo | Papel |
+| --- | --- |
+| `repositories/api/configuracao.ts` | Valida `VITE_API_URL`: só https, ou o próprio computador |
+| `repositories/api/cliente.ts` | Único lugar que chama a API. Leva a sessão, limita o tempo e traduz os erros |
+| `repositories/api/index.ts` | Implementa `FonteApi`, usada em **Configurações → Preferências → Testar API** |
+| `repositories/supabase/sessao.ts` | Entrega o token da sessão atual ao cliente |
+
+O ESLint impede `fetch` fora de `src/repositories`. Um módulo novo ganha um repositório próprio em `repositories/api`, que recebe o `ClienteApi`. Sem `VITE_API_URL`, o site funciona como antes e o teste diz que a API não está ligada.
+
 ### Variáveis
 
-`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` vêm de `.env.local` no computador (modelo em `.env.example`) e de **Settings → Secrets and variables → Actions → Variables** no GitHub. O Vite as grava no JavaScript durante o build: mudar o valor exige publicar de novo.
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_API_URL` vêm de `.env.local` no computador (modelo em `.env.example`) e de **Settings → Secrets and variables → Actions → Variables** no GitHub. O Vite as grava no JavaScript durante o build: mudar o valor exige publicar de novo.
 
 ## Decisões
 
@@ -157,6 +171,8 @@ Cada publicação troca o nome dos arquivos JavaScript, e o navegador pode guard
 | Serviço | `src/services/*.test.ts` | Indicadores conciliam com os documentos |
 | Banco | `supabase/tests/*.test.ts` | Migrations, integridade, isolamento e permissões |
 | Conexão real | `src/app/conexao.diagnostico.ts` | O Supabase responde, valida a chave e não entrega tabelas a visitantes. Usa a rede; fora de `npm test` |
+| API | `backend/tests` | Token, isolamento, permissões, erros, CORS e logs, sem rede |
+| API com o Supabase local | `backend/tests/integracao` | Login e RLS de verdade, em contêineres |
 | Interface | `src/app/*.test.tsx` | Navegação, acesso, perfis, estados e acessibilidade (axe) |
 
 ## Segurança

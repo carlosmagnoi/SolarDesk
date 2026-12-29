@@ -1,0 +1,54 @@
+# Banco, autenticação e Data API do Supabase, só para os testes de integração. Nada aqui é usado em produção.
+# As senhas e chaves são fictícias e geradas em supabase_local.py.
+name: solardesk-integracao
+
+services:
+  db:
+    image: docker.io/supabase/postgres:17.12.0.013
+    environment:
+      POSTGRES_PASSWORD: ${SENHA}
+      JWT_SECRET: ${SEGREDO_JWT}
+      JWT_EXP: 3600
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      # Por TCP: durante a preparação, o PostgreSQL só atende pelo soquete.
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 1s
+      retries: 90
+
+  auth:
+    image: docker.io/supabase/gotrue:v2.201.0
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${ENDERECO}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SENHA}@db:5432/postgres
+      GOTRUE_SITE_URL: http://localhost:5173
+      GOTRUE_JWT_ISSUER: ${ENDERECO}/auth/v1
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${SEGREDO_JWT}
+      GOTRUE_JWT_KEYS: ${CHAVES_PRIVADAS}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_RATE_LIMIT_HEADER: ""
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:9999/health
+      interval: 1s
+      retries: 60
+
+  rest:
+    image: docker.io/postgrest/postgrest:v16.8
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SENHA}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${CHAVES_PUBLICAS}
+
+  porta:
+    image: docker.io/library/nginx:1.31-alpine
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:${PORTA}:80"]
+    depends_on: [auth, rest]

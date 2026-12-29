@@ -1,0 +1,35 @@
+{
+  "sobre": "Casos de cálculo monetário (RN-04 e RN-10) que o TypeScript e o Python precisam responder igual. Dinheiro em centavos, quantidade em milésimos, percentual em pontos-base.",
+  "valorDaQuantidade": [
+    { "quantidade": 1000, "unitario": 12345, "esperado": 12345 },
+    { "quantidade": 1500, "unitario": 333, "esperado": 500 },
+    { "quantidade": 500, "unitario": 1, "esperado": 1 },
+    { "quantidade": 499, "unitario": 1, "esperado": 0 },
+    { "quantidade": -500, "unitario": 1, "esperado": -1 },
+    { "quantidade": 2500, "unitario": 1, "esperado": 3 },
+    { "quantidade": 123456789, "unitario": 987654321, "esperado": 121932631112635 }
+  ],
+  "aplicarPercentual": [
+    { "valor": 10000, "percentual": 1250, "esperado": 1250 },
+    { "valor": 101, "percentual": 5000, "esperado": 51 },
+    { "valor": -101, "percentual": 5000, "esperado": -51 },
+    { "valor": 333, "percentual": 3333, "esperado": 111 },
+    { "valor": 9007199254740991, "percentual": 10000, "esperado": 9007199254740991 }
+  ],
+  "razao": [
+    { "parte": 1, "total": 3, "esperado": 3333 },
+    { "parte": 2, "total": 3, "esperado": 6667 },
+    { "parte": -1, "total": 3, "esperado": -3333 },
+    { "parte": 1, "total": 20000, "esperado": 1 },
+    { "parte": 5, "total": 0, "esperado": null },
+    { "parte": 5, "total": -10, "esperado": null }
+  ],
+  "ratear": [
+    { "total": 100, "pesos": [1, 1, 1], "esperado": [34, 33, 33] },
+    { "total": -100, "pesos": [1, 1, 1], "esperado": [-34, -33, -33] },
+    { "total": 10, "pesos": [0, 3, 1], "esperado": [0, 8, 2] },
+    { "total": 1, "pesos": [1, 2, 1], "esperado": [0, 1, 0] },
+    { "total": 0, "pesos": [5, 5], "esperado": [0, 0] },
+    { "total": 9007199254740991, "pesos": [3, 7, 11], "esperado": [1286742750677285, 3002399751580330, 4718056752483376] }
+  ]
+}

@@ -2,12 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { gerarDadosDemonstrativos } from '@/data/demo'
 import { somarPor, valorDaQuantidade } from '@/domain/calculations/dinheiro'
 import { criarRepositoriosDemo } from '@/repositories/demo'
+import { fonteApiFalsa } from '@/test/fonteApi'
 import { fonteRemotaFalsa } from '@/test/fonteRemota'
 import { criarServicos } from '.'
 import type { Painel } from './painel'
 
 const dados = gerarDadosDemonstrativos()
-const servicos = criarServicos(criarRepositoriosDemo(), fonteRemotaFalsa())
+const servicos = criarServicos(criarRepositoriosDemo(), { fonteRemota: fonteRemotaFalsa(), fonteApi: fonteApiFalsa() }, null)
 let painel: Painel
 
 beforeAll(async () => {

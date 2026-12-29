@@ -98,6 +98,16 @@ export interface FonteRemota {
   verificarDados(): Promise<void>
 }
 
+/** Verificação da comunicação com a API em Python. Não grava dados. */
+export interface FonteApi {
+  /** Lança `ErroDeConexao` se VITE_API_URL não puder ser usada. */
+  endereco(): string
+  /** A API responde. Não exige sessão. */
+  verificarFuncionamento(): Promise<void>
+  /** A API reconhece a sessão da pessoa e o vínculo dela com a empresa. */
+  verificarAcesso(empresaId: string): Promise<void>
+}
+
 /** Conta e sessão da pessoa. Falhas: `ErroDeAcesso` quando recusado, `ErroDeConexao` quando não houve resposta. */
 export interface Autenticacao {
   /** Avisa a pessoa atual e cada mudança, inclusive em outra aba. Devolve como parar. */

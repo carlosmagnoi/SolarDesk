@@ -1,5 +1,5 @@
 import type { FonteRemota } from '@/repositories/contratos'
-import { ErroDeConexao, type MotivoFalha } from '@/repositories/erros'
+import { ErroDeAcesso, ErroDeConexao, type MotivoFalha } from '@/repositories/erros'
 
 export type { MotivoFalha }
 
@@ -9,9 +9,12 @@ export type DiagnosticoConexao =
   | { situacao: 'configuracao_invalida'; motivo: MotivoFalha }
   | { situacao: 'conectado' | 'parcial' | 'falha'; endereco: string; acesso: ResultadoVerificacao; dados: ResultadoVerificacao }
 
-const comoErro = (erro: unknown) => (erro instanceof ErroDeConexao ? erro : new ErroDeConexao('resposta_inesperada'))
+export function comoErro(erro: unknown): ErroDeConexao {
+  if (erro instanceof ErroDeConexao) return erro
+  return erro instanceof ErroDeAcesso ? new ErroDeConexao('sem_permissao', erro.motivo) : new ErroDeConexao('resposta_inesperada')
+}
 
-async function medir(verificar: () => Promise<void>): Promise<ResultadoVerificacao> {
+export async function medir(verificar: () => Promise<void>): Promise<ResultadoVerificacao> {
   const inicio = performance.now()
   try {
     await verificar()

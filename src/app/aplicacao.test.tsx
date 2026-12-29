@@ -4,9 +4,13 @@ import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { GRUPOS, modulos } from '@/modules/catalogo'
 import { criarRepositoriosDemo } from '@/repositories/demo'
-import { ErroDeConexao } from '@/repositories/erros'
+import type { VinculoEmpresa } from '@/domain/types'
+import type { FonteApi } from '@/repositories/contratos'
+import { ErroDeAcesso, ErroDeConexao } from '@/repositories/erros'
+import { acessoFalso, autenticacaoFalsa, PESSOA } from '@/test/acesso'
+import { fonteApiFalsa } from '@/test/fonteApi'
 import { fonteRemotaFalsa } from '@/test/fonteRemota'
-import { renderizarApp } from '@/test/renderizar'
+import { renderizar, renderizarApp } from '@/test/renderizar'
 
 const ESPERA = { timeout: 5000 }
 const titulo = (nome: string) => screen.findByRole('heading', { level: 1, name: nome }, ESPERA)
@@ -178,6 +182,45 @@ describe('conexão com o Supabase', () => {
     renderizarApp('/configuracoes', {}, fonteRemotaFalsa({ endereco: () => { throw new ErroDeConexao('nao_configurado') } }))
     await testar()
     expect(await screen.findByText('A conexão não está configurada corretamente')).toBeInTheDocument()
+  })
+})
+
+describe('API em Python', () => {
+  const testar = async () => userEvent.click(await screen.findByRole('button', { name: 'Testar API' }, ESPERA))
+  const EMPRESA: VinculoEmpresa = { empresaId: 'empresa-1', empresaNome: 'Empresa Fictícia', perfil: 'contador', logotipoEm: null }
+  const naEmpresa = (fonteApi: FonteApi) =>
+    renderizar('/empresa/empresa-1/configuracoes?secao=preferencias', {
+      autenticacao: autenticacaoFalsa(PESSOA).autenticacao, acesso: acessoFalso([EMPRESA]), fonteApi,
+    })
+
+  it('na demonstração, confere só se está no ar', async () => {
+    const verificarAcesso = vi.fn(async () => {})
+    renderizar('/demo/configuracoes', { fonteApi: fonteApiFalsa({ verificarAcesso }) })
+    await testar()
+    expect(await screen.findByText('Conectado')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Respondeu em/)).toHaveLength(1)
+    expect(verificarAcesso).not.toHaveBeenCalled()
+  })
+
+  it('na empresa, confere também a sessão e o acesso a ela', async () => {
+    const verificarAcesso = vi.fn(async () => {})
+    naEmpresa(fonteApiFalsa({ verificarAcesso }))
+    await testar()
+    expect(await screen.findByText('Conectado')).toBeInTheDocument()
+    expect(verificarAcesso).toHaveBeenCalledWith('empresa-1')
+  })
+
+  it('explica quando a sessão não é aceita', async () => {
+    naEmpresa(fonteApiFalsa({ verificarAcesso: async () => { throw new ErroDeAcesso('nao_permitido') } }))
+    await testar()
+    expect(await screen.findByText('Conexão parcial')).toBeInTheDocument()
+    expect(screen.getByText(/não aceitou a sua sessão/)).toBeInTheDocument()
+  })
+
+  it('sem VITE_API_URL, diz que nada depende dela', async () => {
+    renderizar('/demo/configuracoes', { fonteApi: fonteApiFalsa({ endereco: () => { throw new ErroDeConexao('nao_configurado') } }) })
+    await testar()
+    expect(await screen.findByText(/Nada do que funciona hoje depende dela/)).toBeInTheDocument()
   })
 })
 

@@ -126,7 +126,7 @@ O material não tem campo de saldo nem de custo. O saldo virá só das movimenta
 
 ## Empresas e acesso
 
-**RN-18 — Isolamento entre empresas.** Todo registro pertence a uma única empresa, que nunca muda. Nenhuma empresa lê, altera, exclui ou referencia registros de outra. Quem garante é o banco, e não a interface. Uma pessoa pode participar de várias empresas, com um perfil em cada uma; empresa suspensa ou vínculo inativo bloqueiam o acesso imediatamente.
+**RN-18 — Isolamento entre empresas.** Todo registro pertence a uma única empresa, que nunca muda. Nenhuma empresa lê, altera, exclui ou referencia registros de outra. Quem garante é o banco, e não a interface; a API em Python confere o vínculo antes e consulta o banco em nome da pessoa. Uma pessoa pode participar de várias empresas, com um perfil em cada uma; empresa suspensa ou vínculo inativo bloqueiam o acesso imediatamente.
 
 **RN-19 — Perfis de acesso.** São oito, com a matriz em [BANCO_DE_DADOS.md](./BANCO_DE_DADOS.md). Ninguém altera o próprio vínculo. Só o proprietário nomeia, altera ou remove proprietários e administradores. A empresa sempre tem ao menos um proprietário ativo. A tela mostra só os módulos do perfil, por clareza; quem autoriza é o banco. Um teste compara a matriz da tela com a do banco. Dashboard, relatórios e módulos financeiros aparecem para direção, financeiro e contador.
 

@@ -1,0 +1,27 @@
+# Hospedagem da API em Python no Render, no plano gratuito. Passo a passo em docs/BACKEND.md.
+# O frontend continua no GitHub Pages.
+services:
+  - type: web
+    name: solardesk-api
+    runtime: docker
+    # Gratuito: adormece após 15 minutos sem uso. Não troque sem aprovação: os demais planos são pagos.
+    plan: free
+    # Não muda depois de criado. Virgínia é a região do Render mais próxima do Brasil.
+    region: virginia
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/saude
+    # Publica só depois de as verificações do GitHub passarem.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      - key: ORIGENS_PERMITIDAS
+        value: https://carlosmagnoi.github.io
+      # Pedidas no painel ao criar. Nunca a Secret Key, a Service Role Key ou a senha do banco.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
