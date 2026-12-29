@@ -53,7 +53,7 @@ As rotas valem dentro de cada ambiente: `/demo` para a demonstração e `/empres
 
 Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo. A fase 2.4 reorganizou a navegação e adaptou as telas ao celular, sem acrescentar operações. A fase 2.5 criou a fundação da API em Python, que ainda não atende a nenhum módulo. A fase 3.1 trouxe o cadastro e a gestão de obras.
 
-Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, folha de pagamento, orçamento por itens, compras, horas e demais lançamentos, e qualquer cálculo de tributo com valor legal.
+Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de PDF e imagem, consulta à SEFAZ, folha de pagamento, orçamento por itens, compras, horas e demais lançamentos, e qualquer cálculo de tributo com valor legal.
 
 As próximas fases estão em [ROADMAP.md](./ROADMAP.md).
 
