@@ -9,7 +9,7 @@ import { centavos, milesimos, pontosBase } from './dinheiro'
 
 export type RecursoCadastro =
   | 'clientes' | 'fornecedores' | 'funcionarios' | 'materiais' | 'categorias_custo'
-  | 'interacoes_cliente' | 'remuneracoes' | 'materiais_fornecedores' | 'obras' | 'obras_equipe' | 'obras_valores'
+  | 'interacoes_cliente' | 'remuneracoes' | 'materiais_fornecedores' | 'obras' | 'obras_equipe' | 'obras_valores' | 'notas_fiscais'
 export type AcaoCadastro = 'ler' | 'criar' | 'atualizar'
 
 const DIRECAO: PerfilAcesso[] = ['proprietario', 'administrador']
@@ -33,6 +33,7 @@ export const PERMISSOES: Record<RecursoCadastro, Record<AcaoCadastro, PerfilAces
   obras: { ler: [...LEITURA_GERAL, 'comercial', 'almoxarife', 'instalador'], criar: GESTAO_DE_OBRAS, atualizar: GESTAO_DE_OBRAS },
   obras_equipe: { ler: LEITURA_GERAL, criar: GESTAO_DE_OBRAS, atualizar: [] },
   obras_valores: { ler: [...LEITURA_GERAL, 'comercial'], criar: GESTAO_DE_OBRAS, atualizar: GESTAO_DE_OBRAS },
+  notas_fiscais: { ler: [...DIRECAO, 'financeiro', 'contador'], criar: [...DIRECAO, 'financeiro'], atualizar: [...DIRECAO, 'financeiro'] },
 }
 
 export const pode = (perfil: PerfilAcesso, acao: AcaoCadastro, recurso: RecursoCadastro) => PERMISSOES[recurso][acao].includes(perfil)
@@ -132,8 +133,10 @@ export function conferirFornecedor(ficha: FichaFornecedor): Conferencia<FichaFor
     inscricaoEstadual: aparada.inscricaoEstadual.toUpperCase(),
   }
   const erros: Erros<FichaFornecedor> = { ...errosDeContato(dados), ...erroDeCep(dados.cep) }
+  // Produtor rural e autônomo emitem nota com CPF.
+  const documentoValido = dados.documento.length === 11 ? cpfValido(dados.documento) : cnpjValido(dados.documento)
   if (!dados.nome) erros.nome = 'Informe a razão social.'
-  if (ficha.documento.trim() && !cnpjValido(dados.documento)) erros.documento = 'Este CNPJ não é válido. Confira os números.'
+  if (ficha.documento.trim() && !documentoValido) erros.documento = 'Este documento não é válido. Confira os números.'
   if (!dados.segmento) erros.segmento = 'Escolha a categoria.'
   return { dados, erros }
 }

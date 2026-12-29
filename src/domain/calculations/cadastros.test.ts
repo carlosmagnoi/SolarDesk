@@ -51,9 +51,10 @@ describe('documentos', () => {
     expect(conferirCliente({ ...cliente, documento: '---' }).erros.documento).toBeDefined()
   })
 
-  it('o fornecedor é identificado só por CNPJ', () => {
+  it('o fornecedor é identificado por CNPJ, ou por CPF se for pessoa física', () => {
     expect(conferirFornecedor({ ...fornecedor, documento: CNPJ })).toMatchObject({ dados: { documento: '12ABC34501DE35', inscricaoEstadual: 'ISENTO' }, erros: {} })
-    expect(conferirFornecedor({ ...fornecedor, documento: CPF }).erros.documento).toBeDefined()
+    expect(conferirFornecedor({ ...fornecedor, documento: CPF }).erros).toEqual({})
+    expect(conferirFornecedor({ ...fornecedor, documento: '123.456.789-00' }).erros.documento).toBeDefined()
   })
 })
 
