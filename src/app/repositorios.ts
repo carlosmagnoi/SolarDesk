@@ -1,5 +1,6 @@
 import { criarFonteApi } from '@/repositories/api'
 import { criarClienteApi } from '@/repositories/api/cliente'
+import { criarLeitorDeNotas } from '@/repositories/api/notas'
 import { criarRepositoriosDemo } from '@/repositories/demo'
 import { criarFonteSupabase } from '@/repositories/supabase'
 import { criarAcessoSupabase } from '@/repositories/supabase/acesso'
@@ -16,15 +17,17 @@ export function criarFontes(): Fontes {
     chave: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   })
   const pagina = (caminho: string) => new URL(`${import.meta.env.BASE_URL}${caminho}`, window.location.origin).href
+  const api = criarClienteApi({ endereco: import.meta.env.VITE_API_URL, obterToken: criarLeitorDeToken(conexao) })
   return {
     demo: criarRepositoriosDemo(),
     fonteRemota: criarFonteSupabase(conexao),
-    fonteApi: criarFonteApi(criarClienteApi({ endereco: import.meta.env.VITE_API_URL, obterToken: criarLeitorDeToken(conexao) })),
+    fonteApi: criarFonteApi(api),
     autenticacao: criarAutenticacaoSupabase(conexao, {
       confirmacao: pagina('auth/confirmar'),
       novaSenha: pagina('auth/nova-senha'),
     }),
     acesso: criarAcessoSupabase(conexao.obterCliente),
     administracao: criarAdministracaoSupabase(conexao),
+    leitorDeNotas: criarLeitorDeNotas(api),
   }
 }

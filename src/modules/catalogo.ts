@@ -103,7 +103,7 @@ export const modulos: Modulo[] = [
     id: 'notas-fiscais', titulo: 'Notas fiscais', rota: '/notas-fiscais', icone: ScanLine, grupo: 'Notas fiscais', area: 'notas',
     descricao: 'Documentos que sustentam receitas, compras e tributos.',
     perfis: ['financeiro', 'contador'],
-    previsto: { fase: 4, itens: ['Leitura de XML', 'Leitura de PDF e imagem com revisão humana', 'Classificação e rateio editáveis'] },
+    previsto: { fase: 4, itens: ['Leitura de PDF e imagem com revisão humana', 'Distribuição dos itens entre obras e estoque', 'Classificação dos produtos'] },
   },
   {
     id: 'financeiro', titulo: 'Financeiro', tituloNoMenu: 'Contas e caixa', rota: '/financeiro', icone: Wallet, grupo: 'Financeiro', area: 'financeiro',

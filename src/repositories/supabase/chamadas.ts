@@ -1,5 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js'
-import { ErroDeAcesso, type MotivoRecusa } from '../erros'
+import { ErroDeAcesso, ErroDeConexao, type MotivoRecusa } from '../erros'
 import type { ClienteSupabase } from './cliente'
 import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
 
@@ -17,6 +17,21 @@ export const RECUSAS = { [DUPLICADO]: 'cadastro_repetido', [RESTRICAO]: 'dados_i
 
 /** Identificador em outro formato nem chega ao banco, que recusaria o pedido em vez de dizer que não existe. */
 export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+/** `%`, `_` e `\` têm sentido próprio no LIKE; `*` a API troca por `%`. */
+export const comoTexto = (palavra: string) => `%${palavra.replace(/\*/g, '').replace(/[\\%_]/g, '\\$&')}%`
+
+/** A página pedida começa depois do último registro. */
+const PAGINA_INEXISTENTE = 'HTTP 416'
+/** Se a lista encolheu e a página não existe mais, volta à primeira. */
+export async function naPaginaExistente<T>(pagina: number, ler: (pagina: number) => Promise<T>): Promise<T> {
+  try {
+    return await ler(pagina)
+  } catch (erro) {
+    if (pagina > 1 && erro instanceof ErroDeConexao && erro.detalhe?.startsWith(PAGINA_INEXISTENTE)) return ler(1)
+    throw erro
+  }
+}
 
 interface Resposta {
   data: unknown

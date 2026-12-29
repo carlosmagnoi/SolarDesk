@@ -1,8 +1,9 @@
 import type {
-  AndamentoObra, ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConsultaCadastro, Contrato,
-  Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, DetalhesObra, Entidade, Equipe, EventoDaObra, FichaCategoria, FichaCliente, FichaFornecedor,
-  FichaFuncionario, FichaMaterial, FichaObra, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
-  NotaFiscal, Obra, PaginaDeCadastro, PedidoCompra, PerfilAcesso, Registro, Remuneracao, TituloFinanceiro, Usuario, VinculoEmpresa,
+  AndamentoObra, ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConfirmacaoDaNota, ConsultaCadastro, Contrato,
+  Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, DestinoDaNota, DetalhesObra, Entidade, Equipe, EventoDaObra, FichaCategoria, FichaCliente, FichaFornecedor,
+  FichaFuncionario, FichaMaterial, FichaObra, FiltrosDeNotas, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
+  NotaFiscal, NotaImportada, NotaNaLista, Obra, PaginaDeCadastro, PedidoCompra, PerfilAcesso, PreviaDaNota, Registro, Remuneracao, TentativaDeImportacao,
+  TituloFinanceiro, Usuario, VinculoEmpresa,
 } from '@/domain/types'
 
 /** Leitura de uma entidade. A escrita dos cadastros fica em `GestaoCadastros`. */
@@ -97,6 +98,27 @@ export interface GestaoCadastros {
   adicionarCodigo(materialId: string, codigo: Pick<CodigoNoFornecedor, 'fornecedorId' | 'codigo' | 'descricao'>): Promise<void>
   removerCodigo(id: string): Promise<void>
   obras: GestaoDeObras
+  notas: RepositorioDeNotas
+}
+
+/** Notas de compra já importadas. O documento não muda; só a destinação pode ser corrigida (RN-30). */
+export interface RepositorioDeNotas {
+  /** Da emissão mais recente para a mais antiga. */
+  pagina(consulta: { termo: string; filtros: FiltrosDeNotas; pagina: number; porPagina: number }): Promise<PaginaDeCadastro<NotaNaLista>>
+  obter(id: string): Promise<NotaImportada | null>
+  destinar(id: string, destino: DestinoDaNota): Promise<void>
+  /** O XML original, byte a byte. */
+  arquivo(id: string): Promise<Blob | null>
+  /** Histórico de importações, inclusive recusadas, da mais recente para a mais antiga. */
+  tentativas(pagina: number, porPagina: number): Promise<PaginaDeCadastro<TentativaDeImportacao>>
+}
+
+/** Leitura do arquivo e gravação da nota, na API em Python. */
+export interface LeitorDeNotas {
+  /** Lê e confere, sem gravar a nota. */
+  analisar(empresaId: string, arquivo: File): Promise<PreviaDaNota>
+  /** O arquivo vai de novo e é lido de novo: os valores gravados não dependem do que a tela mostrou. */
+  confirmar(empresaId: string, arquivo: File, decisao: ConfirmacaoDaNota): Promise<{ id: string; repetida: boolean }>
 }
 
 /** Porta de entrada multiempresa: primeiro as empresas da pessoa, depois os cadastros de uma delas. */

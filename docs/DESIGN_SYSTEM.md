@@ -79,7 +79,7 @@ Só Lucide. Traço de 1,75, definido uma vez em `index.css`; 20 a 22 px na naveg
 | Componente | Uso |
 | --- | --- |
 | `Cartao` | Superfície padrão com título e ações |
-| `Indicador` | Rótulo, valor e nota de apoio; `GrupoIndicadores` reúne até quatro em uma só superfície |
+| `Indicador` | Rótulo, valor e nota de apoio; `GrupoIndicadores` reúne até quatro, ou seis, em uma só superfície |
 | `CampoSelecao` | Lista nativa com rótulo, para filtros e formulários |
 | `CampoTexto` | Campo de formulário com rótulo, dica e erro; mostra ou oculta a senha |
 | `CampoArea` | Texto longo, com os mesmos rótulo, dica e erro |

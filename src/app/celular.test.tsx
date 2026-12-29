@@ -87,7 +87,7 @@ describe('dashboard', () => {
   it('ações rápidas: só o que funciona e o perfil pode fazer', async () => {
     const { unmount } = abrir('')
     const acoes = (await screen.findByRole('heading', { name: 'Ações rápidas' }, ESPERA)).closest('section')!
-    expect(textos(within(acoes).getAllByRole('link'))).toEqual(['Nova obra', 'Novo cliente'])
+    expect(textos(within(acoes).getAllByRole('link'))).toEqual(['Nova obra', 'Importar nota fiscal', 'Novo cliente'])
     unmount()
     abrir('', 'contador')
     await screen.findByRole('heading', { name: 'Pendências e alertas' }, ESPERA)

@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-Aplicação React de página única. Fala direto com o Supabase e, para os processamentos futuros, com uma API própria em Python, descrita em [BACKEND.md](./BACKEND.md). As dependências apontam sempre para dentro: a interface conhece os serviços, os serviços conhecem os contratos de repositório e os cálculos, e o domínio não conhece ninguém.
+Aplicação React de página única. Fala direto com o Supabase e, para ler notas fiscais, com uma API própria em Python, descrita em [BACKEND.md](./BACKEND.md). As dependências apontam sempre para dentro: a interface conhece os serviços, os serviços conhecem os contratos de repositório e os cálculos, e o domínio não conhece ninguém.
 
 ```
 pages / modules ──► services ──► repositories (contratos) ◄── repositories/demo ──► data/demo
@@ -97,7 +97,18 @@ O isolamento entre empresas é feito por `empresa_id` com Row Level Security (ve
 | Gravação | `GestaoDeObras`, no mesmo arquivo | Ficha pela função `salvar_obra`; andamento e arquivamento, por atualização simples |
 | Lista, cards e Kanban | `modules/obras/PainelDeObras.tsx` | Três visões da mesma lista filtrada |
 
-Não há rota em Python: são gravações simples, protegidas por RLS, e a única com várias tabelas é uma transação do banco. A API entra quando houver processamento ou regras que atravessem módulos, como confirmar uma nota.
+Obras não têm rota em Python: são gravações simples, protegidas por RLS, e a única com várias tabelas é uma transação do banco. A API entra quando houver processamento ou regras que atravessem módulos, como confirmar uma nota.
+
+## Notas de compra
+
+| Parte | Onde | Papel |
+| --- | --- | --- |
+| Leitura e gravação | `LeitorDeNotas`, em `repositories/api/notas.ts` | Envia o XML à API; o navegador não interpreta o arquivo |
+| Consulta, correção da destinação e XML original | `RepositorioDeNotas`, em `repositories/supabase/notas.ts` | Direto no Supabase, com RLS |
+| Conversão | `repositories/notas.ts` | Uma só, para a prévia da API e a nota do banco |
+| Telas | `modules/fiscal` | Lista, histórico, importação em etapas e página da nota |
+
+`NotaFiscalLida` é um tipo à parte de `NotaFiscal`, da demonstração, e não chega aos cálculos: `repositories/supabase/empresa.ts` continua devolvendo lista vazia de notas, para nenhum indicador contar uma compra como custo (RN-30).
 
 ## Conexão com o Supabase
 
@@ -112,6 +123,7 @@ Não há rota em Python: são gravações simples, protegidas por RLS, e a únic
 | `repositories/supabase/administracao.ts` | Implementa `AdministracaoEmpresas` |
 | `repositories/supabase/cadastros.ts` | Implementa `GestaoCadastros` |
 | `repositories/supabase/obras.ts` | Implementa `FichasDeObra` e `GestaoDeObras` |
+| `repositories/supabase/notas.ts` | Implementa `RepositorioDeNotas` |
 | `repositories/supabase/chamadas.ts` | Limite de tempo e tradução das recusas, comum às gravações |
 | `repositories/supabase/empresa.ts` | Implementa `Repositorios` para uma empresa real |
 | `repositories/supabase/linhas.ts` | Tabela, colunas e conversão de cada cadastro |
@@ -137,9 +149,10 @@ O 404 da segunda chamada no console do navegador é, portanto, o resultado esper
 | `repositories/api/configuracao.ts` | Valida `VITE_API_URL`: só https, ou o próprio computador |
 | `repositories/api/cliente.ts` | Único lugar que chama a API. Leva a sessão, limita o tempo e traduz os erros |
 | `repositories/api/index.ts` | Implementa `FonteApi`, usada em **Configurações → Preferências → Testar API** |
+| `repositories/api/notas.ts` | Implementa `LeitorDeNotas` |
 | `repositories/supabase/sessao.ts` | Entrega o token da sessão atual ao cliente |
 
-O ESLint impede `fetch` fora de `src/repositories`. Um módulo novo ganha um repositório próprio em `repositories/api`, que recebe o `ClienteApi`. Sem `VITE_API_URL`, o site funciona como antes e o teste diz que a API não está ligada.
+O ESLint impede `fetch` fora de `src/repositories`. Um módulo novo ganha um repositório próprio em `repositories/api`, que recebe o `ClienteApi`. Sem `VITE_API_URL`, só a importação de notas não funciona, e o teste diz que a API não está ligada.
 
 ### Variáveis
 

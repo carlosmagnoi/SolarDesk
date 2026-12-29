@@ -8,6 +8,7 @@ import type { FonteRemota, Repositorios } from '@/repositories/contratos'
 import { criarRepositoriosDemo } from '@/repositories/demo'
 import { acessoFalso, administracaoFalsa, autenticacaoFalsa } from './acesso'
 import { fonteApiFalsa } from './fonteApi'
+import { notasFalsas } from './notas'
 import { fonteRemotaFalsa } from './fonteRemota'
 
 /** Abre qualquer endereço da aplicação, sem rede. Sem fontes informadas, a pessoa é visitante. */
@@ -19,6 +20,7 @@ export function renderizar(caminho: string, fontes: Partial<Fontes> = {}) {
     autenticacao: autenticacaoFalsa().autenticacao,
     acesso: acessoFalso(),
     administracao: administracaoFalsa(),
+    leitorDeNotas: notasFalsas().leitor,
     ...fontes,
   })
   const router = createMemoryRouter(rotas, { initialEntries: [caminho] })

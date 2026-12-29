@@ -137,9 +137,9 @@ describe('dashboard', () => {
 })
 
 describe('central de notas fiscais', () => {
-  it('declara que a leitura não existe e não aceita arquivos', async () => {
+  it('na demonstração, explica onde importar e não aceita arquivos', async () => {
     const { container } = renderizarApp('/notas-fiscais?secao=importar')
-    expect(await screen.findByText('A leitura automática ainda não está implementada', {}, ESPERA)).toBeInTheDocument()
+    expect(await screen.findByText('A demonstração não recebe arquivos', {}, ESPERA)).toBeInTheDocument()
     for (const forma of [/^Arquivo XML/, /^Arquivo PDF/, /^Foto da nota/]) expect(screen.getByRole('button', { name: forma })).toBeDisabled()
     expect(container.querySelector('input[type=file]')).toBeNull()
   })

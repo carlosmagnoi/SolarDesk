@@ -5,6 +5,7 @@ import type {
 } from '@/domain/types'
 import type { FichasDeObra, GestaoCadastros, GestaoDeObras, RepositorioCadastro, RepositorioLeitura } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
+import { notasFalsas } from './notas'
 
 export const FICHA_DE_CLIENTE: FichaCliente = {
   tipo: 'pessoa_fisica', nome: 'Cliente Fictício', nomeFantasia: '', documento: '', telefone: '', whatsapp: '', email: '',
@@ -108,6 +109,7 @@ export function gestaoFalsa(alterar: Partial<GestaoCadastros> = {}): GestaoCadas
     materiais: cadastroFalso([], 'codigo'),
     categorias: cadastroFalso([], 'nome'),
     obras: obrasFalsas().gestao,
+    notas: notasFalsas().notas,
     interacoes: async () => [...interacoes],
     registrarInteracao: async (_, interacao) => { interacoes.unshift({ ...interacao, id: `i${interacoes.length}` }) },
     remuneracao: async (id) => valores.get(id) ?? null,

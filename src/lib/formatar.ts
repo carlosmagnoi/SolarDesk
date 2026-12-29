@@ -22,6 +22,12 @@ export const formatarMoedaDeEixo = (centavos: number) => moedaDeEixo.format(cent
 export const formatarPercentual = (pontosBase: number | null) =>
   pontosBase === null ? AUSENTE : percentual.format(pontosBase / 10_000)
 export const formatarQuantidade = (milesimos: number) => numero.format(milesimos / 1000)
+/** Número decimal em texto ("1234.5000" → "1.234,5"), com todas as casas que tem e sem ponto flutuante (RN-31). */
+export const formatarDecimal = (texto: string, minimoDeCasas = 0) => {
+  const [inteiro = '0', fracao = ''] = texto.split('.')
+  const casas = fracao.replace(/0+$/, '').padEnd(minimoDeCasas, '0')
+  return numero.format(BigInt(inteiro)) + (casas && `,${casas}`)
+}
 const potencia = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 })
 export const formatarPotencia = (wp: number) => `${potencia.format(wp / 1000)} kWp`
 

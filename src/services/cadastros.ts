@@ -1,12 +1,13 @@
 import { codigoDaCategoria, normalizarBusca } from '@/domain/calculations/cadastros'
 import type { ConsultaCadastro, FichaCategoria, Registro } from '@/domain/types'
-import type { GestaoCadastros, RepositoriosCadastro } from '@/repositories/contratos'
+import type { GestaoCadastros, LeitorDeNotas, RepositoriosCadastro } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
+import { criarServicoNotas } from './notas'
 
 const TODOS: ConsultaCadastro = { termo: '', situacao: 'todos', filtros: {}, ordem: 'nome', crescente: true, pagina: 1, porPagina: 1 }
 
 /** Cadastros de uma empresa real. A demonstração não os tem: ela não grava nada. */
-export function criarServicoCadastros(gestao: GestaoCadastros, leitura: RepositoriosCadastro) {
+export function criarServicoCadastros(empresaId: string, gestao: GestaoCadastros, leitura: RepositoriosCadastro, leitorDeNotas: LeitorDeNotas) {
   /** O nome identifica a categoria para as pessoas: duas iguais dividiriam o mesmo custo sem ninguém notar. */
   async function exigirNomeLivre(nome: string, exceto?: string) {
     const categorias = await leitura.categoriasCusto.listar()
@@ -15,6 +16,7 @@ export function criarServicoCadastros(gestao: GestaoCadastros, leitura: Reposito
   }
   return {
     ...gestao,
+    notas: criarServicoNotas(empresaId, gestao.notas, leitorDeNotas, leitura.obras),
     categorias: {
       ...gestao.categorias,
       async criar(ficha: FichaCategoria) {

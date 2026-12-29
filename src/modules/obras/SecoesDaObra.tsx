@@ -213,7 +213,7 @@ export function Financeiro({ detalhe }: Secao) {
         </GrupoIndicadores>
       ) : (
         <Aviso titulo="Isto não é o lucro da obra">
-          Notas fiscais, recebimentos, tributos e o lançamento de custos ainda não existem no SolarDesk. O contrato menos o orçamento é só uma expectativa, por isso não aparece como resultado.
+          Faturamento, recebimentos, tributos e o lançamento de custos ainda não existem no SolarDesk. Uma nota de compra vinculada a esta obra é só o documento, e não um custo. O contrato menos o orçamento é só uma expectativa, por isso não aparece como resultado.
         </Aviso>
       )}
     </>

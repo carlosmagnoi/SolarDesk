@@ -12,7 +12,7 @@ interface Acao {
 
 const ACOES: Acao[] = [
   { titulo: 'Nova obra', icone: HardHat, destino: { rota: '/obras/novo', recurso: 'obras' } },
-  { titulo: 'Importar nota fiscal', icone: ScanLine, destino: null },
+  { titulo: 'Importar nota fiscal', icone: ScanLine, destino: { rota: '/notas-fiscais/importar', recurso: 'notas_fiscais' } },
   { titulo: 'Lançar custo', icone: ReceiptText, destino: null },
   { titulo: 'Novo cliente', icone: UserPlus, destino: { rota: '/clientes/novo', recurso: 'clientes' } },
 ]
@@ -27,7 +27,7 @@ export function AcoesRapidas() {
       <h2 className="mb-2 text-base font-semibold">Ações rápidas</h2>
       <ul className="grid grid-cols-2 gap-3 md:flex">
         {disponiveis.map(({ titulo, icone: Icone, rota }) => (
-          <li key={rota} className="only:col-span-2">
+          <li key={rota} className="last:odd:col-span-2">
             <LinkInterno to={rota} className="flex min-h-12 items-center gap-3 rounded-xl border border-borda bg-superficie px-4 font-medium transition-colors hover:bg-superficie-2">
               <Icone aria-hidden className="size-5 shrink-0 text-acao" />{titulo}
             </LinkInterno>
