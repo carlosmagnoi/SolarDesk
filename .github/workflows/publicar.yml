@@ -30,6 +30,8 @@ jobs:
           # Públicas por natureza: acabam no JavaScript do site. Nunca use uma chave secreta aqui.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          # Endereço da API em Python. Vazio enquanto ela não estiver hospedada.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
