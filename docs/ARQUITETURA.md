@@ -17,7 +17,7 @@ components/charts
 | Pasta | Responsabilidade | Não pode |
 | --- | --- | --- |
 | `src/app` | Rotas, provedores, tratamento de erro global | Conter regra de negócio |
-| `src/layouts` | Estrutura da tela: menu lateral, cabeçalho | Buscar dados de negócio |
+| `src/layouts` | Estrutura da tela: menu lateral, barra inferior, cabeçalho | Buscar dados de negócio |
 | `src/pages` | Uma página por rota; compõe módulos e trata carregamento, erro e vazio | Calcular valores financeiros |
 | `src/modules` | Catálogo de módulos e partes visuais próprias de um módulo | Importar outro módulo |
 | `src/components/ui` | Componentes visuais genéricos | Conhecer entidades de negócio |
@@ -135,6 +135,8 @@ O 404 da segunda chamada no console do navegador é, portanto, o resultado esper
 | Páginas carregadas sob demanda | Recharts só é baixado onde há gráfico |
 | TypeScript 6.0 em vez do 7 | `typescript-eslint` ainda não aceita o TypeScript 7 |
 | Filtros do dashboard na URL (`?periodo=3m&obra=obra-07`) | Podem ser compartilhados e sobrevivem ao recarregar |
+| Abas no endereço (`?secao=`, `?aba=`, `?nota=`) | Os endereços antigos continuam valendo e abrem a primeira aba |
+| Celular decidido por `useCelular`, e não só por CSS | Menu, tabelas e gráficos têm estrutura diferente; montar os dois duplicaria conteúdo para leitores de tela |
 | Gráficos do dashboard em arquivo separado | Os indicadores aparecem sem esperar a biblioteca de gráficos |
 | Data de referência fixa na demonstração | O painel mostra o mesmo resultado em qualquer dia |
 

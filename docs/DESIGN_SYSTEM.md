@@ -62,11 +62,17 @@ Fonte do sistema (sem download). Corpo 14 px, apoio 12 px (mínimo), título de 
 
 | Faixa | Comportamento |
 | --- | --- |
-| < 768 px | Menu em gaveta, cartões em uma ou duas colunas, tabelas com rolagem própria |
+| < 768 px | Barra inferior, cabeçalho de 56 px, tabelas em cartões, filtros recolhidos, um gráfico por vez |
 | 768–1279 px | Menu recolhido em ícones por padrão |
 | ≥ 1280 px | Menu expandido, gráficos em duas colunas |
 
-A página nunca rola na horizontal.
+A página nunca rola na horizontal. A largura de celular vem de `useCelular`; o que muda só de tamanho usa as classes `md:`.
+
+O conteúdo termina acima da barra inferior, e `env(safe-area-inset-*)` respeita recortes e gestos do aparelho. Com um campo de texto em foco a barra some, porque o teclado virtual ocupa o lugar dela. Campos têm letra de 16 px no celular, para o iOS não ampliar a página.
+
+## Ícones
+
+Só Lucide. Traço de 1,75, definido uma vez em `index.css`; 20 a 22 px na navegação e 16 a 20 px junto de texto. Verde no item ativo, neutro nos demais. Sem emoji.
 
 ## Componentes
 
@@ -80,7 +86,10 @@ A página nunca rola na horizontal.
 | `BotaoEnvio` | Botão principal de formulário; não envia duas vezes |
 | `LinkInterno` | Link que mantém o ambiente (demonstração ou empresa) |
 | `Selo` | Estado curto: neutro, positivo, alerta, crítico, info |
-| `Tabela` | Tabela genérica com legenda, colunas tipadas e estado vazio. Coluna com `ordenacao` tem botão no título e `aria-sort` |
+| `Abas` | Partes de um assunto, cada uma com endereço próprio. São links, com `aria-current` |
+| `Expansivel` | Informação secundária, montada só ao abrir |
+| `PainelFiltros` | Filtros à vista no computador e atrás de um botão no celular, com a quantidade em uso |
+| `Tabela` | No celular, cada linha vira um cartão, com 20 por vez. Tabela genérica com legenda, colunas tipadas e estado vazio. Coluna com `ordenacao` tem botão no título e `aria-sort` |
 | `Paginacao` | Intervalo exibido, total e botões Anterior e Próxima |
 | `Aviso` | Mensagem contextual: informação, alerta, confirmação ou falha. `anunciar` a lê em voz alta |
 | `Botao` | Primário, secundário e discreto |
@@ -101,13 +110,21 @@ Um eixo por gráfico, grade discreta, barras de até 24 px, legenda a partir de 
 
 Nos gráficos por obra, clicar em uma barra aplica o filtro ou abre a obra. O campo "Obra" e a lista de obras fazem o mesmo pelo teclado.
 
-## Menu
+## Navegação
 
-Cinco departamentos, na ordem de `GRUPOS`: Visão gerencial, Comercial, Operacional, Financeiro e fiscal e Administração. A página ativa tem fundo, ícone e marcador verdes, além de `aria-current`. Recolhido, o menu separa os departamentos por linhas e mostra o nome ao passar o cursor.
+**Celular.** Barra inferior com exatamente cinco opções, em `AREAS`: Início, Obras, Notas, Financeiro e Mais. Cada uma abre o primeiro módulo permitido da área; sem nenhum permitido, a opção não aparece. A página Mais reúne o restante por categoria. A opção continua destacada nas páginas internas da área.
+
+**Computador.** Sete departamentos, na ordem de `GRUPOS`: Visão geral, Comercial, Obras, Suprimentos, Notas fiscais, Financeiro e Configurações. Fica aberto um por vez, começando pelo da página atual; departamento com um só módulo é link direto. Recolhido, o menu mostra os ícones e abre os módulos em um painel, que fecha com Esc.
+
+A página ativa tem fundo, ícone e marcador verdes, além de `aria-current`.
+
+## Dashboard no celular
+
+Ordem fixa: resultado líquido e margem, receitas, custos, obras em andamento, alertas e ações rápidas. "Mais indicadores" e "Gráficos" ficam recolhidos. Tocar em um número abre o detalhe dele.
 
 ## Acessibilidade (WCAG 2.2 AA)
 
-Link para pular ao conteúdo, foco visível, navegação completa por teclado, `aria-current` na rota ativa, título do documento por página, alvos de toque de 40 px, contraste mínimo de 4,5:1 para texto.
+Link para pular ao conteúdo, foco visível, navegação completa por teclado, `aria-current` na rota ativa, título do documento por página, alvos de toque de 44 px no celular, contraste mínimo de 4,5:1 para texto.
 
 ## Texto de interface
 

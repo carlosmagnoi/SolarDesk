@@ -32,26 +32,26 @@ Responder, com números rastreáveis até o documento de origem:
 
 As rotas valem dentro de cada ambiente: `/demo` para a demonstração e `/empresa/<id>` para uma empresa real.
 
-| Departamento | Módulo | Rota | Pergunta que responde |
-| --- | --- | --- | --- |
-| Visão gerencial | Dashboard | `/` | Como está a empresa? |
-| Visão gerencial | Indicadores e relatórios | `/relatorios` | Como cada mês contribuiu? |
-| Comercial | Clientes | `/clientes` | Para quem trabalhamos? |
-| Comercial | Propostas e contratos | `/comercial` | O que foi vendido e por quanto? |
-| Operacional | Obras | `/obras` | Quanto cada obra custa e rende? |
-| Operacional | Mão de obra | `/mao-de-obra` | Quantas horas cada obra consumiu? |
-| Operacional | Materiais e estoque | `/estoque` | O que há em estoque e o que foi consumido? |
-| Operacional | Compras e fornecedores | `/compras` | O que está comprometido e com quem? |
-| Operacional | Pós-obra e manutenção | `/pos-obra` | Quanto custam garantia e retrabalho? |
-| Financeiro e fiscal | Financeiro | `/financeiro` | O que falta pagar e receber? |
-| Financeiro e fiscal | Notas fiscais | `/notas-fiscais` | Que documentos sustentam os números? |
-| Financeiro e fiscal | Tributário | `/tributario` | O que é devido e o que foi pago? |
-| Financeiro e fiscal | Lucratividade | `/lucratividade` | Quais obras e clientes dão lucro? |
-| Administração | Configurações | `/configuracoes` | Como o sistema se comporta? |
+| Departamento | Módulo | Rota | No celular | Pergunta que responde |
+| --- | --- | --- | --- | --- |
+| Visão geral | Dashboard | `/` | Início | Como está a empresa? |
+| Visão geral | Indicadores e relatórios | `/relatorios` | Mais | Como cada mês contribuiu? |
+| Comercial | Clientes | `/clientes` | Mais | Para quem trabalhamos? |
+| Comercial | Propostas e contratos | `/comercial` | Mais | O que foi vendido e por quanto? |
+| Obras | Obras | `/obras` | Obras | Quanto cada obra custa e rende? |
+| Obras | Mão de obra | `/mao-de-obra` | Mais | Quantas horas cada obra consumiu? |
+| Obras | Pós-obra e manutenção | `/pos-obra` | Obras | Quanto custam garantia e retrabalho? |
+| Suprimentos | Compras e fornecedores | `/compras` | Mais | O que está comprometido e com quem? |
+| Suprimentos | Materiais e estoque | `/estoque` | Mais | O que há em estoque e o que foi consumido? |
+| Notas fiscais | Notas fiscais | `/notas-fiscais` | Notas | Que documentos sustentam os números? |
+| Financeiro | Financeiro | `/financeiro` | Financeiro | O que falta pagar e receber? |
+| Financeiro | Tributário | `/tributario` | Financeiro | O que é devido e o que foi pago? |
+| Financeiro | Lucratividade | `/lucratividade` | Financeiro | Quais obras e clientes dão lucro? |
+| Configurações | Configurações | `/configuracoes` | Mais | Como o sistema se comporta? |
 
-## Escopo das fases 1 a 2.3 (atual)
+## Escopo das fases 1 a 2.4 (atual)
 
-Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo.
+Incluído: documentação, arquitetura, design system, navegação entre os 14 módulos, camada de dados demonstrativa, cálculos testados, dashboard com filtros, central de alertas, estrutura visual da central fiscal, publicação no GitHub Pages, diagnóstico da conexão com o Supabase, banco multiempresa, autenticação, cadastro de empresas, convites, perfis de acesso e cadastros de clientes, fornecedores, mão de obra, materiais e categorias de custo. A fase 2.4 reorganizou a navegação e adaptou as telas ao celular, sem acrescentar operações.
 
 Fora do escopo: outros serviços externos, APIs pagas, pagamentos, leitura de XML/PDF/imagem, folha de pagamento, abertura de obras e demais registros operacionais, e qualquer cálculo de tributo com valor legal.
 
