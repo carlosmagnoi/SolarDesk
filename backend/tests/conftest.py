@@ -3,6 +3,7 @@
 import json
 import time
 from collections.abc import Callable, Iterator
+from typing import Any
 from uuid import UUID
 
 import httpx2
@@ -34,6 +35,9 @@ class SupabaseFalso:
         self.falhar: Exception | httpx2.Response | None = None
         """Resposta para tudo o que não for a busca de chaves."""
         self.ignorar_filtro = False
+        self.linhas: dict[str, list[dict[str, object]]] = {"empresas": [{"documento": None}]}
+        """O que as outras tabelas devolvem, já como o RLS deixaria."""
+        self.resposta_da_funcao: httpx2.Response | None = None
         self.vinculos: dict[UUID, list[dict[str, object]]] = {
             ANA: [{"empresa_id": str(EMPRESA_A), "perfil": "financeiro", "empresas": {"nome": "Empresa A"}}],
             BRUNO: [{"empresa_id": str(EMPRESA_B), "perfil": "proprietario", "empresas": {"nome": "Empresa B"}}],
@@ -81,13 +85,22 @@ class SupabaseFalso:
                 return httpx2.Response(403, json={"error_code": "bad_jwt"})
             return httpx2.Response(200, json={"id": dados["sub"]})
 
-        assert pedido.url.path == "/rest/v1/membros_empresa"
+        if pedido.url.path == "/rest/v1/rpc/registrar_tentativa_de_importacao":
+            return httpx2.Response(204)
+        if pedido.url.path.startswith("/rest/v1/rpc/"):
+            assert self.resposta_da_funcao is not None
+            return self.resposta_da_funcao
+        if (tabela := pedido.url.path.removeprefix("/rest/v1/")) != "membros_empresa":
+            return httpx2.Response(200, json=self.linhas.get(tabela, []))
         # Como o RLS: responde conforme o token, seja qual for o filtro pedido.
         pessoa = UUID(jwt.decode(token, options={"verify_signature": False})["sub"])
         assert pedido.url.params["usuario_id"] == f"eq.{pessoa}"
         filtro = pedido.url.params.get("empresa_id")
         linhas = [v for v in self.vinculos[pessoa] if self.ignorar_filtro or filtro in (None, f"eq.{v['empresa_id']}")]
         return httpx2.Response(200, json=linhas)
+
+    def chamadas(self, funcao: str) -> list[dict[str, Any]]:
+        return [json.loads(pedido.content) for pedido in self.pedidos if pedido.url.path.endswith(f"/rpc/{funcao}")]
 
     def buscas_de_chaves(self) -> int:
         return sum(pedido.url.path.endswith("jwks.json") for pedido in self.pedidos)

@@ -10,12 +10,14 @@ from starlette.middleware.cors import CORSMiddleware
 from app.configuracao import Configuracao
 from app.nucleo.erros import registrar_erros
 from app.nucleo.logs import configurar_logs
-from app.nucleo.middleware import CABECALHO_ID, Requisicoes
+from app.nucleo.middleware import CABECALHO_ID, LimiteDeCorpo, Requisicoes
 from app.repositorios.supabase.autenticador import AutenticadorSupabase
 from app.repositorios.supabase.cliente import ClienteSupabase, criar_cliente_http
+from app.repositorios.supabase.notas import NotasSupabase
 from app.repositorios.supabase.vinculos import VinculosSupabase
 from app.rotas import v1
 from app.servicos.acesso import ServicoAcesso
+from app.servicos.notas import ServicoNotas
 from app.versao import VERSAO
 
 
@@ -44,11 +46,13 @@ def criar_app(configuracao: Configuracao | None = None, transporte: httpx2.Async
     )
     app.state.autenticador = AutenticadorSupabase(supabase, conf.emissor)
     app.state.servico_acesso = ServicoAcesso(VinculosSupabase(supabase))
+    app.state.servico_notas = ServicoNotas(NotasSupabase(supabase))
 
     registrar_erros(app)
     app.include_router(v1.roteador)
 
     # O último acrescentado fica por fora: o CORS vale também para as respostas de erro.
+    app.add_middleware(LimiteDeCorpo)
     app.add_middleware(Requisicoes)
     app.add_middleware(
         CORSMiddleware,
@@ -56,8 +60,8 @@ def criar_app(configuracao: Configuracao | None = None, transporte: httpx2.Async
         # A sessão vai no cabeçalho Authorization. Cookies não são usados nem aceitos.
         allow_credentials=False,
         # Só o que já existe. Acrescente aqui o método da primeira rota que gravar dados.
-        allow_methods=["GET"],
-        allow_headers=["Authorization"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
         expose_headers=[CABECALHO_ID],
         max_age=600,
     )

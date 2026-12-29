@@ -125,8 +125,8 @@ Margem líquida = resultado ÷ receita líquida
 
 - A chave de um lançamento de custo é a sua origem. Consolidar duas vezes o mesmo documento é erro, não soma.
 - A chave de um título é origem + parcela.
-- A chave de uma nota é tipo + emitente + série + número. Quando houver leitura de XML, será a chave de acesso.
-- No banco, essas chaves serão restrições `UNIQUE`.
+- A chave de uma nota é tipo + emitente + série + número. Na nota importada de XML, é a chave de acesso, única por empresa no banco, inclusive em pedidos simultâneos. Empresas diferentes podem ter a mesma nota.
+- No banco, essas chaves são restrições `UNIQUE`, à medida que cada tabela é criada.
 - Nota de entrada gera título a pagar; o consumo gera custo. São fatos diferentes e nunca se somam no mesmo indicador.
 
 **RN-14 — Nota cancelada** não entra em faturamento, tributos nem títulos, mas permanece no histórico.
@@ -150,9 +150,28 @@ Margem líquida = resultado ÷ receita líquida
 
 A classificação é uma leitura à parte e nunca muda a linha do resultado. A categoria "Tributos" tem natureza própria e não soma nas despesas: devido e pago vêm da apuração (RN-06).
 
-**RN-25 — Identificação de fornecedor e material.** Na empresa, o CNPJ do fornecedor e o código interno do material são únicos; fornecedor sem CNPJ não repete o nome. Cada código usado por um fornecedor aponta para um único material, e um material pode ter vários códigos. A futura leitura de notas usará essas chaves e exigirá conferência antes de criar qualquer registro.
+**RN-25 — Identificação de fornecedor e material.** Na empresa, o CNPJ ou CPF do fornecedor e o código interno do material são únicos; fornecedor sem documento não repete o nome. Cada código usado por um fornecedor aponta para um único material, e um material pode ter vários códigos. A importação de notas procura o emitente pelo documento e só cria o fornecedor depois da confirmação da pessoa. Os produtos da nota ainda não são ligados ao catálogo.
 
 O material não tem campo de saldo nem de custo. O saldo virá só das movimentações (RN-03), e o custo, das compras, uma a uma, sem sobrescrever o histórico.
+
+## Notas de compra importadas
+
+**RN-30 — Importar é guardar o documento, e nada mais.** A nota importada não gera custo, título a pagar nem entrada de estoque, e não entra em nenhum indicador. São fatos diferentes, em momentos diferentes:
+
+| Fato | O que é | Nesta fase |
+| --- | --- | --- |
+| Compra | O documento diz o que foi comprado, de quem e por quanto | Registrado |
+| Entrada em estoque | O material chegou e foi conferido (RN-03) | Não existe ainda |
+| Consumo | O material saiu do estoque para uma obra | Não existe ainda |
+| Custo apropriado | O consumo ou serviço virou custo da obra (RN-02) | Não existe ainda |
+| Obrigação financeira | Há um valor a pagar, com vencimento | Não existe ainda |
+| Pagamento | O dinheiro saiu | Não existe ainda |
+
+A destinação (estoque, obra, uso e consumo, imobilizado ou outra) e a obra vinculada registram a **intenção** da compra. Podem ser corrigidas depois, porque não movimentam nada. A obra é obrigatória só quando a destinação é "obra". O conteúdo lido, o XML e o histórico não mudam depois de gravados.
+
+**RN-31 — Ausente não é zero, e nada é arredondado na leitura.** Valor que o XML não traz fica nulo e aparece como "Não informado"; zero informado aparece como zero. Totais e tributos ficam em centavos, como no leiaute. Quantidade guarda quatro casas e valor unitário, dez: convertê-los para milésimos e centavos mudaria o documento. Divergência entre itens e totais gera aviso, sem corrigir o valor.
+
+**RN-32 — Conferir a estrutura não é confirmar a nota.** A leitura confere o leiaute, a chave de acesso e a coerência entre os campos. **Não** confere a assinatura digital nem consulta a SEFAZ: não prova que a nota é autêntica, nem que continua autorizada. O protocolo exibido é o que está no arquivo. Arquivo cujo próprio protocolo diz que a nota não foi autorizada é recusado. Nota sem protocolo, de homologação ou com outro destinatário é aceita com aviso.
 
 ## Empresas e acesso
 

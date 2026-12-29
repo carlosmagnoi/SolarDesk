@@ -5,58 +5,15 @@
 
 import json
 import time
-from collections.abc import Iterator
-from dataclasses import dataclass
-from uuid import UUID
 
-import httpx2
 import jwt
 import pytest
-from fastapi.testclient import TestClient
 
-from app.configuracao import Configuracao
-from app.principal import criar_app
 from app.validacoes.permissoes import PERMISSOES
-from tests.integracao.supabase_local import CHAVE, ENDERECO, Pessoa, SupabaseLocal
+from tests.integracao.conftest import Cenario
+from tests.integracao.supabase_local import ENDERECO
 
 pytestmark = pytest.mark.integracao
-
-
-@dataclass
-class Cenario:
-    supabase: SupabaseLocal
-    api: TestClient
-    ana: Pessoa
-    bruno: Pessoa
-    ivo: Pessoa
-    """Instalador em A."""
-    empresa_a: UUID
-    empresa_b: UUID
-
-    def pedir(self, caminho: str, token: str) -> httpx2.Response:
-        return self.api.get(f"/api/v1{caminho}", headers={"Authorization": f"Bearer {token}"})
-
-    def acesso(self, empresa: UUID, token: str) -> int:
-        return self.pedir(f"/empresas/{empresa}/acesso", token).status_code
-
-
-@pytest.fixture(scope="module")
-def cenario() -> Iterator[Cenario]:
-    supabase = SupabaseLocal()
-    try:
-        supabase.iniciar()
-        ana, bruno, ivo = (supabase.cadastrar(nome) for nome in ("ana", "bruno", "ivo"))
-        # CNPJ de exemplo da documentação da Receita e outro fictício.
-        empresa_a = supabase.criar_empresa(ana, "Empresa A", "12ABC34501DE35")
-        empresa_b = supabase.criar_empresa(bruno, "Empresa B", "11222333000181")
-        supabase.convidar(ana, empresa_a, ivo, "instalador")
-        conf = Configuracao(
-            _env_file=None, supabase_url=ENDERECO, supabase_publishable_key=CHAVE, ambiente="desenvolvimento"
-        )
-        with TestClient(criar_app(conf)) as api:
-            yield Cenario(supabase, api, ana, bruno, ivo, empresa_a, empresa_b)
-    finally:
-        supabase.encerrar()
 
 
 def test_sessao_real_e_assinada_com_chave_assimetrica(cenario: Cenario) -> None:
