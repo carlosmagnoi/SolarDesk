@@ -12,6 +12,11 @@ export const DUPLICADO = '23505'
 export const RESTRICAO = '23514'
 export const CHAVE_ESTRANGEIRA = '23503'
 const SEM_PERMISSAO = '42501'
+/** Sentido das recusas do banco ao gravar um registro. */
+export const RECUSAS = { [DUPLICADO]: 'cadastro_repetido', [RESTRICAO]: 'dados_invalidos', [CHAVE_ESTRANGEIRA]: 'registro_indisponivel' } as const
+
+/** Identificador em outro formato nem chega ao banco, que recusaria o pedido em vez de dizer que não existe. */
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 interface Resposta {
   data: unknown

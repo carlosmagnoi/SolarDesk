@@ -4,8 +4,9 @@ import type {
 } from '@/domain/types'
 import type { GestaoCadastros, RepositorioCadastro } from '../contratos'
 import { ErroDeConexao } from '../erros'
-import { CHAVE_ESTRANGEIRA, criarChamadas, DUPLICADO, RESTRICAO } from './chamadas'
+import { criarChamadas, RECUSAS, UUID } from './chamadas'
 import type { ClienteSupabase } from './cliente'
+import { criarGestaoDeObras } from './obras'
 
 type Linha = Record<string, unknown>
 
@@ -64,11 +65,8 @@ const COLUNAS_REMUNERACAO: Record<keyof Remuneracao, string> = {
   encargos: 'encargos', beneficiosMensais: 'beneficios_mensais',
 }
 
-const RECUSAS = { [DUPLICADO]: 'cadastro_repetido', [RESTRICAO]: 'dados_invalidos', [CHAVE_ESTRANGEIRA]: 'registro_indisponivel' } as const
 /** A página pedida começa depois do último registro. */
 const PAGINA_INEXISTENTE = 'HTTP 416'
-
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** `%`, `_` e `\` têm sentido próprio no LIKE; `*` a API troca por `%`. */
 const comoTexto = (palavra: string) => `%${palavra.replace(/\*/g, '').replace(/[\\%_]/g, '\\$&')}%`
@@ -141,6 +139,8 @@ export function criarGestaoSupabase(obterCliente: () => Promise<ClienteSupabase>
     funcionarios: repositorio(FUNCIONARIOS).metodos,
     materiais: repositorio(MATERIAIS).metodos,
     categorias: { ...categorias.metodos, criar: (ficha, codigo) => categorias.incluir(ficha, { codigo }) },
+
+    obras: criarGestaoDeObras(obterCliente, empresaId),
 
     async interacoes(clienteId) {
       const linhas = await executar<(Omit<Interacao, 'ocorridoEm'> & { ocorrido_em: string })[]>((cliente, sinal) => cliente.from('interacoes_cliente')

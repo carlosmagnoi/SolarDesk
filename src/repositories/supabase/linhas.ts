@@ -56,7 +56,7 @@ export const CATEGORIAS_CUSTO: Mapeamento<LinhaCategoria, CategoriaDeCusto> = {
   }),
 }
 
-interface LinhaObra extends LinhaBase, Pick<Obra, 'codigo' | 'nome' | 'status' | 'cidade' | 'uf'> {
+interface LinhaObra extends LinhaBase, Pick<Obra, 'codigo' | 'nome' | 'status' | 'etapa' | 'situacao' | 'arquivada' | 'cidade' | 'uf'> {
   cliente_id: string
   potencia_wp: number
   data_inicio: string
@@ -65,9 +65,10 @@ interface LinhaObra extends LinhaBase, Pick<Obra, 'codigo' | 'nome' | 'status' |
 }
 export const OBRAS: Mapeamento<LinhaObra, Obra> = {
   tabela: 'obras',
-  colunas: 'id, empresa_id, codigo, nome, cliente_id, status, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao, data_conclusao',
+  colunas: 'id, empresa_id, codigo, nome, cliente_id, status, etapa, situacao, arquivada, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao, data_conclusao',
   converter: (linha) => ({
     ...base(linha), codigo: linha.codigo, nome: linha.nome, clienteId: linha.cliente_id, contratoId: null, status: linha.status,
+    etapa: linha.etapa, situacao: linha.situacao, arquivada: linha.arquivada,
     potenciaWp: linha.potencia_wp, cidade: linha.cidade, uf: linha.uf, dataInicio: linha.data_inicio,
     dataPrevistaConclusao: linha.data_prevista_conclusao, dataConclusao: linha.data_conclusao,
   }),

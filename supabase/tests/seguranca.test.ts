@@ -14,10 +14,10 @@ const SEM_EMPRESA = uuid('d', 1)
 
 const CADASTROS = [
   'clientes', 'fornecedores', 'materiais', 'funcionarios', 'categorias_custo', 'obras',
-  'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores',
+  'interacoes_cliente', 'remuneracoes', 'materiais_fornecedores', 'obras_equipe', 'obras_valores',
 ] as const
 type Cadastro = (typeof CADASTROS)[number]
-const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', ...CADASTROS]
+const TABELAS = ['usuarios', 'convites', 'empresas', 'membros_empresa', 'eventos_auditoria', 'obras_historico', ...CADASTROS]
 
 /** A matriz documentada em docs/BANCO_DE_DADOS.md, escrita de novo para conferir a do banco. */
 const direcao: Perfil[] = ['proprietario', 'administrador']
@@ -45,6 +45,14 @@ const MATRIZ: Record<Cadastro, Record<Acao, Perfil[]>> = {
     criar: [...direcao, 'almoxarife'], atualizar: [], excluir: [...direcao, 'almoxarife'],
   },
   obras: { ler: [...PERFIS], criar: [...direcao, 'gestor_obras'], atualizar: [...direcao, 'gestor_obras'], excluir: direcao },
+  obras_equipe: {
+    ler: [...direcao, 'financeiro', 'gestor_obras', 'contador'],
+    criar: [...direcao, 'gestor_obras'], atualizar: [], excluir: [...direcao, 'gestor_obras'],
+  },
+  obras_valores: {
+    ler: [...direcao, 'financeiro', 'comercial', 'gestor_obras', 'contador'],
+    criar: [...direcao, 'gestor_obras'], atualizar: [...direcao, 'gestor_obras'], excluir: [],
+  },
 }
 
 let banco: Banco
@@ -55,6 +63,9 @@ const idDe: Record<string, Partial<Record<Cadastro, string>>> = {}
 const clienteDe: Record<string, string> = {}
 /** Cada pessoa tem uma só remuneração: estes funcionários ainda não a têm. */
 const semValor: Record<string, string[]> = {}
+/** Cada obra tem um só registro de valores. */
+const obraSemValor: Record<string, string[]> = {}
+const vez = (n: number | string) => (n === 'base' ? 0 : n === 'alvo' ? 1 : 2)
 
 /** Comando que cria um registro válido. `n` evita repetir chaves únicas. */
 const inserir = (tabela: Cadastro, empresa: string, n: number | string): string => {
@@ -65,21 +76,25 @@ const inserir = (tabela: Cadastro, empresa: string, n: number | string): string 
     funcionarios: `(empresa_id, nome) values ('${empresa}', 'Pessoa ${n}')`,
     categorias_custo: `(empresa_id, codigo, nome, grupo, classificacao) values ('${empresa}', 'extra_${n}', 'Extra', 'logistica', 'custo_direto')`,
     interacoes_cliente: `(empresa_id, cliente_id, tipo, descricao, ocorrido_em) values ('${empresa}', '${clienteDe[empresa]}', 'visita', 'Conversa ${n}', '2026-01-10')`,
-    remuneracoes: `(empresa_id, funcionario_id, valor_hora) values ('${empresa}', '${semValor[empresa]?.[n === 'base' ? 0 : n === 'alvo' ? 1 : 2]}', 4500)`,
+    remuneracoes: `(empresa_id, funcionario_id, valor_hora) values ('${empresa}', '${semValor[empresa]?.[vez(n)]}', 4500)`,
     materiais_fornecedores: `(empresa_id, material_id, fornecedor_id, codigo) values ('${empresa}', '${idDe[empresa]?.materiais}', '${idDe[empresa]?.fornecedores}', 'F-${n}')`,
-    obras: `(empresa_id, codigo, nome, cliente_id, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao)
-      values ('${empresa}', 'OB-${n}', 'Obra', '${clienteDe[empresa]}', 5850, 'Cidade', 'SP', '2026-01-10', '2026-02-10')`,
+    obras: `(empresa_id, nome, cliente_id, potencia_wp, cidade, uf, data_inicio, data_prevista_conclusao)
+      values ('${empresa}', 'Obra ${n}', '${clienteDe[empresa]}', 5850, 'Cidade', 'SP', '2026-01-10', '2026-02-10')`,
+    obras_equipe: `(empresa_id, obra_id, funcionario_id) values ('${empresa}', '${idDe[empresa]?.obras}', '${semValor[empresa]?.[vez(n)]}')`,
+    obras_valores: `(empresa_id, obra_id, valor_contrato) values ('${empresa}', '${obraSemValor[empresa]?.[vez(n)]}', 100)`,
   }
   return `insert into public.${tabela} ${comandos[tabela]}`
 }
 const COLUNA_EDITAVEL: Record<Cadastro, string> = {
   clientes: 'nome', fornecedores: 'nome', materiais: 'descricao', funcionarios: 'nome', categorias_custo: 'nome', obras: 'nome',
   interacoes_cliente: 'descricao', remuneracoes: 'valor_hora', materiais_fornecedores: 'descricao',
+  obras_equipe: 'funcionario_id', obras_valores: 'custo_estimado',
 }
-const novoValor = (tabela: Cadastro) => `${COLUNA_EDITAVEL[tabela]} = ${tabela === 'remuneracoes' ? 1 : `'Novo'`}`
+const NUMERICAS: Cadastro[] = ['remuneracoes', 'obras_valores']
+const novoValor = (tabela: Cadastro) => `${COLUNA_EDITAVEL[tabela]} = ${NUMERICAS.includes(tabela) ? 1 : tabela === 'obras_equipe' ? 'funcionario_id' : `'Novo'`}`
 /** Alteração sem permissão alguma na tabela dá erro; com permissão, mas fora do alcance do perfil, não acha a linha. */
-const SEM_EDICAO: Cadastro[] = ['interacoes_cliente', 'materiais_fornecedores']
-const SEM_EXCLUSAO: Cadastro[] = ['interacoes_cliente', 'remuneracoes']
+const SEM_EDICAO: Cadastro[] = ['interacoes_cliente', 'materiais_fornecedores', 'obras_equipe']
+const SEM_EXCLUSAO: Cadastro[] = ['interacoes_cliente', 'remuneracoes', 'obras_valores']
 
 /** Troca a identidade da transação, como a Data API faz a cada chamada. */
 async function como(usuario: string | null, metadados: object = {}) {
@@ -144,6 +159,10 @@ beforeAll(async () => {
         const pessoas = await banco.consultar(
           `insert into public.funcionarios (empresa_id, nome) select $1, 'Sem valor ' || n from generate_series(1, 3) n returning id`, [empresa])
         semValor[empresa] = pessoas.map((pessoa) => String(pessoa.id))
+      }
+      if (tabela === 'obras_valores') {
+        obraSemValor[empresa] = []
+        for (const n of [1, 2, 3]) obraSemValor[empresa].push(String((await banco.consultar(`${inserir('obras', empresa, `sem valor ${n}`)} returning id`))[0]?.id))
       }
       const [linha] = await banco.consultar(`${inserir(tabela, empresa, 'base')} returning id`)
       idDe[empresa][tabela] = String(linha?.id)
@@ -225,17 +244,18 @@ describe('integridade dos relacionamentos', () => {
   })
 
   it('RN-01 e RN-13: códigos são únicos por empresa, e não entre empresas', async () => {
-    expect(await erroDe(inserir('obras', empresaA, 'base'))).toBe(DUPLICADO)
+    const comCodigo = (empresa: string) => inserir('obras', empresa, 'x').replace('(empresa_id,', '(codigo, empresa_id,').replace('values (', `values ('OB-X', `)
+    expect(await erroDe(comCodigo(empresaA))).toBeNull()
+    expect(await erroDe(comCodigo(empresaA))).toBe(DUPLICADO)
+    expect(await erroDe(comCodigo(empresaB))).toBeNull()
     expect(await erroDe(inserir('materiais', empresaA, 'base'))).toBe(DUPLICADO)
-    expect(await erroDe(inserir('obras', empresaA, 'novo'))).toBeNull()
-    expect(await erroDe(inserir('obras', empresaB, 'novo'))).toBeNull()
   })
 
   it('exige datas coerentes na obra e documento compatível com o tipo de cliente', async () => {
     const obra = (mudanca: string) => erroDe(`update public.obras set ${mudanca} where empresa_id = '${empresaA}'`)
-    expect(await obra(`status = 'concluida'`)).toBe(RESTRICAO)
+    expect(await obra(`etapa = 'concluida'`)).toBe(RESTRICAO)
     expect(await obra(`data_prevista_conclusao = '2025-01-01'`)).toBe(RESTRICAO)
-    expect(await obra(`status = 'concluida', data_conclusao = '2026-02-01'`)).toBeNull()
+    expect(await obra(`etapa = 'concluida', data_conclusao = '2026-02-01'`)).toBeNull()
     const documento = (valor: string) => erroDe(`update public.clientes set documento = '${valor}' where empresa_id = '${empresaA}'`)
     expect(await documento('00000000000000')).toBe(RESTRICAO)
     expect(await documento('00000000000')).toBeNull()

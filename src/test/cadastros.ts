@@ -1,6 +1,9 @@
 import { palavrasDaBusca, normalizarBusca } from '@/domain/calculations/cadastros'
-import type { CodigoNoFornecedor, ConsultaCadastro, FichaCliente, Interacao, Registro, Remuneracao } from '@/domain/types'
-import type { GestaoCadastros, RepositorioCadastro } from '@/repositories/contratos'
+import { statusDaObra } from '@/domain/calculations/obras'
+import type {
+  AndamentoObra, CodigoNoFornecedor, ConsultaCadastro, EventoDaObra, FichaCliente, FichaObra, Interacao, Obra, Registro, Remuneracao,
+} from '@/domain/types'
+import type { FichasDeObra, GestaoCadastros, GestaoDeObras, RepositorioCadastro, RepositorioLeitura } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
 
 export const FICHA_DE_CLIENTE: FichaCliente = {
@@ -45,6 +48,55 @@ export function cadastroFalso<F extends object, K extends keyof F>(iniciais: Reg
   return repositorio
 }
 
+/** Obras em memória: leitura e gravação sobre os mesmos registros, como no banco. */
+export function obrasFalsas() {
+  const registros = new Map<string, { ficha: FichaObra; andamento: AndamentoObra; arquivada: boolean; historico: EventoDaObra[] }>()
+  const obraDe = (id: string): Obra => {
+    const { ficha, andamento: { etapa, situacao, dataConclusao }, arquivada } = registros.get(id)!
+    return {
+      id, empresaId: 'a', codigo: `OB-2026-${id.slice(1).padStart(3, '0')}`, nome: ficha.nome, clienteId: ficha.clienteId, contratoId: null,
+      status: statusDaObra(etapa, situacao), etapa, situacao, arquivada, potenciaWp: ficha.potenciaWp, cidade: ficha.cidade, uf: ficha.uf,
+      dataInicio: ficha.dataInicio, dataPrevistaConclusao: ficha.dataPrevistaConclusao, dataConclusao,
+    }
+  }
+  const anotar = (id: string, evento: EventoDaObra) => registros.get(id)!.historico.unshift(evento)
+  const novo = () => ({ id: crypto.randomUUID(), em: new Date().toISOString(), autor: 'Pessoa Fictícia' })
+  const leitura: RepositorioLeitura<Obra> = {
+    listar: async () => [...registros.keys()].map(obraDe),
+    obterPorId: async (id) => (registros.has(id) ? obraDe(id) : null),
+  }
+  const fichas: FichasDeObra = {
+    async obter(id) {
+      const registro = registros.get(id)
+      if (!registro) return null
+      const ids = [registro.ficha.responsavelTecnicoId, ...registro.ficha.equipe]
+      return {
+        ficha: { ...registro.ficha, dataConclusao: registro.andamento.dataConclusao }, motivo: registro.andamento.motivo,
+        pessoas: [...new Set(ids)].filter(Boolean).map((pessoa) => ({ id: pessoa, nome: `Pessoa ${pessoa}`, funcao: 'Instalador' })),
+      }
+    },
+    historico: async (id) => [...(registros.get(id)?.historico ?? [])],
+  }
+  const gestao: GestaoDeObras = {
+    async criar(ficha) {
+      const id = `o${registros.size + 1}`
+      registros.set(id, { ficha, andamento: { etapa: 'planejamento', situacao: 'ativa', motivo: '', dataConclusao: null }, arquivada: false, historico: [] })
+      anotar(id, { ...novo(), tipo: 'criacao', para: 'planejamento' })
+      return id
+    },
+    async atualizar(id, ficha) { registros.get(id)!.ficha = ficha },
+    async mudarAndamento(id, andamento) {
+      const registro = registros.get(id)!
+      const { etapa, situacao } = registro.andamento
+      registro.andamento = andamento
+      if (etapa !== andamento.etapa) anotar(id, { ...novo(), tipo: 'etapa', de: etapa, para: andamento.etapa })
+      if (situacao !== andamento.situacao) anotar(id, { ...novo(), tipo: 'situacao', de: situacao, para: andamento.situacao, motivo: andamento.motivo })
+    },
+    async arquivar(id, arquivada) { registros.get(id)!.arquivada = arquivada },
+  }
+  return { leitura, fichas, gestao }
+}
+
 export function gestaoFalsa(alterar: Partial<GestaoCadastros> = {}): GestaoCadastros {
   const interacoes: Interacao[] = []
   const valores = new Map<string, Remuneracao>()
@@ -55,6 +107,7 @@ export function gestaoFalsa(alterar: Partial<GestaoCadastros> = {}): GestaoCadas
     funcionarios: cadastroFalso(),
     materiais: cadastroFalso([], 'codigo'),
     categorias: cadastroFalso([], 'nome'),
+    obras: obrasFalsas().gestao,
     interacoes: async () => [...interacoes],
     registrarInteracao: async (_, interacao) => { interacoes.unshift({ ...interacao, id: `i${interacoes.length}` }) },
     remuneracao: async (id) => valores.get(id) ?? null,

@@ -4,7 +4,7 @@ Cada regra tem um código estável (RN-xx), usado em testes e comentários. Muda
 
 ## Obra e custos
 
-**RN-01 — Obra como centro de custos.** Toda obra tem `id` único e imutável e um `codigo` legível também único (`OB-2026-001`). Todo custo direto aponta para exatamente uma obra. O que não pertence a obra é despesa operacional.
+**RN-01 — Obra como centro de custos.** Toda obra tem `id` único e imutável e um `codigo` legível também único (`OB-2026-001`). O banco gera o código na criação, com ano e sequência próprios de cada empresa, e ele nunca muda nem é reaproveitado. Todo custo direto aponta para exatamente uma obra. O que não pertence a obra é despesa operacional.
 
 **RN-02 — Três estágios de custo.**
 
@@ -23,6 +23,36 @@ Cada regra tem um código estável (RN-xx), usado em testes e comentários. Muda
 **RN-04 — Rateio de nota fiscal.** Uma nota pode ser dividida entre várias obras e o estoque geral. A soma dos rateios é sempre igual ao total da nota, centavo a centavo. A divisão usa o método dos maiores restos: os centavos que sobram vão para as maiores frações; em empate, para o primeiro destino. O rateio indica o destino da compra e não substitui a RN-03.
 
 **RN-05 — Garantia e retrabalho.** Custos de pós-obra são lançados na obra original, mesmo depois de concluída, e reduzem a lucratividade dela. No painel do período, entram na data em que ocorreram.
+
+**RN-26 — Etapa e situação da obra.** São duas informações.
+
+| Informação | Valores |
+| --- | --- |
+| Etapa | Planejamento, projeto e engenharia, homologação, aquisição de materiais, aguardando instalação, em instalação, comissionamento, aguardando conexão, concluída |
+| Situação | Ativa, suspensa, cancelada |
+
+- A obra pode avançar, voltar ou pular etapas. Suspender ou cancelar exige motivo e preserva a etapa em que ela parou; retomar continua dali.
+- Concluir exige a data de conclusão, entre o início e hoje. Reabrir uma obra concluída apaga essa data. Obra concluída não é suspensa nem cancelada.
+- O `status` dos indicadores é derivado: planejada (na primeira etapa), em andamento, suspensa, concluída ou cancelada. Ninguém o informa.
+- Cada mudança entra no histórico com data, autor e motivo. O histórico não é editado nem apagado.
+- A barra de progresso mostra a posição na sequência de etapas, e não o avanço físico.
+- Está atrasada a obra não encerrada cuja previsão de conclusão já passou.
+
+**RN-27 — Arquivar obra.** Obra não é excluída. Só a concluída ou cancelada pode ser arquivada: sai das listas e do quadro, continua nos indicadores e reaparece ao filtrar por "Arquivada". Para mudar de etapa, é preciso desarquivar.
+
+**RN-28 — Valores da obra são restritos.** Valor do contrato e custo estimado ficam fora da ficha técnica. Leem: direção, financeiro, comercial, gestor de obras e contador. Alteram: direção e gestor de obras. Campo vazio é "não informado", diferente de zero.
+
+**RN-29 — Acompanhamento do orçamento.**
+
+| Valor | Definição |
+| --- | --- |
+| Valor contratado | Contrato da obra ou, sem ele, o valor informado na ficha |
+| Orçamento previsto | Soma dos itens do orçamento (RN-02) ou, sem itens, o custo inicialmente estimado |
+| Custos registrados | Realizado (RN-02) |
+| Diferença | Orçamento − custos registrados |
+| Execução do orçamento | Custos registrados ÷ orçamento |
+
+Sem orçamento, diferença e execução são indefinidas e aparecem como "—". Contratado menos orçamento, ou menos custos, **não é lucro**: faltam notas, tributos e despesas. A tela diz isso e não mostra resultado nem margem de uma empresa sem esses registros.
 
 ## Tributos
 

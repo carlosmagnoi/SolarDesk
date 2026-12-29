@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { consolidarCustos } from '@/domain/calculations/custos'
 import { somarPor } from '@/domain/calculations/dinheiro'
 import { chaveDoTitulo } from '@/domain/calculations/financeiro'
+import { statusDaObra } from '@/domain/calculations/obras'
 import { chaveDaNota, notaValida, rateioFecha } from '@/domain/calculations/notas'
 import { DATA_REFERENCIA, EMPRESA_ID, gerarDadosDemonstrativos } from '.'
 
-const dados = gerarDadosDemonstrativos()
+const { fichasDeObra, historicoDeObra, ...dados } = gerarDadosDemonstrativos()
 const semRepeticao = (valores: string[]) => expect(new Set(valores).size).toBe(valores.length)
 
 describe('integridade dos dados demonstrativos', () => {
   it('RN-11: gera sempre o mesmo conjunto', () => {
-    expect(gerarDadosDemonstrativos()).toEqual(dados)
+    expect(gerarDadosDemonstrativos()).toEqual({ ...dados, fichasDeObra, historicoDeObra })
   })
 
   it('RN-01 e RN-13: não repete identificadores nem chaves', () => {
@@ -55,6 +56,19 @@ describe('integridade dos dados demonstrativos', () => {
         saldo += movimento.tipo === 'saida_obra' ? -movimento.quantidade : movimento.quantidade
         expect(saldo, `${material.codigo} em ${movimento.data}`).toBeGreaterThanOrEqual(0)
       }
+    }
+  })
+
+  it('RN-26 e RN-29: ficha, histórico e contrato contam a mesma história da obra', () => {
+    for (const obra of dados.obras) {
+      const { ficha } = fichasDeObra[obra.id]!
+      const historico = historicoDeObra[obra.id]!
+      expect(statusDaObra(obra.etapa, obra.situacao)).toBe(obra.status)
+      expect(historico[0]).toMatchObject({ para: obra.etapa })
+      expect(historico.map(({ em }) => em)).toEqual(historico.map(({ em }) => em).sort().reverse())
+      expect(historico[0]!.em.slice(0, 10) <= DATA_REFERENCIA).toBe(true)
+      expect(ficha.valorContrato).toBe(dados.contratos.find((contrato) => contrato.obraId === obra.id)?.valor)
+      expect(ficha.custoEstimado).toBe(somarPor(dados.orcamento.filter((item) => item.obraId === obra.id), (item) => item.valorPrevisto))
     }
   })
 

@@ -1,15 +1,16 @@
-import { competenciaDe, competenciasDoPeriodo, somarDias, somarMeses } from '@/domain/calculations/datas'
+import { competenciaDe, competenciasDoPeriodo, diasEntre, somarDias, somarMeses } from '@/domain/calculations/datas'
 import {
   aplicarPercentual, centavos, milesimos, ratear, somar, somarPor, subtrair, valorDaQuantidade, ZERO,
 } from '@/domain/calculations/dinheiro'
 import { notaValida } from '@/domain/calculations/notas'
+import { ETAPAS } from '@/domain/calculations/obras'
 import type {
   ApontamentoMaoDeObra, ApuracaoTributaria, Baixa, CategoriaCusto, Centavos, ChamadoPosObra, Contrato,
-  Despesa, Garantia, ItemNotaFiscal, ItemOrcamento, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
+  Despesa, DetalhesObra, EventoDaObra, Garantia, ItemNotaFiscal, ItemOrcamento, MovimentoEstoque, NotaFiscal, Obra, PedidoCompra,
   RateioNotaFiscal, TituloFinanceiro,
 } from '@/domain/types'
 import {
-  categoriasCusto, clientes, CUSTO_HORA_EQUIPE, DATA_REFERENCIA, despesasMensais, EMPRESA_ID, equipes, fornecedores,
+  categoriasCusto, clientes, CUSTO_HORA_EQUIPE, DATA_REFERENCIA, despesasMensais, EMPRESA_ID, equipes, ETAPA_DA_OBRA, fornecedores,
   funcionarios, lotesDeCompra, materiais, type MaterialId, MESES_DE_GARANTIA, PERCENTUAIS_FICTICIOS, PRECO_NOTA, premissasObras,
   type PremissaObra, premissasPosObra, PRIMEIRA_COMPETENCIA,
 } from './parametros'
@@ -50,6 +51,8 @@ const HORAS_POR_MODULO_MILESIMOS = 1100
 export function gerarDadosDemonstrativos() {
   const obras: Obra[] = []
   const contratos: Contrato[] = []
+  const fichasDeObra: Record<string, DetalhesObra> = {}
+  const historicoDeObra: Record<string, EventoDaObra[]> = {}
   const orcamento: ItemOrcamento[] = []
   const pedidos: PedidoCompra[] = []
   const movimentos: MovimentoEstoque[] = []
@@ -90,6 +93,7 @@ export function gerarDadosDemonstrativos() {
     obras.push({
       id: obraId, empresaId, codigo, nome: premissa.nome, clienteId: premissa.clienteId,
       contratoId: `con-${dois(numero)}`, status, potenciaWp,
+      etapa: concluida ? 'concluida' : ETAPA_DA_OBRA[numero]!, situacao: 'ativa', arquivada: false,
       cidade: clientes.find((cliente) => cliente.id === premissa.clienteId)?.cidade ?? '',
       uf: clientes.find((cliente) => cliente.id === premissa.clienteId)?.uf ?? '',
       dataInicio: inicio, dataPrevistaConclusao: fim, dataConclusao: concluida ? fim : null,
@@ -119,6 +123,30 @@ export function gerarDadosDemonstrativos() {
     for (const [categoria, valorPrevisto] of previstos) {
       orcamento.push({ id: `orc-${dois(numero)}-${categoria}`, empresaId, obraId, categoria, valorPrevisto })
     }
+
+    const noSolo = premissa.nome.includes('solo') || premissa.nome.includes('irrigação')
+    const { cidade, uf, etapa, clienteId } = obras.at(-1)!
+    const naObra = funcionarios.filter((pessoa) => pessoa.id !== 'fun-04')
+    fichasDeObra[obraId] = {
+      motivo: '',
+      pessoas: naObra.map(({ id, nome, funcao }) => ({ id, nome, funcao })),
+      ficha: {
+        nome: premissa.nome, clienteId, cep: '', endereco: '', cidade, uf, responsavelTecnicoId: 'fun-01', responsavelComercialId: '',
+        equipe: naObra.map((pessoa) => pessoa.id), potenciaWp, modulos: premissa.modulos,
+        inversorModelo: 'Inversor string 10 kW', inversores: planejadas['mat-inversor'],
+        estrutura: noSolo ? 'solo' : 'mini_trilho', telhado: noSolo ? 'sem_telhado' : premissa.equipeId === 'eq-02' ? 'metalico' : 'ceramico',
+        valorContrato, custoEstimado: somar(previstos.map(([, valorPrevisto]) => valorPrevisto)),
+        dataInicio: inicio, dataPrevistaConclusao: fim, dataConclusao: concluida ? fim : null, observacoes: '',
+      },
+    }
+    // As etapas vencidas se distribuem por igual entre a assinatura e a conclusão, ou a data de referência.
+    const vencidas = ETAPAS.slice(0, ETAPAS.indexOf(etapa) + 1)
+    const intervalo = diasEntre(dataAssinatura, concluida ? fim : ate)
+    historicoDeObra[obraId] = vencidas.map((para, indice): EventoDaObra => {
+      const passo = concluida ? vencidas.length - 1 : vencidas.length
+      const base = { id: `his-${dois(numero)}-${indice}`, em: `${somarDias(dataAssinatura, Math.floor((intervalo * indice) / passo))}T12:00:00Z`, autor: 'Pessoa fictícia' }
+      return indice === 0 ? { ...base, tipo: 'criacao', para } : { ...base, tipo: 'etapa', de: vencidas[indice - 1]!, para }
+    }).reverse()
 
     const pedidoMateriais = `ped-${dois(numero)}-mat`
     const pedidoServicos = `ped-${dois(numero)}-srv`
@@ -375,6 +403,7 @@ export function gerarDadosDemonstrativos() {
   return {
     clientes, contratos, obras, orcamento, fornecedores, pedidos, materiais, movimentos, equipes,
     apontamentos, despesas, notas, titulos, apuracoes, chamados, garantias, funcionarios, categoriasCusto,
+    fichasDeObra, historicoDeObra,
   }
 }
 
