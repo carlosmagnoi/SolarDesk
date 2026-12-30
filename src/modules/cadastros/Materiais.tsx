@@ -19,6 +19,7 @@ import { AUSENTE, formatarQuantidade } from '@/lib/formatar'
 import { AvisoDeFalha } from '@/modules/acesso/AvisoDeFalha'
 import { CLASSIFICACAO_MATERIAL, UNIDADE_MEDIDA } from '@/modules/rotulos'
 import type { ServicoCadastros } from '@/services/cadastros'
+import { ComprasDoMaterial } from '../compras/ComprasDoMaterial'
 import { Opcoes } from './campos'
 import { FichaDeCadastro, Formulario, type FormularioProps } from './FichaDeCadastro'
 import { type ColunaDaLista, ListaDeCadastro } from './ListaDeCadastro'
@@ -162,7 +163,12 @@ export function FichaDoMaterial() {
       recurso="materiais" rota={ROTA} rotaDaLista="/estoque" tituloDaLista="Materiais e estoque" rotuloNovo="Novo material" descricaoNovo="Descrição, código interno e categoria são obrigatórios."
       vazia={VAZIA} titulo={(material) => material.descricao} repositorio={materiais} Formulario={FormularioMaterial}
       efeitoDeInativar="O material sai das listas e das novas escolhas. O histórico e os códigos associados continuam."
-      complemento={(id) => pode('ler', 'materiais_fornecedores') && <CodigosNosFornecedores materialId={id} />}
+      complemento={(id) => (
+        <>
+          {pode('ler', 'pedidos_compra') && <ComprasDoMaterial materialId={id} />}
+          {pode('ler', 'materiais_fornecedores') && <CodigosNosFornecedores materialId={id} />}
+        </>
+      )}
     />
   )
 }

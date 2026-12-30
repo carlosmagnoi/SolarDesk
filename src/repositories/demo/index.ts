@@ -55,6 +55,7 @@ export function criarAcessoDemo(): AcessoEmpresas {
         funcionarios: daEmpresa(dados.funcionarios),
         categoriasCusto: daEmpresa(dados.categoriasCusto),
         obras: daEmpresa(dados.obras),
+        pedidos: daEmpresa(dados.pedidos),
         fichasDeObra: fichasEmMemoria(dados),
       }
     },

@@ -59,20 +59,20 @@ export function criarNotasSupabase(obterCliente: () => Promise<ClienteSupabase>,
       if (!UUID.test(id)) return null
       const [[linha], itens, tributos] = await Promise.all([
         executar<Linha[]>((cliente, sinal) => cliente.from('notas_fiscais')
-          .select(`${Object.values(COLUNAS_NOTA).join(', ')}, destinacao, criado_em, fornecedores (id, nome), obras (id, codigo, nome), notas_fiscais_arquivos (nome)`)
+          .select(`${Object.values(COLUNAS_NOTA).join(', ')}, destinacao, criado_em, fornecedores (id, nome), obras (id, codigo, nome), pedidos_compra (id, numero), notas_fiscais_arquivos (nome)`)
           .eq('empresa_id', empresaId).eq('id', id).abortSignal(sinal)),
         executar<Linha[]>((cliente, sinal) => cliente.from('notas_fiscais_itens')
           .select(comTexto(COLUNAS_ITEM, 'quantidade', 'valor_unitario')).eq('empresa_id', empresaId).eq('nota_id', id).order('numero').abortSignal(sinal)),
         todosOsTributos(id),
       ])
       if (!linha) return null
-      const { fornecedores: fornecedor, obras: obra, notas_fiscais_arquivos: arquivo, destinacao, criado_em } = linha as unknown as {
+      const { fornecedores: fornecedor, obras: obra, pedidos_compra: pedido, notas_fiscais_arquivos: arquivo, destinacao, criado_em } = linha as unknown as {
         fornecedores: { id: string; nome: string }; obras: { id: string; codigo: string; nome: string } | null
-        notas_fiscais_arquivos: { nome: string } | null; destinacao: NotaNaLista['destinacao']; criado_em: string
+        pedidos_compra: { id: string; numero: string } | null; notas_fiscais_arquivos: { nome: string } | null; destinacao: NotaNaLista['destinacao']; criado_em: string
       }
       return {
         id, nota: lerNota(linha), itens: itens.map(lerItem), tributos: tributos.map(lerTributo),
-        fornecedor, obra, obraId: obra?.id ?? null, destinacao, arquivo: arquivo?.nome ?? '', importadaEm: criado_em,
+        fornecedor, obra, pedido, obraId: obra?.id ?? null, destinacao, arquivo: arquivo?.nome ?? '', importadaEm: criado_em,
       }
     },
 

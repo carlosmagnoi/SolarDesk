@@ -1,8 +1,8 @@
 import type {
-  AndamentoObra, ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, ConfirmacaoDaNota, ConsultaCadastro, Contrato,
+  AndamentoObra, ApontamentoMaoDeObra, ApuracaoTributaria, CategoriaDeCusto, ChamadoPosObra, Cliente, CodigoNoFornecedor, CompraDoMaterial, ConfirmacaoDaNota, ConsultaCadastro, Contrato,
   Convite, ConviteRecebido, DadosEmpresa, DataISO, Despesa, DestinoDaNota, DetalhesObra, Entidade, Equipe, EventoDaObra, FichaCategoria, FichaCliente, FichaFornecedor,
-  FichaFuncionario, FichaMaterial, FichaObra, FiltrosDeNotas, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
-  NotaFiscal, NotaImportada, NotaNaLista, Obra, PaginaDeCadastro, PedidoCompra, PerfilAcesso, PreviaDaNota, Registro, Remuneracao, TentativaDeImportacao,
+  FichaFuncionario, FichaMaterial, FichaObra, FichaPedido, FiltrosDeNotas, FiltrosDePedidos, Fornecedor, Funcionario, Garantia, Interacao, ItemOrcamento, Material, Membro, MovimentoEstoque,
+  NotaDoPedido, NotaFiscal, NotaImportada, NotaNaLista, Obra, PaginaDeCadastro, PedidoCompra, PedidoDetalhado, PedidoNaLista, PerfilAcesso, PreviaDaNota, Registro, Remuneracao, StatusPedido, TentativaDeImportacao,
   TituloFinanceiro, Usuario, VinculoEmpresa,
 } from '@/domain/types'
 
@@ -46,6 +46,7 @@ export interface RepositoriosCadastro {
   funcionarios: RepositorioLeitura<Funcionario>
   categoriasCusto: RepositorioLeitura<CategoriaDeCusto>
   obras: RepositorioLeitura<Obra>
+  pedidos: RepositorioLeitura<PedidoCompra>
   fichasDeObra: FichasDeObra
 }
 
@@ -99,6 +100,7 @@ export interface GestaoCadastros {
   removerCodigo(id: string): Promise<void>
   obras: GestaoDeObras
   notas: RepositorioDeNotas
+  pedidos: RepositorioDePedidos
 }
 
 /** Notas de compra já importadas. O documento não muda; só a destinação pode ser corrigida (RN-30). */
@@ -111,6 +113,21 @@ export interface RepositorioDeNotas {
   arquivo(id: string): Promise<Blob | null>
   /** Histórico de importações, inclusive recusadas, da mais recente para a mais antiga. */
   tentativas(pagina: number, porPagina: number): Promise<PaginaDeCadastro<TentativaDeImportacao>>
+}
+
+export interface RepositorioDePedidos {
+  /** Do pedido mais recente para o mais antigo. */
+  pagina(consulta: { termo: string; filtros: FiltrosDePedidos; pagina: number; porPagina: number }): Promise<PaginaDeCadastro<PedidoNaLista>>
+  obter(id: string): Promise<PedidoDetalhado | null>
+  /** Cria, ou altera o rascunho na versão informada, e devolve o id. O total é calculado pelo banco. */
+  salvar(ficha: FichaPedido, existente: { id: string; versao: number } | null): Promise<string>
+  mudar(pedido: { id: string; versao: number }, status: StatusPedido, motivo: string): Promise<void>
+  /** `null` desfaz o vínculo. */
+  vincularNota(notaId: string, pedidoId: string | null): Promise<void>
+  /** Notas de compra do fornecedor que ainda não atendem a nenhum pedido. */
+  notasParaVincular(fornecedorId: string): Promise<NotaDoPedido[]>
+  /** As compras mais recentes de um material, só de pedidos aprovados ou encerrados. */
+  comprasDoMaterial(materialId: string): Promise<CompraDoMaterial[]>
 }
 
 /** Leitura do arquivo e gravação da nota, na API em Python. */

@@ -8,6 +8,7 @@ import { comoTexto, criarChamadas, naPaginaExistente, RECUSAS, UUID } from './ch
 import type { ClienteSupabase } from './cliente'
 import { criarNotasSupabase } from './notas'
 import { criarGestaoDeObras } from './obras'
+import { criarPedidosSupabase } from './pedidos'
 
 type Linha = Record<string, unknown>
 
@@ -132,6 +133,7 @@ export function criarGestaoSupabase(obterCliente: () => Promise<ClienteSupabase>
 
     obras: criarGestaoDeObras(obterCliente, empresaId),
     notas: criarNotasSupabase(obterCliente, empresaId),
+    pedidos: criarPedidosSupabase(obterCliente, empresaId),
 
     async interacoes(clienteId) {
       const linhas = await executar<(Omit<Interacao, 'ocorridoEm'> & { ocorrido_em: string })[]>((cliente, sinal) => cliente.from('interacoes_cliente')

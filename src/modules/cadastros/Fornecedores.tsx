@@ -4,10 +4,12 @@ import { CampoTexto } from '@/components/ui/CampoTexto'
 import { conferirFornecedor } from '@/domain/calculations/cadastros'
 import type { FichaFornecedor } from '@/domain/types'
 import { useCadastros } from '@/hooks/cadastros'
+import { usePermissao } from '@/hooks/permissao'
 import { useFicha } from '@/hooks/useFicha'
 import { AUSENTE, formatarDocumento, formatarDocumentoNaLista, formatarTelefone } from '@/lib/formatar'
 import { SEGMENTO_FORNECEDOR } from '@/modules/rotulos'
 import type { ServicoCadastros } from '@/services/cadastros'
+import { PedidosDoFornecedor } from '../compras/PedidosDoFornecedor'
 import { CamposDeContato, CamposDeEndereco, Opcoes } from './campos'
 import { FichaDeCadastro, Formulario, type FormularioProps } from './FichaDeCadastro'
 import { type ColunaDaLista, ListaDeCadastro } from './ListaDeCadastro'
@@ -73,12 +75,14 @@ function FormularioFornecedor({ inicial, existente, editavel, aoSalvar }: Formul
 }
 
 export function FichaDoFornecedor() {
+  const pode = usePermissao()
   const { fornecedores } = useCadastros()
   return (
     <FichaDeCadastro
-      recurso="fornecedores" rota={ROTA} rotaDaLista="/compras" tituloDaLista="Compras e fornecedores" rotuloNovo="Novo fornecedor" descricaoNovo="Razão social e categoria são obrigatórias. Informe o CNPJ sempre que tiver."
+      recurso="fornecedores" rota={ROTA} rotaDaLista="/compras?secao=fornecedores" tituloDaLista="Compras e fornecedores" rotuloNovo="Novo fornecedor" descricaoNovo="Razão social e categoria são obrigatórias. Informe o CNPJ sempre que tiver."
       vazia={VAZIA} titulo={(fornecedor) => fornecedor.nome} repositorio={fornecedores} Formulario={FormularioFornecedor}
-      efeitoDeInativar="O fornecedor sai das listas e das novas escolhas. Os vínculos com materiais continuam."
+      efeitoDeInativar="O fornecedor sai das listas e das novas escolhas. Os vínculos com materiais e os pedidos continuam."
+      complemento={(id) => pode('ler', 'pedidos_compra') && <PedidosDoFornecedor fornecedorId={id} />}
     />
   )
 }

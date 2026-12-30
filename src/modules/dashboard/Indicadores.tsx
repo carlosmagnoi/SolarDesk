@@ -33,8 +33,8 @@ export function Indicadores({ painel }: { painel: Painel }) {
           <Indicador rotulo="Situação" valor={STATUS_OBRA[obra.obra.status].texto} apoio={obra.obra.codigo} para={`/obras/${obra.obra.id}`} />
           <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e comprometido sobre o previsto" />
           <Indicador
-            rotulo={obra.custos.acimaDoOrcamento ? 'Acima do orçamento' : 'Saldo do orçamento'} valor={moeda(Math.abs(obra.custos.saldo))}
-            apoio={`de ${moeda(obra.custos.previsto)} previstos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'}
+            rotulo={obra.custos.acimaDoOrcamento ? 'Acima do orçamento' : 'Saldo do orçamento'} valor={obra.custos.previsto === 0 ? AUSENTE : moeda(Math.abs(obra.custos.saldo))}
+            apoio={obra.custos.previsto === 0 ? 'Sem orçamento por itens' : `de ${moeda(obra.custos.previsto)} previstos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'}
           />
           <Indicador rotulo="Custos de pós-obra" valor={moeda(resultado.posObra)} apoio="No período" para="/pos-obra" />
         </GrupoIndicadores>

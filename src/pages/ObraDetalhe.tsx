@@ -87,7 +87,7 @@ export default function ObraDetalhe() {
               </>
             )
           }
-          const { obra, cliente, custos, referencia } = detalhe
+          const { obra, cliente, acimaDoOrcamento, referencia } = detalhe
           return (
             <>
               <CabecalhoPagina
@@ -95,7 +95,7 @@ export default function ObraDetalhe() {
                 descricao={`${obra.codigo} · ${cliente ? `${cliente.nome} · ` : ''}${obra.cidade}, ${obra.uf} · ${formatarPotencia(obra.potenciaWp)}`}
                 acoes={
                   <div className="flex flex-wrap items-center gap-2">
-                    <SelosDaObra obra={obra} referencia={referencia} acimaDoOrcamento={custos.acimaDoOrcamento} />
+                    <SelosDaObra obra={obra} referencia={referencia} acimaDoOrcamento={acimaDoOrcamento} />
                     {temDashboard && <LinkInterno to={`/?obra=${obra.id}`} className="inline-flex min-h-11 items-center px-1 font-medium text-acao underline-offset-4 hover:underline md:min-h-0">Ver no dashboard</LinkInterno>}
                     {editavel && <LinkInterno to={`/obras/${obra.id}/editar`} className={ACAO}><Pencil aria-hidden className="size-4" />Editar</LinkInterno>}
                   </div>

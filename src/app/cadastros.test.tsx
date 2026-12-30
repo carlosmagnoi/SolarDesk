@@ -172,7 +172,7 @@ describe('primeiros passos', () => {
     expect(screen.getByText('Cadastrar o primeiro cliente')).toHaveTextContent('concluído')
     expect(screen.getByText('Cadastrar o primeiro fornecedor')).toHaveTextContent('a fazer')
     expect(screen.queryByRole('link', { name: 'Cadastrar o primeiro cliente: abrir' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cadastrar o primeiro fornecedor: abrir' })).toHaveAttribute('href', '/empresa/a/compras')
+    expect(screen.getByRole('link', { name: 'Cadastrar o primeiro fornecedor: abrir' })).toHaveAttribute('href', '/empresa/a/compras?secao=fornecedores')
   })
 })
 
