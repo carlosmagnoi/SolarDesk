@@ -4,7 +4,7 @@ SaaS de gestão para integradoras de energia solar. A **obra é o centro de cust
 
 ## Antes de alterar
 
-Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/BANCO_DE_DADOS.md`, `docs/BACKEND.md` (API em Python), `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (fase atual).
+Leia o que a tarefa tocar: `docs/ARQUITETURA.md` (camadas), `docs/REGRAS_DE_NEGOCIO.md` (RN-xx), `docs/MODELO_DE_DADOS.md`, `docs/BANCO_DE_DADOS.md`, `docs/BACKEND.md` (API em Python), `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md` (etapa atual).
 
 ## Comandos
 
@@ -23,13 +23,14 @@ uv run pytest -m integracao   # login e RLS com o Supabase em contêineres; exig
 
 ## Limites de escopo
 
-- Fase atual: **4.1 — importação de NF-e por XML**. Funcionam os cadastros, as obras e a importação de notas de compra, lidas pela API em Python. Orçamento por itens, compras, estoque, horas e financeiro seguem somente leitura. Não avance de fase, não comece PDF, OCR ou consulta à SEFAZ nem implemente módulos operacionais sem aprovação explícita.
-- Não crie novos cadastros, tabelas, APIs ou pagamentos até a fase correspondente ser aprovada.
+- Etapa atual: **08 — compras e fornecedores**, na numeração 01 a 14 do `ROADMAP.md`. Funcionam os cadastros, as obras, a importação de notas de compra, lidas pela API em Python, e os pedidos de compra. Orçamento por itens, recebimento, estoque, horas e financeiro seguem somente leitura. Não avance de etapa, não comece PDF, OCR ou consulta à SEFAZ nem implemente módulos operacionais sem aprovação explícita.
+- Não crie novos cadastros, tabelas, APIs ou pagamentos até a etapa correspondente ser aprovada.
 - `@supabase/*` só em `src/repositories/supabase`. No frontend, apenas a chave publicável; nunca Secret Key, Service Role Key ou senha do banco.
 - Demonstração em `/demo` e empresa real em `/empresa/:id` nunca misturam dados. Links entre módulos usam `LinkInterno`; o ambiente vem de `useAmbiente`.
 - Cadastro não tem exclusão, só inativação (RN-22). Saldo e custo de material nunca são digitados (RN-25).
 - Etapa e situação da obra só mudam pelas funções de `GestaoDeObras`; `codigo` e `status` são do banco (RN-01, RN-26). Contrato e custo estimado ficam em `obras_valores`, nunca em `obras` (RN-28).
 - Nota importada é só documento: não gera custo, título ou estoque, nem entra em indicador (RN-30). Ausente no XML é nulo, nunca zero (RN-31). Não diga que a nota foi validada na SEFAZ (RN-32).
+- Pedido só muda por `salvar_pedido`, `mudar_pedido` e `vincular_nota_ao_pedido`; só a direção aprova (RN-33). Aprovado é custo comprometido, nunca realizado, título ou estoque (RN-34).
 - Orçamento menos custo não é lucro, e zero por falta de registro é identificado como tal (RN-29).
 - Antes de vender o sistema, é obrigatória a auditoria completa de segurança registrada no `ROADMAP.md`.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.
@@ -81,4 +82,4 @@ Não escreva alíquotas ou regras legais no código. Destacado, recuperável, de
 
 ## Git
 
-Commits pequenos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `chore`, `ci`). Não envie direto à `main`. Ao terminar uma fase, atualize `docs/ROADMAP.md`.
+Commits pequenos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `chore`, `ci`). Não envie direto à `main`. Ao terminar uma etapa, atualize `docs/ROADMAP.md`.

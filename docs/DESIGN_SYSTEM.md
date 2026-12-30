@@ -109,7 +109,7 @@ Só Lucide. Traço de 1,75, definido uma vez em `index.css`; 20 a 22 px na naveg
 
 - **Lista, cards e Kanban** mostram as mesmas obras filtradas. A visão e os filtros ficam no endereço; o termo pesquisado, não.
 - **Kanban.** Uma coluna por etapa, com rolagem horizontal só dentro do quadro. No celular, colunas vazias somem e cada uma ocupa quase toda a tela. Arrastar é atalho do mouse: os botões de voltar e avançar fazem o mesmo por toque e teclado, e o foco acompanha o cartão. Suspensa, cancelada e concluída não se movem pelo quadro.
-- **Página da obra.** Onze áreas em `Abas`; as que o perfil não pode ver não aparecem. Área que depende de módulo futuro mostra "Ainda não implementado" e a fase prevista.
+- **Página da obra.** Onze áreas em `Abas`; as que o perfil não pode ver não aparecem. Área que depende de módulo futuro mostra "Ainda não implementado" e a etapa prevista.
 - Suspender, cancelar e concluir abrem um formulário curto no próprio cartão, com o motivo ou a data.
 
 ## Gráficos
