@@ -142,6 +142,8 @@ tela ──(o mesmo XML + decisão)──► /notas ──► lê de novo ──
 - **O arquivo é hostil.** Até 1 MB e um por pedido. DTD e entidades são recusadas antes da leitura e desligadas no `lxml`, que também não acessa a rede nem aceita árvores gigantes. Só codificações compatíveis com ASCII.
 - **O que é conferido:** modelo 55, leiaute 4.00, dígito da chave, chave contra UF, mês, emitente, série e número, protocolo contra chave, formato de cada campo e nota emitida pela própria empresa.
 - **O que não é:** assinatura digital e situação na SEFAZ (RN-32).
+- **O total da nota é conferido com as parcelas:** produtos, desconto, frete, seguro, outras despesas e tributos que somam. Se não fechar, a prévia traz o aviso `total_divergente` e o valor fica como está no arquivo. Nota de importação fica fora, porque a soma dela segue outra regra.
+- **O banco confere de novo.** `importar_nota` abre o XML e recusa valores diferentes dos do arquivo, mesmo que a chamada não tenha passado pela API. Campo novo gravado pela API precisa entrar também em `privado.nota_confere_com_xml`.
 - **Tributos não extraídos** (ISS, regime monofásico, devolução de IPI e outros) geram o aviso `tributo_nao_reconhecido` e continuam no XML original.
 - **Histórico.** Cada recusa fica em `importacoes_fiscais` com o motivo e o nome do arquivo, sem o conteúdo. O log da API guarda só o código e o nome da tag.
 

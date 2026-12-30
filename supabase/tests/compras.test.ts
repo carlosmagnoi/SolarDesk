@@ -56,7 +56,7 @@ async function nota(fornecedor = fornecedorA, mudancas: Linha = {}) {
   sequencia += 1
   const linha = {
     empresa_id: empresaA, fornecedor_id: fornecedor, chave: String(sequencia).padStart(44, '0'), numero: String(9000 + sequencia), serie: '1', emissao: '2026-03-10', emitida_em: '2026-03-10T10:00:00-03:00', natureza_operacao: 'Venda',
-    tipo_operacao: 'saida', finalidade: 1, ambiente: 'homologacao', emitente: { documento: '1', nome: 'X' }, valor_produtos: 1, valor_total: 40_000, destinacao: 'estoque', ...mudancas,
+    tipo_operacao: 'saida', finalidade: 1, ambiente: 'producao', emitente: { documento: '1', nome: 'X' }, valor_produtos: 1, valor_total: 40_000, destinacao: 'estoque', ...mudancas,
   }
   const colunas = Object.keys(linha)
   return String(await valor(`insert into public.notas_fiscais (${colunas.join(', ')}) select ${colunas.join(', ')} from jsonb_populate_record(null::public.notas_fiscais, $1::jsonb) returning id`, [linha]))
@@ -98,6 +98,60 @@ it('passa em todas as conferências do roteiro manual', async () => {
   const linhas = await banco.consultar(lerSql('verificacao/conferir_compras.sql').replace(/;\s*$/, ''))
   expect(linhas).toHaveLength(6)
   expect(linhas.filter((linha) => linha.resultado !== 'OK')).toEqual([])
+})
+
+it('passa em todas as conferências do arquivo de correções', async () => {
+  const linhas = await banco.consultar(lerSql('verificacao/conferir_correcoes.sql').replace(/;\s*$/, ''))
+  expect(linhas).toHaveLength(5)
+  expect(linhas.filter((linha) => linha.resultado !== 'OK')).toEqual([])
+})
+
+describe('RN-36: repetir o envio não cria outro pedido', () => {
+  const [ENVIO, OUTRO] = [uuid(501), uuid(502)]
+
+  it('o mesmo envio devolve o mesmo pedido, sem gastar número, versão ou histórico', async () => {
+    await como(pessoa.ALMOXARIFE)
+    const pedido = await salvar({ envio: ENVIO })
+    expect(await salvar({ envio: ENVIO })).toBe(pedido)
+    const outro = await salvar({ envio: OUTRO })
+    expect(await banco.consultar('select id, numero, versao from public.pedidos_compra order by numero')).toEqual([
+      { id: pedido, numero: `PC-${ANO}-001`, versao: 1 }, { id: outro, numero: `PC-${ANO}-002`, versao: 1 }])
+    expect(await historico(pedido)).toHaveLength(1)
+    // Mesmo depois de aprovado, a resposta que se perdeu continua sendo a mesma.
+    await como(pessoa.DONA)
+    await mudar(pedido, 1, 'aprovado')
+    await como(pessoa.ALMOXARIFE)
+    expect(await salvar({ envio: ENVIO })).toBe(pedido)
+  })
+
+  it('com outros dados, avisa em vez de descartar a mudança ou criar outro', async () => {
+    await como(pessoa.DONA)
+    await salvar({ envio: ENVIO })
+    expect(await erroDe(() => salvar({ envio: ENVIO, valor_frete: 1 }))).toBe('envio_alterado')
+    expect(await erroDe(() => salvar({ envio: ENVIO }, [item({ quantidade: 1 })]))).toBe('envio_alterado')
+    await como(pessoa.FINANCEIRO)
+    expect(await erroDe(() => salvar({ envio: ENVIO }))).toBe('envio_alterado')
+    expect(await contar('pedidos_compra')).toBe(1)
+  })
+
+  it('o envio recusado não fica registrado, e sem código tudo continua como antes', async () => {
+    await como(pessoa.DONA)
+    expect(await erroDe(() => salvar({ envio: ENVIO, fornecedor_id: inativo }))).toBe('fornecedor_inativo')
+    await salvar({ envio: ENVIO })
+    await salvar()
+    await salvar()
+    expect(await contar('pedidos_compra')).toBe(3)
+  })
+
+  it('RN-18: o código de uma empresa não vale em outra, e ninguém lê ou grava os envios', async () => {
+    await como(pessoa.DONA)
+    const pedido = await salvar({ envio: ENVIO })
+    await como(DONO_B)
+    expect(await salvar({ envio: ENVIO, fornecedor_id: fornecedorB, obra_id: obraB }, [item()], null, null, empresaB)).not.toBe(pedido)
+    for (const sql of ['select * from privado.envios', `select privado.envio_repetido('${empresaA}', 'pedidos_compra', '${ENVIO}', 'x')`, `select privado.anotar_envio('${empresaA}', 'obras', '${OUTRO}', 'x', '${pedido}')`]) {
+      expect(await erroDe(() => banco.consultar(sql)), sql).toBe(NEGADO)
+    }
+  })
 })
 
 describe('gravação do pedido', () => {
@@ -233,12 +287,21 @@ describe('RN-35: nota vinculada', () => {
     await mudar(pedido, 2, 'cancelado', 'x')
   })
 
-  it('recusa nota de outro fornecedor, devolução e nota de entrada', async () => {
-    const recusadas = [await nota(outroFornecedor), await nota(fornecedorA, { finalidade: 4 }), await nota(fornecedorA, { tipo_operacao: 'entrada' })]
+  it('recusa nota de outro fornecedor, devolução, nota de entrada e nota de homologação', async () => {
+    const recusadas = [await nota(outroFornecedor), await nota(fornecedorA, { finalidade: 4 }), await nota(fornecedorA, { tipo_operacao: 'entrada' }), await nota(fornecedorA, { ambiente: 'homologacao' })]
     await como(pessoa.DONA)
     const pedido = await salvar()
     await mudar(pedido, 1, 'aprovado')
     for (const recusada of recusadas) expect(await erroDe(() => vincular(recusada, pedido))).toBe('nota_incompativel')
+  })
+
+  it('nota de homologação já vinculada antes da regra pode ser desvinculada', async () => {
+    await como(pessoa.DONA)
+    const pedido = await salvar()
+    const antiga = await nota(fornecedorA, { ambiente: 'homologacao', pedido_id: pedido })
+    await como(pessoa.DONA)
+    await vincular(antiga, null)
+    expect(await valor('select pedido_id from public.notas_fiscais where id = $1', [antiga])).toBeNull()
   })
 
   it('o vínculo só muda pela função, e não quem não cuida das notas', async () => {

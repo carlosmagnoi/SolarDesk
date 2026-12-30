@@ -339,6 +339,35 @@ def _somas_divergem(nota: Nota, itens: list[ItemDaNota]) -> bool:
     return any(total is not None and total != soma for total, soma in pares)
 
 
+def _total_diverge(corpo: _No, totais: _No, itens: list[ItemDaNota]) -> bool:
+    """Refaz o vNF com as parcelas do leiaute (regra W16-10, rejeição 610), com a mesma tolerância de um centavo.
+
+    A SEFAZ aceita o total com ou sem a subtração do ICMS desonerado, e só parte das notas soma serviços: qualquer
+    dessas contas vale. Importação (CFOP iniciado em 3) fica fora da regra. IBS, CBS e IS não entram no vNF.
+    """
+    if any(item.cfop.startswith("3") for item in itens):
+        return False
+
+    def parcela(caminho: str) -> int:
+        return _centavos(totais, caminho) or 0
+
+    somadas = ("vProd", "vST", "vFCPST", "vICMSMonoReten", "vFrete", "vSeg", "vOutro", "vII", "vIPI", "vIPIDevol")
+    calculado = sum(parcela(f"ICMSTot/{tag}") for tag in somadas) - parcela("ICMSTot/vDesc")
+    # PIS-ST e COFINS-ST só compõem o total quando o próprio item diz que sim.
+    for grupo, indicador, valor in (("PISST", "indSomaPISST", "vPIS"), ("COFINSST", "indSomaCOFINSST", "vCOFINS")):
+        for detalhe in corpo.findall(f"{_NS}det"):
+            retido = _filho(detalhe, f"imposto/{grupo}")
+            if retido is not None and _texto(retido, indicador) == "1":
+                calculado += _centavos(retido, valor) or 0
+    informado = parcela("ICMSTot/vNF")
+    aceitos = (
+        calculado - desonerado + servicos
+        for desonerado in (0, parcela("ICMSTot/vICMSDeson"))
+        for servicos in (0, parcela("ISSQNtot/vServ"))
+    )
+    return all(abs(informado - aceito) > 1 for aceito in aceitos)
+
+
 def _item_diverge(item: ItemDaNota) -> bool:
     """A SEFAZ tolera um centavo entre quantidade × unitário e o total do item."""
     calculado = (item.quantidade * item.valor_unitario * 100).quantize(Decimal(1), ROUND_HALF_UP)
@@ -403,6 +432,7 @@ def ler_nfe(conteudo: bytes) -> NotaLida:
         ("sem_protocolo", nota.protocolo is None),
         ("finalidade_especial", nota.finalidade != 1),
         ("soma_divergente", _somas_divergem(nota, itens)),
+        ("total_divergente", _total_diverge(corpo, totais, itens)),
         ("item_divergente", any(_item_diverge(item) for item in itens)),
         ("tributo_nao_reconhecido", nao_lido),
     )

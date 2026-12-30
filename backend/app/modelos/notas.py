@@ -42,6 +42,7 @@ type AvisoDaNota = Literal[
     "homologacao",
     "finalidade_especial",
     "soma_divergente",
+    "total_divergente",
     "item_divergente",
     "tributo_nao_reconhecido",
     "destinatario_diferente",

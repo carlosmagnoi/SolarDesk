@@ -242,3 +242,28 @@ describe('RN-18 e RN-19: quem pode', () => {
     expect(await erroDe(() => salvar(ficha()))).toBe(NEGADO)
   })
 })
+
+describe('RN-36: repetir o envio não cria outra obra', () => {
+  const ENVIO = uuid(501)
+  const partes = () => ({ equipe: [pessoas[0]!], valores: { valor_contrato: 100, custo_estimado: 50 } })
+
+  it('o mesmo envio devolve a mesma obra; com outros dados, avisa', async () => {
+    await como(GESTOR)
+    const antes = Number(await valor('select count(*) from public.obras'))
+    const obra = await salvar(ficha({ envio: ENVIO }), partes())
+    expect(await salvar(ficha({ envio: ENVIO }), partes())).toBe(obra)
+    expect(Number(await valor('select count(*) from public.obras'))).toBe(antes + 1)
+    expect(Number(await valor('select count(*) from public.obras_historico where obra_id = $1', [obra]))).toBe(1)
+    for (const outra of [() => salvar(ficha({ envio: ENVIO, nome: 'Outra' }), partes()), () => salvar(ficha({ envio: ENVIO }), { ...partes(), equipe: pessoas }), () => salvar(ficha({ envio: ENVIO }))]) {
+      expect(await erroDe(outra)).toBe('P0001')
+    }
+    // A edição não depende do código.
+    await salvar(ficha({ nome: 'Corrigida', envio: ENVIO }), { ...partes(), obra })
+    expect((await ler(obra))?.nome).toBe('Corrigida')
+  })
+
+  it('quem não cria obras continua sem criar, com ou sem código', async () => {
+    await como(INSTALADOR)
+    for (const dados of [ficha(), ficha({ envio: ENVIO })]) expect(await erroDe(() => salvar(dados))).toBe(NEGADO)
+  })
+})

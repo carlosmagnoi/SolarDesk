@@ -3,9 +3,12 @@
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
+from uuid import uuid4
 
+import httpx2
 import pytest
 
+from app.leitores.nfe import ler_nfe
 from tests.integracao.conftest import Cenario
 from tests.nfe_ficticia import FORNECEDOR, NotaFicticia
 
@@ -112,3 +115,68 @@ def test_recusa_e_obra_de_outra_empresa(cenario: Cenario) -> None:
     assert (resposta.status_code, resposta.json()["erro"]["codigo"]) == (422, "registro_indisponivel")
     assert cenario.ler(cenario.ana, "fornecedores", documento="eq.11222333000181") == []
     assert len(cenario.ler(cenario.ana, "fornecedores", documento=f"eq.{FORNECEDOR}")) == 1
+
+
+def test_rn31_o_banco_recusa_o_que_nao_esta_no_arquivo(cenario: Cenario) -> None:
+    """Alguém com permissão chama a função direto, sem a API, com o XML certo e um valor trocado."""
+    nota = NotaFicticia(numero=7)
+    lida = ler_nfe(nota.xml())
+    corpo: dict[str, Any] = {
+        "p_empresa": str(cenario.empresa_a),
+        "p_nota": lida.nota.model_dump(mode="json"),
+        "p_itens": [item.model_dump(mode="json") for item in lida.itens],
+        "p_tributos": [tributo.model_dump(mode="json") for tributo in lida.tributos],
+        "p_xml": base64.b64encode(nota.xml()).decode(),
+        "p_arquivo": "nota.xml",
+        "p_destinacao": "estoque",
+        "p_segmento": "outros",
+    }
+    cabecalhos = {"Authorization": f"Bearer {cenario.ana.token}"}
+
+    def chamar(**troca: Any) -> httpx2.Response:
+        return cenario.supabase.http.post("/rest/v1/rpc/importar_nota", json={**corpo, **troca}, headers=cabecalhos)
+
+    for troca in (
+        {"p_nota": {**corpo["p_nota"], "valor_total": 1}},
+        {"p_itens": corpo["p_itens"][:1]},
+        {"p_tributos": [{**linha, "valor": 1} for linha in corpo["p_tributos"]]},
+    ):
+        assert chamar(**troca).json()["hint"] == "dados_invalidos"
+    assert chamar().json()["resultado"] == "importada"
+
+
+@pytest.mark.parametrize(("numero", "codificacao"), [(8, "ISO-8859-1"), (9, "windows-1252")])
+def test_outras_codificacoes(cenario: Cenario, numero: int, codificacao: str) -> None:
+    xml = NotaFicticia(numero=numero).xml().decode().replace("UTF-8", codificacao, 1).encode("cp1252")
+    pedido = {"arquivo": "nota.xml", "conteudo": base64.b64encode(xml).decode(), "destinacao": "estoque"}
+    gravada = cenario.enviar(
+        f"/empresas/{cenario.empresa_a}/notas", cenario.ana, {**pedido, "cadastrar_fornecedor": "outros"}
+    )
+    assert gravada.json().get("resultado") == "importada", gravada.text
+
+
+def test_rn36_envios_simultaneos_criam_um_pedido(cenario: Cenario) -> None:
+    cabecalhos = {"Authorization": f"Bearer {cenario.ana.token}", "Prefer": "return=representation"}
+    (fornecedor,) = cenario.supabase.http.post(
+        "/rest/v1/fornecedores",
+        params={"select": "id"},
+        json={"empresa_id": str(cenario.empresa_a), "nome": "Fornecedor do envio", "segmento": "outros"},
+        headers=cabecalhos,
+    ).json()
+    corpo = {
+        "p_empresa": str(cenario.empresa_a), "p_pedido": None, "p_versao": None,
+        "p_ficha": {
+            "fornecedor_id": fornecedor["id"], "destinacao": "estoque", "obra_id": None, "categoria": "materiais",
+            "data_pedido": "2026-12-30", "envio": str(uuid4()),
+        },
+        "p_itens": [{"descricao": "Cabo", "unidade": "m", "quantidade": 1000, "valor_unitario": 100}],
+    }  # fmt: skip
+
+    def salvar(_: int) -> httpx2.Response:
+        return cenario.supabase.http.post("/rest/v1/rpc/salvar_pedido", json=corpo, headers=cabecalhos)
+
+    with ThreadPoolExecutor(8) as linhas:
+        respostas = list(linhas.map(salvar, range(8)))
+    assert [resposta.status_code for resposta in respostas] == [200] * 8, respostas[0].text
+    assert len({resposta.json() for resposta in respostas}) == 1
+    assert len(cenario.ler(cenario.ana, "pedidos_compra", fornecedor_id=f"eq.{fornecedor['id']}")) == 1
