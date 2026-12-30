@@ -79,9 +79,13 @@ export function obrasFalsas() {
     },
     historico: async (id) => [...(registros.get(id)?.historico ?? [])],
   }
+  const envios = new Map<string, string>()
   const gestao: GestaoDeObras = {
-    async criar(ficha) {
+    async criar(ficha, envio) {
+      const gravada = envios.get(envio)
+      if (gravada) return gravada
       const id = `o${registros.size + 1}`
+      envios.set(envio, id)
       registros.set(id, { ficha, andamento: { etapa: 'planejamento', situacao: 'ativa', motivo: '', dataConclusao: null }, arquivada: false, historico: [] })
       anotar(id, { ...novo(), tipo: 'criacao', para: 'planejamento' })
       return id

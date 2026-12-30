@@ -30,7 +30,7 @@ uv run pytest -m integracao   # login e RLS com o Supabase em contêineres; exig
 - Cadastro não tem exclusão, só inativação (RN-22). Saldo e custo de material nunca são digitados (RN-25).
 - Etapa e situação da obra só mudam pelas funções de `GestaoDeObras`; `codigo` e `status` são do banco (RN-01, RN-26). Contrato e custo estimado ficam em `obras_valores`, nunca em `obras` (RN-28).
 - Nota importada é só documento: não gera custo, título ou estoque, nem entra em indicador (RN-30). Ausente no XML é nulo, nunca zero (RN-31). Não diga que a nota foi validada na SEFAZ (RN-32).
-- Pedido só muda por `salvar_pedido`, `mudar_pedido` e `vincular_nota_ao_pedido`; só a direção aprova (RN-33). Aprovado é custo comprometido, nunca realizado, título ou estoque (RN-34).
+- Pedido só muda por `salvar_pedido`, `mudar_pedido` e `vincular_nota_ao_pedido`; só a direção aprova (RN-33). Aprovado é custo comprometido, nunca realizado, título ou estoque (RN-34); encerrado continua no assumido, como "aguardando custo" (RN-02).
 - Orçamento menos custo não é lucro, e zero por falta de registro é identificado como tal (RN-29).
 - Antes de vender o sistema, é obrigatória a auditoria completa de segurança registrada no `ROADMAP.md`.
 - Não simule funcionalidade inexistente. Use `Aviso` ou controle desabilitado com explicação.

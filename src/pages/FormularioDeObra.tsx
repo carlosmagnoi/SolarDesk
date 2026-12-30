@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
@@ -27,6 +27,8 @@ export default function FormularioDeObra() {
   const cadastros = useCadastros()
   const pode = usePermissao()
   const navegar = useNavigate()
+  // Um código por formulário aberto: repetir o envio depois de uma falha de rede não cria outra obra (RN-36).
+  const [envio] = useState(() => crypto.randomUUID())
   const endereco = useEndereco()
   const permitido = pode(obraId ? 'atualizar' : 'criar', 'obras')
   const estado = useConsulta(useCallback(async () => {
@@ -38,7 +40,7 @@ export default function FormularioDeObra() {
   const titulo = obraId ? 'Editar obra' : 'Nova obra'
   const rota = obraId ? `/obras/${obraId}` : '/obras'
   const salvar = async (ficha: FichaObra) => {
-    const id = obraId ?? await cadastros.obras.criar(ficha)
+    const id = obraId ?? await cadastros.obras.criar(ficha, envio)
     if (obraId) await cadastros.obras.atualizar(obraId, ficha)
     await navegar(endereco(`/obras/${id}`), { replace: true, state: { mensagem: obraId ? 'Alterações salvas' : 'Obra criada' } })
   }

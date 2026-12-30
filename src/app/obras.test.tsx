@@ -29,7 +29,7 @@ const FICHA: FichaObra = {
 
 async function abrir(caminho: string, { fichas = [], perfil = 'proprietario' }: { fichas?: Partial<FichaObra>[]; perfil?: PerfilAcesso } = {}) {
   const { leitura, fichas: fichasDeObra, gestao } = obrasFalsas()
-  for (const ficha of fichas) await gestao.criar({ ...FICHA, ...ficha })
+  for (const ficha of fichas) await gestao.criar({ ...FICHA, ...ficha }, crypto.randomUUID())
   const pessoa = { nome: 'Pessoa p1', tipoContratacao: 'proprio', funcao: 'Instalador', especialidade: '', telefone: '', whatsapp: '', email: '', observacoes: '', id: 'p1', ativo: true } as const
   const completa = gestaoFalsa({
     clientes: cadastroFalso([{ ...CLIENTE, cep: '13560000', endereco: 'Rua Fictícia, 10' }]), funcionarios: cadastroFalso([pessoa]), obras: gestao,

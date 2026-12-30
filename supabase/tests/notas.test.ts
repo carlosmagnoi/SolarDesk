@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { abrirBanco, type Banco, lerSql, type Linha } from './banco'
+import { xmlDaNota } from './xml'
 
 const uuid = (numero: number) => `dddddddd-0000-4000-8000-${String(numero).padStart(12, '0')}`
 const [DONA, FINANCEIRO, CONTADOR, GESTOR, DONO_B] = [1, 2, 3, 4, 5].map(uuid) as [string, string, string, string, string]
@@ -48,11 +49,11 @@ const item = (mudancas: Linha = {}): Linha => ({
   numero: 1, codigo: 'P1', descricao: 'Cabo', ncm: '85444900', cfop: '5102', cest: null, unidade: 'M', quantidade: '3.3333', valor_unitario: '300.0030000300',
   valor_total: 100_000, valor_desconto: null, compoe_total: true, ...mudancas,
 })
-interface Opcoes { empresa?: string; dados?: Linha; itens?: Linha[]; tributos?: Linha[]; xml?: string; destinacao?: string; obra?: string | null; segmento?: string | null }
+interface Opcoes { empresa?: string; dados?: Linha; itens?: Linha[]; tributos?: Linha[]; xml?: string | Buffer; destinacao?: string; obra?: string | null; segmento?: string | null }
 const importar = async ({ empresa = empresaA, dados = nota(), itens = [item()], tributos = [], xml, destinacao = 'estoque', obra = null, segmento = 'material_eletrico' }: Opcoes = {}) =>
   await valor('select public.importar_nota($1, $2, $3::jsonb, $4::jsonb, $5, $6, $7, $8, $9)', [
     empresa, dados, JSON.stringify(itens), JSON.stringify(tributos),
-    Buffer.from(xml ?? `<NFe><infNFe Id="NFe${String(dados.chave)}"/></NFe>`).toString('base64'), 'nota.xml', destinacao, obra, segmento,
+    Buffer.from(xml ?? xmlDaNota(dados, itens, tributos)).toString('base64'), 'nota.xml', destinacao, obra, segmento,
   ]) as { nota_id: string; resultado: string }
 
 beforeAll(async () => {
@@ -86,11 +87,9 @@ it('passa em todas as conferências do roteiro manual', async () => {
 describe('gravação em uma só transação', () => {
   it('grava nota, itens, tributos, fornecedor, histórico e o XML byte a byte', async () => {
     await como(FINANCEIRO)
-    const xml = `<?xml version="1.0"?>\n<NFe><infNFe Id="NFe${CHAVE}"/><!-- ção --></NFe>\n`
-    const { nota_id, resultado } = await importar({
-      xml, obra: obraA, destinacao: 'obra',
-      tributos: [{ item: 1, tributo: 'icms', cst: '00', base_calculo: 100_000, aliquota: '18.0000', valor: 0 }, { item: null, tributo: 'icms', base_calculo: null, valor: 0 }],
-    })
+    const tributos = [{ item: 1, tributo: 'icms', cst: '00', base_calculo: 100_000, aliquota: '18.0000', valor: 0 }, { item: null, tributo: 'icms', base_calculo: null, valor: 0 }]
+    const xml = `${xmlDaNota(nota(), [item()], tributos)}<!-- ção -->\n`
+    const { nota_id, resultado } = await importar({ xml, obra: obraA, destinacao: 'obra', tributos })
     expect(resultado).toBe('importada')
     const [arquivo] = await banco.consultar('select conteudo, sha256 from public.notas_fiscais_arquivos where nota_id = $1', [nota_id])
     expect(Buffer.from(arquivo?.conteudo as Uint8Array).toString()).toBe(xml)
@@ -108,9 +107,9 @@ describe('gravação em uma só transação', () => {
   it('se uma parte falha, nada é gravado', async () => {
     await como(DONA)
     const falhas: [Opcoes, string][] = [
-      [{ itens: [item(), item()] }, DUPLICADO],
+      [{ itens: [item(), item()], xml: xmlDaNota(nota(), [item()]) }, DUPLICADO],
       [{ tributos: [{ item: 9, tributo: 'icms' }] }, CHAVE_ESTRANGEIRA],
-      [{ tributos: [{ tributo: 'icms', valor: 1 }, { tributo: 'icms', valor: 2 }] }, DUPLICADO],
+      [{ tributos: [{ tributo: 'icms', valor: 1 }, { tributo: 'icms', valor: 1 }], xml: xmlDaNota(nota(), [item()], [{ tributo: 'icms', valor: 1 }]) }, DUPLICADO],
       [{ dados: nota({ valor_total: -1 }) }, RESTRICAO],
       [{ destinacao: 'obra' }, RESTRICAO],
       [{ obra: obraB }, CHAVE_ESTRANGEIRA],
@@ -120,6 +119,46 @@ describe('gravação em uma só transação', () => {
     expect((await erroDe(() => importar({ xml: '<outra/>' })))?.hint).toBe('dados_invalidos')
     expect((await erroDe(() => importar({ segmento: null })))?.hint).toBe('fornecedor_ausente')
     for (const tabela of [...TABELAS, 'fornecedores']) expect(await contar(tabela), tabela).toBe(0)
+  })
+})
+
+describe('RN-31: o banco só grava o que está no arquivo', () => {
+  const [TRIBUTOS, COMPLETA] = [[{ item: 1, tributo: 'ipi', valor: 500 }, { tributo: 'ipi', valor: 500 }], nota({
+    protocolo: '135', valor_frete: 10, valor_total_reforma: 100_010, destinatario: { documento: '12345678909', nome: 'Integradora  Fictícia & Cia' }, natureza_operacao: 'Venda de mercadoria' })]
+  const original = xmlDaNota(COMPLETA, [item()], TRIBUTOS)
+
+  it('recusa qualquer valor diferente do XML, mesmo com a chave certa', async () => {
+    await como(FINANCEIRO)
+    const emitente = COMPLETA.emitente as Linha
+    const trocas: Opcoes[] = [
+      ...[{ valor_total: 1 }, { valor_produtos: 1 }, { valor_frete: null }, { valor_desconto: null }, { valor_total_reforma: null }, { numero: '1235' }, { serie: '2' }, { emissao: '2026-01-11' },
+        { emitida_em: '2026-01-10T11:00:00-03:00' }, { tipo_operacao: 'entrada' }, { finalidade: 2 }, { ambiente: 'homologacao' }, { protocolo: null }, { destinatario: null }, { natureza_operacao: 'Outra' },
+        { emitente: { ...emitente, documento: '11222333000181' } }, { emitente: { ...emitente, nome: 'Outra' } }, { emitente: { ...emitente, uf: 'RJ' } }].map((troca) => ({ dados: { ...COMPLETA, ...troca } })),
+      ...[{ numero: 2 }, { quantidade: '3.3334' }, { valor_unitario: '1' }, { valor_total: 1 }, { valor_desconto: 0 }, { descricao: 'Outro' }, { cfop: '5405' }, { ncm: null }, { compoe_total: false }]
+        .map((troca) => ({ itens: [item(troca)] })),
+      { itens: [item(), item({ numero: 2 })] }, { tributos: [] }, { tributos: TRIBUTOS.slice(0, 1) }, { tributos: [{ ...TRIBUTOS[0], valor: 1 }, TRIBUTOS[1]!] }, { tributos: [...TRIBUTOS, { tributo: 'pis', valor: 0 }] },
+    ]
+    for (const troca of trocas) {
+      expect((await erroDe(() => importar({ dados: COMPLETA, itens: [item()], tributos: TRIBUTOS, xml: original, ...troca })))?.hint, JSON.stringify(troca)).toBe('dados_invalidos')
+    }
+    expect(await contar('notas_fiscais')).toBe(0)
+    expect((await importar({ dados: COMPLETA, itens: [item()], tributos: TRIBUTOS, xml: original })).resultado).toBe('importada')
+  })
+
+  it('aceita as codificações da API e recusa DTD, outra codificação e duas notas no mesmo arquivo', async () => {
+    // Direto na conferência, sem gravar: a recusa pela função pública já foi provada acima.
+    const confere = async (xml: string | Buffer) => valor('select privado.nota_confere_com_xml($1, $2::jsonb, $3::jsonb, $4)', [nota(), JSON.stringify([item()]), '[]', Buffer.from(xml as string)])
+    const base = xmlDaNota(nota(), [item()])
+    const corpo = base.slice(base.indexOf('<nfeProc'))
+    // O PostgreSQL em memória não tem a conversão de windows-1252, que é provada na integração com o Supabase.
+    expect(await confere(Buffer.from(base.replace('UTF-8', 'ISO-8859-1'), 'latin1'))).toBe(true)
+    expect(await confere(`\uFEFF${base}`)).toBe(true)
+    expect(await confere(corpo)).toBe(true)
+    expect(await confere(corpo.slice(corpo.indexOf('<NFe>'), corpo.indexOf('</nfeProc>')).replace('<NFe>', '<NFe xmlns="http://www.portalfiscal.inf.br/nfe">'))).toBe(true)
+    for (const xml of [
+      `<!DOCTYPE a [<!ENTITY x "y">]>${corpo}`, base.replace('UTF-8', 'UTF-7'), base.replace(' xmlns="http://www.portalfiscal.inf.br/nfe"', ''), base.replace('</nfeProc>', ''),
+      Buffer.from(base, 'latin1'), corpo.replace(/<NFe>.*<\/NFe>/s, (uma) => uma + uma), base.replace('<vNF>', '<vNF>1</vNF><vNF>'), base.replace(/<vNF>.*<\/vNF>/, '<vNF>mil</vNF>'),
+    ]) expect(await confere(xml), String(xml).slice(0, 90)).toBe(false)
   })
 })
 

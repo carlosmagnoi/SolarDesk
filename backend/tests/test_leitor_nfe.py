@@ -110,7 +110,10 @@ def test_emitente_pessoa_fisica() -> None:
     ("trocar", "aviso"),
     [
         ({"<finNFe>1": "<finNFe>4"}, "finalidade_especial"),
-        ({"<vProd>1050.00": "<vProd>1050.01"}, "soma_divergente"),
+        ({"<indTot>1": "<indTot>0"}, "soma_divergente"),
+        ({"<vNF>1102.00": "<vNF>1102.02"}, "total_divergente"),
+        ({"<vNF>1102.00": "<vNF>1000.00"}, "total_divergente"),
+        ({"<vIPI>0.00</vIPI><vIPIDevol>": "<vIPI>5.00</vIPI><vIPIDevol>"}, "total_divergente"),
         ({"<qCom>3.0000": "<qCom>4.0000"}, "item_divergente"),
         (
             {IBSCBS: "<IBSCBS><CST>620</CST><cClassTrib>620001</cClassTrib><gIBSCBSMono/></IBSCBS>"},
@@ -121,6 +124,39 @@ def test_emitente_pessoa_fisica() -> None:
 )
 def test_avisos(trocar: dict[str, str], aviso: str) -> None:
     assert ler_nfe(NotaFicticia(trocar=trocar).xml()).nota.avisos == [aviso]
+
+
+PIS_ST = "<PISST><indSomaPISST>{}</indSomaPISST><vBC>10.00</vBC><pPIS>1.0000</pPIS><vPIS>3.00</vPIS></PISST><COFINS>"
+
+
+@pytest.mark.parametrize(
+    "trocar",
+    [
+        # Um centavo de arredondamento.
+        {"<vNF>1102.00": "<vNF>1102.01"},
+        # ICMS desonerado: subtraído ou não, a SEFAZ aceita.
+        {"<vICMSDeson>0.00": "<vICMSDeson>100.00"},
+        {"<vICMSDeson>0.00": "<vICMSDeson>100.00", "<vNF>1102.00": "<vNF>1002.00"},
+        # Outras parcelas do leiaute.
+        {"<vIPIDevol>0.00": "<vIPIDevol>8.00", "<vNF>1102.00": "<vNF>1110.00"},
+        {"<vII>0.00": "<vII>8.00", "<vNF>1102.00": "<vNF>1110.00"},
+        {"<vFCPST>0.00": "<vFCPST>8.00", "<vNF>1102.00": "<vNF>1110.00"},
+        {"<vProd>1050.00": "<vICMSMonoReten>8.00</vICMSMonoReten><vProd>1050.00", "<vNF>1102.00": "<vNF>1110.00"},
+        # PIS-ST só soma quando o item diz.
+        {"<COFINS>": PIS_ST.format(1), "<vNF>1102.00": "<vNF>1105.00"},
+        {"<COFINS>": PIS_ST.format(0)},
+        # Importação fica fora da regra.
+        {"<CFOP>5405": "<CFOP>3102", "<vNF>1102.00": "<vNF>1500.00"},
+    ],
+)
+def test_rn31_total_que_o_leiaute_permite_nao_gera_aviso(trocar: dict[str, str]) -> None:
+    assert ler_nfe(NotaFicticia(trocar=trocar).xml()).nota.avisos == []
+
+
+def test_rn31_total_com_servico_so_avisa_do_iss() -> None:
+    servico = "</ICMSTot><ISSQNtot><vServ>50.00</vServ></ISSQNtot>"
+    lida = ler_nfe(NotaFicticia(trocar={"</ICMSTot>": servico, "<vNF>1102.00": "<vNF>1152.00"}).xml())
+    assert lida.nota.avisos == ["tributo_nao_reconhecido"]
 
 
 def test_homologacao() -> None:

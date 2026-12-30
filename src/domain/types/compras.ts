@@ -38,6 +38,10 @@ export interface NotaDoPedido {
   numero: string
   emissao: DataISO
   valorTotal: Centavos
+  ambiente: 'producao' | 'homologacao'
+  /** O que foi informado na importação. Pode ser diferente do pedido (RN-35). */
+  destinacao: DestinacaoDaCompra
+  obraId: string | null
 }
 
 /** Gravado pelo banco e nunca editado (RN-33). */

@@ -31,7 +31,7 @@ export function Indicadores({ painel }: { painel: Painel }) {
       {obra ? (
         <GrupoIndicadores titulo="Obra escolhida">
           <Indicador rotulo="Situação" valor={STATUS_OBRA[obra.obra.status].texto} apoio={obra.obra.codigo} para={`/obras/${obra.obra.id}`} />
-          <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e comprometido sobre o previsto" />
+          <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e compras sobre o previsto" />
           <Indicador
             rotulo={obra.custos.acimaDoOrcamento ? 'Acima do orçamento' : 'Saldo do orçamento'} valor={obra.custos.previsto === 0 ? AUSENTE : moeda(Math.abs(obra.custos.saldo))}
             apoio={obra.custos.previsto === 0 ? 'Sem orçamento por itens' : `de ${moeda(obra.custos.previsto)} previstos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'}
@@ -59,7 +59,7 @@ export function IndicadoresEssenciais({ painel }: { painel: Painel }) {
       <Indicador rotulo="Receitas" valor={moeda(resultado.receitaLiquida)} apoio="Líquidas de impostos da nota" para={detalhe} />
       <Indicador rotulo="Custos totais" valor={moeda(resultado.custosTotais)} apoio={obra ? 'Diretos e pós-obra' : 'Diretos, pós-obra e despesas'} para={obra ? `${detalhe}?aba=custos` : detalhe} />
       {obra ? (
-        <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e comprometido sobre o previsto" para={`${detalhe}?aba=custos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'} />
+        <Indicador rotulo="Orçamento assumido" valor={formatarPercentual(painel.orcamentoAssumido)} apoio="Realizado e compras sobre o previsto" para={`${detalhe}?aba=custos`} tom={obra.custos.acimaDoOrcamento ? 'critico' : 'normal'} />
       ) : (
         <Indicador rotulo="Obras em andamento" valor={String(painel.obrasEmAndamento)} apoio={painel.obrasAcimaDoOrcamento > 0 ? `${painel.obrasAcimaDoOrcamento} de ${painel.obras.length} ativas no período acima do orçamento` : 'Nenhuma acima do orçamento'} para="/obras" />
       )}

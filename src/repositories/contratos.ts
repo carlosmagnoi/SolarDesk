@@ -59,8 +59,8 @@ export interface FichasDeObra {
 
 /** Gravação de obras. O código nasce no banco, e não há exclusão (RN-01, RN-27). */
 export interface GestaoDeObras {
-  /** Grava obra, equipe e valores de uma só vez e devolve o id. */
-  criar(ficha: FichaObra): Promise<string>
+  /** Grava obra, equipe e valores de uma só vez e devolve o id. `envio` identifica o formulário: repetir devolve a mesma obra (RN-36). */
+  criar(ficha: FichaObra, envio: string): Promise<string>
   atualizar(id: string, ficha: FichaObra): Promise<void>
   mudarAndamento(id: string, andamento: AndamentoObra): Promise<void>
   arquivar(id: string, arquivada: boolean): Promise<void>
@@ -119,8 +119,10 @@ export interface RepositorioDePedidos {
   /** Do pedido mais recente para o mais antigo. */
   pagina(consulta: { termo: string; filtros: FiltrosDePedidos; pagina: number; porPagina: number }): Promise<PaginaDeCadastro<PedidoNaLista>>
   obter(id: string): Promise<PedidoDetalhado | null>
-  /** Cria, ou altera o rascunho na versão informada, e devolve o id. O total é calculado pelo banco. */
-  salvar(ficha: FichaPedido, existente: { id: string; versao: number } | null): Promise<string>
+  /** Cria e devolve o id. O total é calculado pelo banco. `envio` identifica o formulário: repetir devolve o mesmo pedido (RN-36). */
+  criar(ficha: FichaPedido, envio: string): Promise<string>
+  /** Altera o rascunho, se ele ainda estiver na versão informada. */
+  atualizar(existente: { id: string; versao: number }, ficha: FichaPedido): Promise<void>
   mudar(pedido: { id: string; versao: number }, status: StatusPedido, motivo: string): Promise<void>
   /** `null` desfaz o vínculo. */
   vincularNota(notaId: string, pedidoId: string | null): Promise<void>

@@ -18,7 +18,7 @@ import type { AlertaDetalhado, GrupoDeAlertas } from '@/services/alertas'
 import { COBERTURA_GARANTIA, STATUS_VALIDACAO, TIPO_ALERTA, TIPO_CHAMADO } from '../rotulos'
 
 const APRESENTACAO: Record<TipoAlerta, { icone: LucideIcon; rota: string; criterio: string }> = {
-  obra_acima_do_orcamento: { icone: Wallet, rota: '/obras', criterio: 'Realizado mais comprometido maior que o previsto.' },
+  obra_acima_do_orcamento: { icone: Wallet, rota: '/obras', criterio: 'Realizado mais compras maior que o previsto.' },
   obra_com_prejuizo: { icone: TrendingDown, rota: '/lucratividade', criterio: 'Resultado acumulado negativo.' },
   conta_a_vencer: { icone: Banknote, rota: '/financeiro', criterio: `Títulos vencidos ou que vencem em até ${ANTECEDENCIA.contas} dias, sem tributos.` },
   imposto_pendente: { icone: Landmark, rota: '/tributario', criterio: 'Guias com saldo em aberto.' },

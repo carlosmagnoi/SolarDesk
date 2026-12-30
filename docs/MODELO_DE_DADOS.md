@@ -53,7 +53,7 @@ Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_po
 | `Obra` | **Centro de custos** | codigo, contratoId, clienteId, etapa, situacao, status (derivado), arquivada, potenciaWp, datas |
 | `ItemOrcamento` | Custo previsto | obraId, categoria, valorPrevisto |
 | `Fornecedor` | Origem de compras | nome, segmento |
-| `PedidoCompra` | Custo comprometido | fornecedorId, obraId (nulo sem obra), categoria, valor, status |
+| `PedidoCompra` | Custo comprometido ou aguardando custo | fornecedorId, obraId (nulo sem obra), categoria, valor, status |
 | `Material` | Item de estoque | codigo, descricao, unidade, classificacao, estoqueMinimo |
 | `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
 | `Equipe` | Mão de obra | nome, especialidade |
@@ -121,7 +121,7 @@ Fica em `src/domain/types/compras.ts`. `PedidoCompra` é o resumo que alimenta o
 | `FichaPedido`, `ItemDoPedido` | O que a pessoa preenche. O total não entra: é calculado (RN-34) |
 | `PedidoDetalhado` | Pedido gravado, com número, situação, versão, notas e histórico |
 | `PedidoNaLista`, `FiltrosDePedidos` | Lista e filtros |
-| `NotaDoPedido` | Nota vinculada, ou disponível para vincular (RN-35) |
+| `NotaDoPedido` | Nota vinculada, ou disponível para vincular, com ambiente, destinação e obra para os avisos (RN-35) |
 | `EventoDoPedido` | Uma linha do histórico (RN-33) |
 | `CompraDoMaterial` | Preço de um material em um pedido aprovado ou encerrado |
 

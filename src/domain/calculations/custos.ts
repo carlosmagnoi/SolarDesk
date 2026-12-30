@@ -97,7 +97,9 @@ export interface EstagiosDeCusto {
   previsto: Centavos
   realizado: Centavos
   comprometido: Centavos
-  /** Realizado + comprometido. */
+  /** Pedido encerrado cujo custo ainda não foi lançado: a compra terminou, mas o valor não some da obra. */
+  aguardandoCusto: Centavos
+  /** Realizado + comprometido + aguardando custo. */
   assumido: Centavos
   /** Previsto − assumido. Negativo quando a obra passa do orçamento. */
   saldo: Centavos
@@ -109,15 +111,21 @@ export interface CustosDaObra extends EstagiosDeCusto {
   porCategoria: ({ categoria: CategoriaCusto } & EstagiosDeCusto)[]
 }
 
-/** Previsto, comprometido e realizado de uma obra (RN-02). */
+/** Valor do pedido − realizado vinculado a ele. Nunca negativo. */
+export const valorSemCusto = (pedido: Pick<PedidoCompra, 'id' | 'valor'>, lancamentos: readonly LancamentoCusto[]) =>
+  naoNegativo(subtrair(pedido.valor, somarPor(lancamentos.filter((item) => item.pedidoId === pedido.id), (item) => item.valor)))
+
+/** Previsto, comprometido, aguardando custo e realizado de uma obra (RN-02). */
 export function calcularCustosDaObra(
   obraId: string,
   dados: { orcamento: ItemOrcamento[]; pedidos: PedidoCompra[]; lancamentos: LancamentoCusto[] },
 ): CustosDaObra {
   const lancamentos = dados.lancamentos.filter((item) => item.obraId === obraId)
   const orcamento = dados.orcamento.filter((item) => item.obraId === obraId)
-  const aprovados = dados.pedidos.filter(
-    (pedido) => pedido.obraId === obraId && pedido.status === 'aprovado',
+  /** O que falta virar custo nos pedidos da situação. O que já virou está no realizado, e não conta de novo. */
+  const semCusto = (status: PedidoCompra['status'], categoria: CategoriaCusto) => somarPor(
+    dados.pedidos.filter((pedido) => pedido.obraId === obraId && pedido.status === status && pedido.categoria === categoria),
+    (pedido) => valorSemCusto(pedido, lancamentos),
   )
 
   const porCategoria = CATEGORIAS_CUSTO.map((categoria) => {
@@ -129,21 +137,10 @@ export function calcularCustosDaObra(
       lancamentos.filter((item) => item.categoria === categoria),
       (item) => item.valor,
     )
-    const comprometido = somarPor(
-      aprovados.filter((pedido) => pedido.categoria === categoria),
-      (pedido) =>
-        naoNegativo(
-          subtrair(
-            pedido.valor,
-            somarPor(
-              lancamentos.filter((item) => item.pedidoId === pedido.id),
-              (item) => item.valor,
-            ),
-          ),
-        ),
-    )
-    const assumido = somar([realizado, comprometido])
-    return { categoria, previsto, realizado, comprometido, assumido, saldo: subtrair(previsto, assumido) }
+    const comprometido = semCusto('aprovado', categoria)
+    const aguardandoCusto = semCusto('encerrado', categoria)
+    const assumido = somar([realizado, comprometido, aguardandoCusto])
+    return { categoria, previsto, realizado, comprometido, aguardandoCusto, assumido, saldo: subtrair(previsto, assumido) }
   })
 
   const total = (campo: keyof EstagiosDeCusto) => somarPor(porCategoria, (linha) => linha[campo])
@@ -153,6 +150,7 @@ export function calcularCustosDaObra(
     previsto,
     realizado: total('realizado'),
     comprometido: total('comprometido'),
+    aguardandoCusto: total('aguardandoCusto'),
     assumido,
     saldo: subtrair(previsto, assumido),
     acimaDoOrcamento: orcamento.length > 0 && assumido > previsto,

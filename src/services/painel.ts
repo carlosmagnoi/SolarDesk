@@ -59,7 +59,7 @@ export interface Painel {
   periodo: Periodo
   resultado: ResultadoGerencial
   custosDiretosSobreReceita: PontosBase | null
-  /** Realizado e comprometido sobre o previsto, na obra escolhida. */
+  /** Assumido (RN-02) sobre o previsto, na obra escolhida. */
   orcamentoAssumido: PontosBase | null
   /** Da empresa; nulos quando há filtro por obra (RN-17). */
   impostosDevidos: Centavos | null

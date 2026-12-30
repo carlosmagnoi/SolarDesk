@@ -125,10 +125,14 @@ const LEGENDA_ORCAMENTO = [
   { rotulo: 'Realizado', cor: COR.primaria },
   { rotulo: 'Comprometido', cor: COR.secundaria },
 ]
+/** O pedido encerrado sem custo lançado só ocupa espaço no gráfico quando existe (RN-02). */
+const legendaDoOrcamento = (custos: EstagiosDeCusto[]) =>
+  custos.some(({ aguardandoCusto }) => aguardandoCusto > 0) ? [...LEGENDA_ORCAMENTO, { rotulo: 'Aguardando custo', cor: COR.terciaria }] : LEGENDA_ORCAMENTO
 const linhasDoOrcamento = (custos: EstagiosDeCusto) => [
   { rotulo: 'Previsto', valor: formatarMoeda(custos.previsto), cor: COR.previsto },
   { rotulo: 'Realizado', valor: formatarMoeda(custos.realizado), cor: COR.primaria },
   { rotulo: 'Comprometido', valor: formatarMoeda(custos.comprometido), cor: COR.secundaria },
+  ...(custos.aguardandoCusto > 0 ? [{ rotulo: 'Aguardando custo', valor: formatarMoeda(custos.aguardandoCusto), cor: COR.terciaria }] : []),
   { rotulo: custos.saldo < 0 ? 'Acima do orçamento' : 'Saldo do orçamento', valor: formatarMoeda(Math.abs(custos.saldo)) },
 ]
 
@@ -137,13 +141,14 @@ export function PrevistoVersusRealizado({ obras }: PropsObras) {
   return (
     <CartaoGrafico
       titulo="Orçamento previsto versus realizado" descricao="Custo acumulado de cada obra ativa no período"
-      legenda={LEGENDA_ORCAMENTO}
+      legenda={legendaDoOrcamento(obras.map(({ custos }) => custos))}
       dados={obras} chave={chaveObra} altura={alturaDasObras(obras.length)}
       colunas={[
         { titulo: 'Obra', celula: nome },
         { titulo: 'Previsto', celula: (item) => formatarMoeda(item.custos.previsto), numerica: true },
         { titulo: 'Realizado', celula: (item) => formatarMoeda(item.custos.realizado), numerica: true },
         { titulo: 'Comprometido', celula: (item) => formatarMoeda(item.custos.comprometido), numerica: true },
+        { titulo: 'Aguardando custo', celula: (item) => formatarMoeda(item.custos.aguardandoCusto), numerica: true },
         { titulo: 'Acima do orçamento', celula: (item) => (item.custos.acimaDoOrcamento ? 'Sim' : 'Não') },
       ]}
     >
@@ -164,6 +169,7 @@ export function PrevistoVersusRealizado({ obras }: PropsObras) {
           <Bar dataKey="custos.previsto" stackId="previsto" fill={COR.previsto} radius={[0, 4, 4, 0]} maxBarSize={9} isAnimationActive={false} />
           <Bar dataKey="custos.realizado" stackId="assumido" fill={COR.primaria} maxBarSize={9} isAnimationActive={false} />
           <Bar dataKey="custos.comprometido" stackId="assumido" fill={COR.secundaria} radius={[0, 4, 4, 0]} maxBarSize={9} isAnimationActive={false} />
+          <Bar dataKey="custos.aguardandoCusto" stackId="assumido" fill={COR.terciaria} radius={[0, 4, 4, 0]} maxBarSize={9} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </CartaoGrafico>
@@ -179,12 +185,13 @@ export function PrevistoVersusRealizadoDaObra({ item }: { item: ObraNoPainel }) 
   return (
     <CartaoGrafico
       titulo="Orçamento previsto versus realizado" descricao="Custo acumulado da obra escolhida, por categoria"
-      legenda={LEGENDA_ORCAMENTO} dados={linhas} chave={(linha) => linha.categoria}
+      legenda={legendaDoOrcamento(linhas)} dados={linhas} chave={(linha) => linha.categoria}
       colunas={[
         { titulo: 'Categoria', celula: categoria },
         { titulo: 'Previsto', celula: (linha) => formatarMoeda(linha.previsto), numerica: true },
         { titulo: 'Realizado', celula: (linha) => formatarMoeda(linha.realizado), numerica: true },
         { titulo: 'Comprometido', celula: (linha) => formatarMoeda(linha.comprometido), numerica: true },
+        { titulo: 'Aguardando custo', celula: (linha) => formatarMoeda(linha.aguardandoCusto), numerica: true },
         { titulo: 'Saldo', celula: (linha) => formatarMoeda(linha.saldo), numerica: true },
       ]}
     >
@@ -197,6 +204,7 @@ export function PrevistoVersusRealizadoDaObra({ item }: { item: ObraNoPainel }) 
           <Bar dataKey="previsto" stackId="previsto" fill={COR.previsto} radius={[0, 4, 4, 0]} maxBarSize={12} isAnimationActive={false} />
           <Bar dataKey="realizado" stackId="assumido" fill={COR.primaria} maxBarSize={12} isAnimationActive={false} />
           <Bar dataKey="comprometido" stackId="assumido" fill={COR.secundaria} radius={[0, 4, 4, 0]} maxBarSize={12} isAnimationActive={false} />
+          <Bar dataKey="aguardandoCusto" stackId="assumido" fill={COR.terciaria} radius={[0, 4, 4, 0]} maxBarSize={12} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </CartaoGrafico>

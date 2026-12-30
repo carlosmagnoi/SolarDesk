@@ -2,10 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
-import type { Obra, PerfilAcesso, PreviaDaNota } from '@/domain/types'
+import type { FichaFornecedor, Obra, PerfilAcesso, PreviaDaNota } from '@/domain/types'
+import type { GestaoCadastros } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
 import { acessoFalso, autenticacaoFalsa, cadastrosVazios, PESSOA } from '@/test/acesso'
-import { gestaoFalsa } from '@/test/cadastros'
+import { cadastroFalso, gestaoFalsa } from '@/test/cadastros'
 import { notasFalsas, PREVIA } from '@/test/notas'
 import { renderizar } from '@/test/renderizar'
 
@@ -18,10 +19,10 @@ const enviar = async (arquivo = XML) => userEvent.upload(await screen.findByLabe
 
 const OBRA = { id: 'o1', empresaId: 'a', codigo: 'OB-2026-001', nome: 'Residência Um', arquivada: false } as Obra
 
-function abrir(caminho: string, { previa = PREVIA, perfil = 'financeiro' }: { previa?: PreviaDaNota; perfil?: PerfilAcesso } = {}) {
+function abrir(caminho: string, { previa = PREVIA, perfil = 'financeiro', gestao = {} }: { previa?: PreviaDaNota; perfil?: PerfilAcesso; gestao?: Partial<GestaoCadastros> } = {}) {
   const falsas = notasFalsas(previa)
   const cadastros = () => ({ ...cadastrosVazios, obras: { listar: async () => [OBRA], obterPorId: async () => OBRA } })
-  const acesso = acessoFalso([{ empresaId: 'a', empresaNome: 'Empresa A', perfil, logotipoEm: null }], cadastros, gestaoFalsa({ notas: falsas.notas }))
+  const acesso = acessoFalso([{ empresaId: 'a', empresaNome: 'Empresa A', perfil, logotipoEm: null }], cadastros, gestaoFalsa({ notas: falsas.notas, ...gestao }))
   return { ...falsas, ...renderizar(`/empresa/a${caminho}`, { autenticacao: autenticacaoFalsa(PESSOA).autenticacao, acesso, leitorDeNotas: falsas.leitor }) }
 }
 async function semViolacoes(container: Element) {
@@ -97,6 +98,40 @@ describe('importação de nota', () => {
     await clicar('Confirmar importação')
     await titulo('Nota 1234')
     expect(confirmar).toHaveBeenCalledWith('a', XML, { destinacao: 'estoque', obraId: null, cadastrarFornecedor: null })
+  })
+
+  it('RN-25: completa o cadastro sem CNPJ em vez de criar outro', async () => {
+    const vazia: FichaFornecedor = {
+      nome: '', nomeFantasia: '', documento: '', inscricaoEstadual: '', segmento: 'equipamentos', contato: 'Fulano', telefone: '', whatsapp: '', email: '', cep: '', endereco: '', cidade: '', uf: '', condicoesPagamento: '', observacoes: '',
+    }
+    const fornecedores = cadastroFalso([
+      { ...vazia, id: 'f7', ativo: true, nome: 'DISTRIBUIDORA FICTICIA' }, { ...vazia, id: 'f8', ativo: true, nome: 'Outra Loja' },
+      { ...vazia, id: 'f9', ativo: true, nome: 'Distribuidora Fictícia Ltda', documento: '11222333000181' },
+    ], 'documento') as GestaoCadastros['fornecedores']
+    const { leitor, container } = abrir('/notas-fiscais/importar', { gestao: { fornecedores } })
+    vi.spyOn(leitor, 'analisar').mockImplementation(async () => {
+      const { itens } = await fornecedores.pagina({ termo: '', situacao: 'todos', filtros: { documento: PREVIA.nota.emitente.documento! }, ordem: 'nome', crescente: true, pagina: 1, porPagina: 1 })
+      return { ...PREVIA, fornecedor: itens[0] ? { id: itens[0].id, nome: itens[0].nome, ativo: true } : null }
+    })
+    const confirmar = vi.spyOn(leitor, 'confirmar')
+    await enviar()
+    const parecidos = await screen.findByRole('list', { name: 'Cadastros parecidos' }, ESPERA)
+    // Só o parecido e sem documento.
+    expect(within(parecidos).getAllByRole('listitem')).toHaveLength(1)
+    await semViolacoes(container)
+    await clicar('Usar DISTRIBUIDORA FICTICIA e completar o CNPJ')
+    await texto('Reconhecido pelo documento do emitente.')
+    expect(await fornecedores.obter('f7')).toMatchObject({ documento: 'TESTE000000161', contato: 'Fulano', nome: 'DISTRIBUIDORA FICTICIA' })
+    await userEvent.selectOptions(screen.getByLabelText('Destinação da compra'), 'estoque')
+    await clicar('Confirmar importação')
+    await titulo('Nota 1234')
+    expect(confirmar).toHaveBeenCalledWith('a', XML, { destinacao: 'estoque', obraId: null, cadastrarFornecedor: null })
+  })
+
+  it('RN-31: avisa quando o total da nota não fecha', async () => {
+    abrir('/notas-fiscais/importar', { previa: { ...PREVIA, nota: { ...PREVIA.nota, avisos: ['total_divergente'] } } })
+    await enviar()
+    await texto('O total da nota não fecha')
   })
 
   it('RN-32: mostra os avisos da leitura e não promete autenticidade', async () => {

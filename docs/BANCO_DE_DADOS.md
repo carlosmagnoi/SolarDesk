@@ -2,7 +2,7 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, e os arquivos 8 e 9, em 29/12/2026. Não os execute de novo nesse projeto. **Falta o arquivo 10.**
+> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, os arquivos 8 e 9, em 29/12/2026, e o arquivo 10, em 30/12/2026. Não os execute de novo nesse projeto. **Falta o arquivo 11.**
 
 ## Como executar no Supabase
 
@@ -23,9 +23,10 @@ Nenhum script apaga tabelas ou registros. Cada migration é uma transação: se 
    | 8 | `20261229180000_gestao_de_obras.sql` | Código automático, etapas, situação, dados técnicos, equipe, valores e histórico das obras |
    | 9 | `20261229200000_importacao_de_notas.sql` | Notas de compra, itens, tributos, XML original e histórico de importações |
    | 10 | `20261230120000_pedidos_de_compra.sql` | Pedidos de compra, itens, histórico e vínculo com a nota |
+   | 11 | `20261230180000_correcoes_da_auditoria.sql` | Conferência da nota com o XML, vínculo só com nota de produção e envio que não se repete |
 
    O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS. No arquivo 7, o aviso de operação destrutiva se deve a comandos `drop`: eles trocam listas de valores aceitos e refazem a coluna `natureza`, que é calculada. Nenhum dado digitado se perde. No arquivo 8, o motivo é um `drop constraint`, que amplia a lista de status aceitos.
-3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas), `supabase/verificacao/conferir_cadastros.sql` (sete linhas), `supabase/verificacao/conferir_obras.sql` (oito linhas), `supabase/verificacao/conferir_notas.sql` (sete linhas) e `supabase/verificacao/conferir_compras.sql` (seis linhas). Eles só leem, e todas as linhas devem dizer `OK`.
+3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas), `supabase/verificacao/conferir_cadastros.sql` (sete linhas), `supabase/verificacao/conferir_obras.sql` (oito linhas), `supabase/verificacao/conferir_notas.sql` (sete linhas), `supabase/verificacao/conferir_compras.sql` (seis linhas) e `supabase/verificacao/conferir_correcoes.sql` (cinco linhas). Eles só leem, e todas as linhas devem dizer `OK`.
 4. **Confira os esquemas expostos.** Nas configurações da **Data API**, deixe `public` e nunca acrescente `privado`.
 5. **Confira o acesso sem login.** Execute `npm run diagnostico`, ou veja a tarefa "Conexão com o Supabase" no GitHub Actions.
 
@@ -86,6 +87,12 @@ Os dois caminhos criam a empresa, o vínculo de proprietário e onze categorias 
 
 - **Só acrescenta:** três tabelas, três funções e a coluna vazia `pedido_id` em `notas_fiscais`. O site publicado continua funcionando depois dele.
 - **Execute-o antes de publicar a versão nova.** Sem ele, dariam erro as compras, as notas importadas, as obras e o dashboard da empresa, que passam a ler os pedidos.
+
+### O que o arquivo 11 faz com o que já existe
+
+- **Nenhum registro muda.** Ele cria a tabela interna `privado.envios` e refaz `importar_nota`, `vincular_nota_ao_pedido`, `salvar_pedido` e `salvar_obra`, com os mesmos parâmetros. O site e a API publicados continuam funcionando depois dele.
+- **Execute-o antes de publicar a versão nova.** Sem ele, a versão nova funciona, mas sem três proteções: a conferência da nota com o XML, a recusa da nota de homologação e a do envio repetido.
+- **Notas e vínculos anteriores** não são conferidos de novo.
 
 ## Modelo
 
@@ -188,7 +195,9 @@ Ninguém inclui membros diretamente: a API não tem permissão de `INSERT` em `e
 
 `salvar_obra` é diferente: grava obra, equipe e valores em uma só transação, **com a permissão de quem chama** (`security invoker`). O RLS e as permissões por coluna valem dentro dela.
 
-`importar_nota` grava nota, itens, tributos, XML, histórico e, se confirmado, o fornecedor, em uma só transação. As tabelas não aceitam `INSERT` direto: só `destinacao` e `obra_id` podem ser alterados, e nada é excluído pela API. Ela confere vínculo e permissão antes de tudo, e dois envios simultâneos da mesma chave resultam em uma nota. `registrar_tentativa_de_importacao` guarda recusas e repetições. Limite conhecido: quem tem permissão de importar poderia chamar `importar_nota` direto, com valores diferentes dos do XML; só afetaria a própria empresa, com o autor registrado.
+`salvar_obra` e `salvar_pedido` aceitam na ficha o código `envio`, gerado pelo formulário (RN-36). A tabela `privado.envios` guarda a quem ele pertence e o registro criado. A aplicação não lê nem grava nela, só por essas funções.
+
+`importar_nota` grava nota, itens, tributos, XML, histórico e, se confirmado, o fornecedor, em uma só transação. As tabelas não aceitam `INSERT` direto: só `destinacao` e `obra_id` podem ser alterados, e nada é excluído pela API. Ela confere vínculo e permissão antes de tudo, e dois envios simultâneos da mesma chave resultam em uma nota. `registrar_tentativa_de_importacao` guarda recusas e repetições. Antes de gravar, o banco relê o XML e recusa valores diferentes dos do arquivo (RN-31). Limites conhecidos: base, alíquota e situação tributária de cada tributo e os avisos não entram nessa conferência, e um XML inventado passa, porque a assinatura digital não é verificada (RN-32).
 
 `salvar_pedido`, `mudar_pedido` e `vincular_nota_ao_pedido` são o único caminho de gravação das compras: as tabelas não aceitam `INSERT`, `UPDATE` nem `DELETE` da aplicação. Assim não existe pedido aprovado com item trocado, total digitado ou histórico inventado. Cada uma confere vínculo e permissão antes de tudo. As duas primeiras recebem a `versao` que a pessoa viu e recusam se o pedido mudou desde então (RN-33).
 

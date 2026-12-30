@@ -11,7 +11,11 @@ interface LinhaDaLista {
   id: string; numero: string; status: PedidoNaLista['status']; destinacao: PedidoNaLista['destinacao']; data_pedido: string; previsao_entrega: string | null
   valor_total: PedidoNaLista['valorTotal']; fornecedores: { nome: string }; obras: { codigo: string; nome: string } | null
 }
-interface LinhaNota { id: string; numero: string; emissao: string; valor_total: NotaDoPedido['valorTotal'] }
+interface LinhaNota {
+  id: string; numero: string; emissao: string; valor_total: NotaDoPedido['valorTotal']
+  ambiente: NotaDoPedido['ambiente']; destinacao: NotaDoPedido['destinacao']; obra_id: string | null
+}
+const COLUNAS_DA_NOTA = 'id, numero, emissao, valor_total, ambiente, destinacao, obra_id'
 interface LinhaEvento {
   id: string; evento: EventoDoPedido['tipo']; de: string | null; para: string | null; detalhe: string | null; valor_total: EventoDoPedido['valorTotal']; autor: string; criado_em: string
 }
@@ -38,9 +42,9 @@ const COLUNAS_DO_PEDIDO = `id, numero, status, versao, destinacao, categoria, da
   valor_itens, valor_frete, valor_outras, valor_desconto, valor_total, fornecedores (id, nome), obras (id, codigo, nome),
   pedidos_compra_itens (material_id, descricao, unidade, quantidade, valor_unitario),
   pedidos_compra_historico (id, evento, de, para, detalhe, valor_total, autor, criado_em),
-  notas_fiscais (id, numero, emissao, valor_total)`.replace(/\s+/g, ' ')
+  notas_fiscais (${COLUNAS_DA_NOTA})`.replace(/\s+/g, ' ')
 
-const lerNota = ({ valor_total, ...nota }: LinhaNota): NotaDoPedido => ({ ...nota, valorTotal: valor_total })
+const lerNota = ({ valor_total, obra_id, ...nota }: LinhaNota): NotaDoPedido => ({ ...nota, valorTotal: valor_total, obraId: obra_id })
 function lerEvento({ id, evento, de, para, detalhe, valor_total, autor, criado_em }: LinhaEvento): EventoDoPedido {
   const base = { id, em: criado_em, autor, valorTotal: valor_total }
   return (evento === 'criacao' ? { ...base, tipo: evento }
@@ -51,6 +55,18 @@ function lerEvento({ id, evento, de, para, detalhe, valor_total, autor, criado_e
 /** Pedidos de compra. A gravação é toda por função do banco, que confere perfil, situação e versão (RN-33). */
 export function criarPedidosSupabase(obterCliente: () => Promise<ClienteSupabase>, empresaId: string): RepositorioDePedidos {
   const { executar, executarContando } = criarChamadas(obterCliente)
+  const salvar = (ficha: FichaPedido, existente: { id: string; versao: number } | null, envio?: string) => executar<string>((cliente, sinal) => cliente.rpc('salvar_pedido', {
+    p_empresa: empresaId, p_pedido: existente?.id ?? null, p_versao: existente?.versao ?? null,
+    p_ficha: {
+      fornecedor_id: ficha.fornecedorId, destinacao: ficha.destinacao, obra_id: ficha.obraId, categoria: ficha.categoria,
+      data_pedido: ficha.dataPedido, previsao_entrega: ficha.previsaoEntrega,
+      condicoes_pagamento: ficha.condicoesPagamento || null, observacoes: ficha.observacoes || null,
+      valor_frete: ficha.valorFrete, valor_outras: ficha.valorOutras, valor_desconto: ficha.valorDesconto,
+      ...(envio && { envio }),
+    },
+    p_itens: ficha.itens.map(({ materialId, valorUnitario, ...item }) => ({ ...item, material_id: materialId, valor_unitario: valorUnitario })),
+  }).abortSignal(sinal), RECUSAS)
+
   return {
     pagina: ({ termo, filtros: { status, fornecedorId, obraId }, pagina, porPagina }) => naPaginaExistente(pagina, async (atual) => {
       const { linhas, total } = await executarContando<LinhaDaLista>((cliente, sinal) => {
@@ -95,16 +111,8 @@ export function criarPedidosSupabase(obterCliente: () => Promise<ClienteSupabase
       }
     },
 
-    salvar: (ficha, existente) => executar<string>((cliente, sinal) => cliente.rpc('salvar_pedido', {
-      p_empresa: empresaId, p_pedido: existente?.id ?? null, p_versao: existente?.versao ?? null,
-      p_ficha: {
-        fornecedor_id: ficha.fornecedorId, destinacao: ficha.destinacao, obra_id: ficha.obraId, categoria: ficha.categoria,
-        data_pedido: ficha.dataPedido, previsao_entrega: ficha.previsaoEntrega,
-        condicoes_pagamento: ficha.condicoesPagamento || null, observacoes: ficha.observacoes || null,
-        valor_frete: ficha.valorFrete, valor_outras: ficha.valorOutras, valor_desconto: ficha.valorDesconto,
-      },
-      p_itens: ficha.itens.map(({ materialId, valorUnitario, ...item }) => ({ ...item, material_id: materialId, valor_unitario: valorUnitario })),
-    }).abortSignal(sinal), RECUSAS),
+    criar: (ficha, envio) => salvar(ficha, null, envio),
+    atualizar: async (existente, ficha) => { await salvar(ficha, existente) },
 
     async mudar({ id, versao }, status, motivo) {
       await executar((cliente, sinal) => cliente.rpc('mudar_pedido', {
@@ -118,8 +126,8 @@ export function criarPedidosSupabase(obterCliente: () => Promise<ClienteSupabase
 
     async notasParaVincular(fornecedorId) {
       // As mesmas condições da função do banco (RN-35).
-      return (await executar<LinhaNota[]>((cliente, sinal) => cliente.from('notas_fiscais').select('id, numero, emissao, valor_total')
-        .eq('empresa_id', empresaId).eq('fornecedor_id', fornecedorId).is('pedido_id', null).eq('tipo_operacao', 'saida').in('finalidade', [1, 2])
+      return (await executar<LinhaNota[]>((cliente, sinal) => cliente.from('notas_fiscais').select(COLUNAS_DA_NOTA)
+        .eq('empresa_id', empresaId).eq('fornecedor_id', fornecedorId).is('pedido_id', null).eq('tipo_operacao', 'saida').eq('ambiente', 'producao').in('finalidade', [1, 2])
         .order('emissao', { ascending: false }).order('id').limit(NOTAS_PARA_ESCOLHER).abortSignal(sinal))).map(lerNota)
     },
 

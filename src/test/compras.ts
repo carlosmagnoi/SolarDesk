@@ -1,6 +1,6 @@
 import { totaisDoPedido } from '@/domain/calculations/compras'
 import { centavos } from '@/domain/calculations/dinheiro'
-import type { EventoDoPedido, NotaDoPedido, PedidoCompra, PedidoDetalhado } from '@/domain/types'
+import type { EventoDoPedido, FichaPedido, NotaDoPedido, PedidoCompra, PedidoDetalhado } from '@/domain/types'
 import type { RepositorioDePedidos, RepositorioLeitura } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
 
@@ -17,6 +17,18 @@ export function pedidosFalsos({ notas = [] }: { notas?: NotaDoPedido[] } = {}) {
     if (pedido.versao !== versao) throw new ErroDeAcesso('pedido_alterado')
     return pedido
   }
+  const envios = new Map<string, string>()
+  const gravar = (ficha: FichaPedido, anterior: PedidoDetalhado | null) => {
+    const id = anterior?.id ?? `p${gravados.size + 1}`
+    const novo: PedidoDetalhado = {
+      id, numero: anterior?.numero ?? `PC-2026-${String(gravados.size + 1).padStart(3, '0')}`, status: 'rascunho', versao: (anterior?.versao ?? 0) + 1, ficha,
+      fornecedor: { id: ficha.fornecedorId, nome: `Fornecedor ${ficha.fornecedorId}` }, obra: ficha.obraId ? { id: ficha.obraId, codigo: 'OB-2026-001', nome: 'Residência Um' } : null,
+      ...totaisDoPedido(ficha), notas: [], historico: anterior?.historico ?? [],
+    }
+    gravados.set(id, novo)
+    if (!anterior) anotar(novo, { tipo: 'criacao' })
+    return id
+  }
   const pedidos: RepositorioDePedidos = {
     async pagina({ termo, filtros, pagina }) {
       const itens = [...gravados.values()].reverse()
@@ -26,18 +38,12 @@ export function pedidosFalsos({ notas = [] }: { notas?: NotaDoPedido[] } = {}) {
       return { itens, total: itens.length, pagina }
     },
     obter: async (id) => structuredClone(gravados.get(id) ?? null),
-    async salvar(ficha, existente) {
-      const anterior = existente && exigir(existente.id, existente.versao)
-      const id = anterior?.id ?? `p${gravados.size + 1}`
-      const novo: PedidoDetalhado = {
-        id, numero: anterior?.numero ?? `PC-2026-${String(gravados.size + 1).padStart(3, '0')}`, status: 'rascunho', versao: (anterior?.versao ?? 0) + 1, ficha,
-        fornecedor: { id: ficha.fornecedorId, nome: `Fornecedor ${ficha.fornecedorId}` }, obra: ficha.obraId ? { id: ficha.obraId, codigo: 'OB-2026-001', nome: 'Residência Um' } : null,
-        ...totaisDoPedido(ficha), notas: [], historico: anterior?.historico ?? [],
-      }
-      gravados.set(id, novo)
-      if (!anterior) anotar(novo, { tipo: 'criacao' })
+    async criar(ficha, envio) {
+      const id = envios.get(envio) ?? gravar(ficha, null)
+      envios.set(envio, id)
       return id
     },
+    async atualizar(existente, ficha) { gravar(ficha, exigir(existente.id, existente.versao)) },
     async mudar({ id, versao }, status, motivo) {
       const pedido = exigir(id, versao)
       anotar(pedido, { tipo: 'status', de: pedido.status, para: status, motivo })
