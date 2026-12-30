@@ -17,7 +17,7 @@ export function criarServicoCadastros(empresaId: string, gestao: GestaoCadastros
   }
   return {
     ...gestao,
-    notas: criarServicoNotas(empresaId, gestao.notas, leitorDeNotas, leitura.obras),
+    notas: criarServicoNotas(empresaId, gestao.notas, leitorDeNotas, leitura.obras, gestao.fornecedores),
     compras: criarServicoCompras(gestao, leitura.obras),
     categorias: {
       ...gestao.categorias,

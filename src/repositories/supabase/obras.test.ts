@@ -60,13 +60,14 @@ describe('gravação', () => {
   it('envia obra, equipe e valores em uma só chamada, com vazio como nulo', async () => {
     const pedidos = simularApi({ 'rpc/salvar_obra': { corpo: ID } })
     const gestao = criarGestaoDeObras(cliente, EMPRESA)
-    expect(await gestao.criar(ficha)).toBe(ID)
+    expect(await gestao.criar(ficha, 'envio-1')).toBe(ID)
     await gestao.atualizar(ID, ficha)
     expect(pedidos).toHaveLength(2)
     expect(pedidos[0]?.corpo).toMatchObject({
       p_empresa: EMPRESA, p_obra: null, p_equipe: ['p1', 'p2'], p_valores: { valor_contrato: 100, custo_estimado: null },
-      p_ficha: { cliente_id: 'c1', potencia_wp: 5850, cep: null, responsavel_comercial_id: null },
+      p_ficha: { cliente_id: 'c1', potencia_wp: 5850, cep: null, responsavel_comercial_id: null, envio: 'envio-1' },
     })
+    expect(pedidos[1]?.corpo).not.toHaveProperty('p_ficha.envio')
     expect(pedidos[1]?.corpo).toMatchObject({ p_obra: ID })
   })
 
@@ -74,7 +75,7 @@ describe('gravação', () => {
     const gestao = criarGestaoDeObras(cliente, EMPRESA)
     const andamento = { etapa: 'projeto', situacao: 'ativa', motivo: '', dataConclusao: null } as const
     simularApi({ 'rpc/salvar_obra': { status: 409, corpo: { code: '23503', message: '' } }, obras: { corpo: [] } })
-    await expect(gestao.criar(ficha)).rejects.toMatchObject({ motivo: 'registro_indisponivel' })
+    await expect(gestao.criar(ficha, 'envio-1')).rejects.toMatchObject({ motivo: 'registro_indisponivel' })
     await expect(gestao.mudarAndamento(ID, andamento)).rejects.toMatchObject({ motivo: 'nao_permitido' })
     simularApi({ 'rpc/salvar_obra': { status: 403, corpo: { code: '42501', message: '' } } })
     await expect(gestao.atualizar(ID, ficha)).rejects.toMatchObject({ motivo: 'nao_permitido' })

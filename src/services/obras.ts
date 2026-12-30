@@ -83,7 +83,7 @@ export function criarServicoObras(repositorios: Repositorios) {
             referencia,
             historico,
             acompanhamento,
-            /** Realizado e comprometido acima do orçamento ou, sem ele, da estimativa. */
+            /** Assumido (RN-02) acima do orçamento ou, sem ele, da estimativa. */
             acimaDoOrcamento: acompanhamento.orcamento !== null && encontrada.custos.assumido > acompanhamento.orcamento,
             equipes: equipes.flatMap((equipe): EquipeDaObra[] => {
               const daEquipe = horasDaObra.filter((item) => item.equipeId === equipe.id)

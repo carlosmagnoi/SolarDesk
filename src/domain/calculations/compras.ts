@@ -61,6 +61,15 @@ export function conferirNotas(valorDoPedido: Centavos, notas: readonly Pick<Nota
   return { faturado, diferenca, situacao: notas.length === 0 ? 'sem_notas' : diferenca === 0 ? 'igual' : diferenca > 0 ? 'parcial' : 'acima' }
 }
 
+export type DiferencaDaNota = 'homologacao' | 'destinacao' | 'obra'
+
+/** O que a pessoa informou na nota e no pedido e não combina. Só avisa: a compra pode ter mudado de destino. */
+export function diferencasDaNota(nota: Pick<NotaDoPedido, 'ambiente' | 'destinacao' | 'obraId'>, pedido: Pick<FichaPedido, 'destinacao' | 'obraId'>): DiferencaDaNota[] {
+  const diferencas: DiferencaDaNota[] = nota.ambiente === 'homologacao' ? ['homologacao'] : []
+  if (nota.destinacao !== pedido.destinacao) return [...diferencas, 'destinacao']
+  return pedido.obraId !== null && nota.obraId !== pedido.obraId ? [...diferencas, 'obra'] : diferencas
+}
+
 // ---------------------------------------------------------------- Ficha
 
 /** Item como é digitado. `chave` identifica a linha na tela, mesmo depois de remover outra. */

@@ -21,7 +21,7 @@ const TEXTOS: Record<MudancaDePedido, { acao: string; confirmar: string; feito: 
   devolver: { acao: 'Devolver para rascunho', confirmar: 'Devolver', feito: 'Pedido devolvido para rascunho', efeito: () => 'O pedido volta a ser editável e deixa de comprometer valor até nova aprovação.' },
   encerrar: {
     acao: 'Encerrar', confirmar: 'Confirmar encerramento', feito: 'Pedido encerrado',
-    efeito: (temObra) => (temObra ? 'Use quando não houver mais nada a receber. O valor sai do comprometido da obra e, como o lançamento de custos ainda não existe, deixa de aparecer nos números dela.' : 'Use quando não houver mais nada a receber.'),
+    efeito: (temObra) => (temObra ? 'Use quando não houver mais nada a receber. O valor sai do comprometido e continua nos números da obra, como compra aguardando lançamento de custo.' : 'Use quando não houver mais nada a receber.'),
   },
   reabrir: { acao: 'Reabrir', confirmar: 'Confirmar reabertura', feito: 'Pedido reaberto', efeito: (temObra) => (temObra ? 'O total volta a contar como custo comprometido da obra.' : 'O pedido volta a ficar aprovado.') },
   cancelar: { acao: 'Cancelar pedido', confirmar: 'Confirmar cancelamento', feito: 'Pedido cancelado', efeito: () => 'O pedido fica no histórico e não pode ser reaberto.' },
@@ -66,7 +66,7 @@ export function SituacaoDoPedido({ pedido, aoMudar }: { pedido: PedidoDetalhado;
   const explicacao = {
     rascunho: `Ainda não compromete valor.${editar && !aprovar ? ' A aprovação é do proprietário ou do administrador.' : ''}`,
     aprovado: obra ? 'O total conta como custo comprometido da obra. Não é custo realizado.' : 'Compra sem obra: não entra no custo de nenhuma.',
-    encerrado: 'Compra concluída. O valor não conta mais como comprometido.',
+    encerrado: obra ? 'Compra concluída. O valor continua nos números da obra, aguardando o lançamento de custo. Não é custo realizado.' : 'Compra concluída. Sem obra, ela não entra no custo de nenhuma.',
     cancelado: '',
   }[status]
   return (

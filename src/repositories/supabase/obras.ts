@@ -55,17 +55,17 @@ export function criarFichasDeObra(obterCliente: () => Promise<ClienteSupabase>, 
 /** Gravação de obras. Quem autoriza cada chamada é o RLS. */
 export function criarGestaoDeObras(obterCliente: () => Promise<ClienteSupabase>, empresaId: string): GestaoDeObras {
   const { executar, alterarUma } = criarChamadas(obterCliente)
-  const salvar = (id: string | null, ficha: FichaObra) => executar<string>((cliente, sinal) => cliente.rpc('salvar_obra', {
+  const salvar = (id: string | null, ficha: FichaObra, envio?: string) => executar<string>((cliente, sinal) => cliente.rpc('salvar_obra', {
     p_empresa: empresaId,
     p_obra: id,
-    p_ficha: Object.fromEntries(Object.entries(COLUNAS).map(([campo, coluna]) => [coluna, ficha[campo as keyof typeof COLUNAS] || null])),
+    p_ficha: { ...Object.fromEntries(Object.entries(COLUNAS).map(([campo, coluna]) => [coluna, ficha[campo as keyof typeof COLUNAS] || null])), ...(envio && { envio }) },
     p_equipe: ficha.equipe,
     p_valores: { valor_contrato: ficha.valorContrato, custo_estimado: ficha.custoEstimado },
   }).abortSignal(sinal), RECUSAS)
   const alterar = (id: string, mudanca: Linha) => alterarUma((cliente, sinal) => cliente.from('obras')
     .update(mudanca).eq('empresa_id', empresaId).eq('id', id).select('id').abortSignal(sinal), RECUSAS)
   return {
-    criar: (ficha) => salvar(null, ficha),
+    criar: (ficha, envio) => salvar(null, ficha, envio),
     atualizar: async (id, ficha) => { await salvar(id, ficha) },
     mudarAndamento: (id, { etapa, situacao, motivo, dataConclusao }) =>
       alterar(id, { etapa, situacao, motivo_situacao: motivo || null, data_conclusao: dataConclusao }),

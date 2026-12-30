@@ -64,7 +64,8 @@ As próximas etapas estão em [ROADMAP.md](./ROADMAP.md).
 | Previsto | Valor orçado para a obra |
 | Comprometido | Saldo de pedidos aprovados que ainda não virou custo |
 | Realizado | Custo efetivamente incorrido pela obra |
-| Assumido | Realizado + comprometido |
+| Aguardando custo | Saldo de pedidos encerrados que ainda não virou custo |
+| Assumido | Realizado + comprometido + aguardando custo |
 | Faturamento bruto | Notas de saída válidas emitidas no período |
 | Receita líquida | Faturamento bruto menos tributos incidentes sobre a receita |
 | Recebimento | Dinheiro que entrou, pela data da baixa |

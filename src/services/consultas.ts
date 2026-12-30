@@ -1,5 +1,6 @@
+import { valorSemCusto } from '@/domain/calculations/custos'
 import { ultimosMeses } from '@/domain/calculations/datas'
-import { milesimos, naoNegativo, somarPor, subtrair, valorDaQuantidade } from '@/domain/calculations/dinheiro'
+import { milesimos, somarPor, subtrair, valorDaQuantidade } from '@/domain/calculations/dinheiro'
 import { estoqueBaixo, posicaoDoMaterial } from '@/domain/calculations/estoque'
 import { posicaoEmAberto, saldoEmAberto, situacaoDoTitulo, totalBaixado } from '@/domain/calculations/financeiro'
 import { impostosDevidos } from '@/domain/calculations/resultado'
@@ -89,7 +90,7 @@ export function criarServicoConsultas(repositorios: Repositorios) {
             fornecedor: fornecedor(pedido.fornecedorId),
             obra: pedido.obraId === null ? null : obra(pedido.obraId),
             realizado,
-            comprometido: pedido.status === 'aprovado' ? naoNegativo(subtrair(pedido.valor, realizado)) : null,
+            comprometido: pedido.status === 'aprovado' ? valorSemCusto(pedido, lancamentos) : null,
           }
         })
         .sort((a, b) => b.pedido.data.localeCompare(a.pedido.data))

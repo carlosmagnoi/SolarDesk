@@ -86,14 +86,21 @@ describe('RN-02: estágios de custo', () => {
     expect(calcular('aprovado', 12)).toMatchObject({ realizado: 12_000, comprometido: 0 })
   })
 
-  it('ignora pedidos em rascunho, encerrados e cancelados', () => {
-    for (const status of ['rascunho', 'encerrado', 'cancelado'] as const) {
-      expect(calcular(status, 0).comprometido).toBe(0)
+  it('ignora pedidos em rascunho e cancelados', () => {
+    for (const status of ['rascunho', 'cancelado'] as const) {
+      expect(calcular(status, 0)).toMatchObject({ comprometido: 0, aguardandoCusto: 0, assumido: 0 })
     }
+  })
+
+  it('encerrar tira do comprometido, mas o valor continua na obra até virar custo', () => {
+    expect(calcular('encerrado', 0)).toMatchObject({ comprometido: 0, aguardandoCusto: 10_000, realizado: 0, assumido: 10_000, acimaDoOrcamento: true })
+    // O que já virou custo não conta de novo.
+    expect(calcular('encerrado', 4)).toMatchObject({ aguardandoCusto: 6_000, realizado: 4_000, assumido: 10_000 })
+    expect(calcular('encerrado', 12)).toMatchObject({ aguardandoCusto: 0, realizado: 12_000, assumido: 12_000 })
   })
 
   it('avisa antes do gasto quando o assumido passa do previsto', () => {
     expect(calcular('aprovado', 0)).toMatchObject({ acimaDoOrcamento: true, saldo: -1_000 })
-    expect(calcular('encerrado', 9).acimaDoOrcamento).toBe(false)
+    expect(calcular('cancelado', 9).acimaDoOrcamento).toBe(false)
   })
 })

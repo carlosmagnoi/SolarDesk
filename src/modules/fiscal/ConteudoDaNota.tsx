@@ -20,6 +20,7 @@ const AVISOS: Record<string, { titulo: string; texto: string; critico?: boolean 
   empresa_sem_cnpj: { titulo: 'Não foi possível conferir o destinatário', texto: 'A sua empresa está sem CNPJ no cadastro. Informe-o em Configurações para esta conferência funcionar.' },
   finalidade_especial: { titulo: 'Não é uma nota de compra comum', texto: 'A finalidade informada é de complemento, ajuste, devolução ou outra. Confira com o contador como tratá-la.' },
   soma_divergente: { titulo: 'Os itens não somam o total', texto: 'A soma dos itens é diferente dos totais informados na nota. Os valores foram mantidos como estão no arquivo.' },
+  total_divergente: { titulo: 'O total da nota não fecha', texto: 'Produtos, descontos, frete, impostos e demais parcelas não resultam no total informado. O valor foi mantido como está no arquivo. Confira com o fornecedor antes de pagar.' },
   item_divergente: { titulo: 'Quantidade e preço não batem com o total de um item', texto: 'Em ao menos um produto, a multiplicação dá outro valor. Os números foram mantidos como estão no arquivo.' },
   tributo_nao_reconhecido: { titulo: 'Há tributos que não aparecem aqui', texto: 'O arquivo traz informações tributárias que o SolarDesk ainda não lê, como ISS ou regime monofásico. Elas continuam no XML original.' },
   fornecedor_inativo: { titulo: 'O fornecedor está inativo', texto: 'A nota pode ser importada, e o cadastro continua inativo.' },

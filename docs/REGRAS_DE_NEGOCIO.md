@@ -6,18 +6,20 @@ Cada regra tem um código estável (RN-xx), usado em testes e comentários. Muda
 
 **RN-01 — Obra como centro de custos.** Toda obra tem `id` único e imutável e um `codigo` legível também único (`OB-2026-001`). O banco gera o código na criação, com ano e sequência próprios de cada empresa, e ele nunca muda nem é reaproveitado. Todo custo direto aponta para exatamente uma obra. O que não pertence a obra é despesa operacional.
 
-**RN-02 — Três estágios de custo.**
+**RN-02 — Estágios de custo.**
 
 | Estágio | Definição | Origem |
 | --- | --- | --- |
 | Previsto | Soma dos itens do orçamento | `ItemOrcamento` |
 | Comprometido | Para cada pedido aprovado: `max(0, valor do pedido − realizado vinculado ao pedido)` | `PedidoCompra` |
+| Aguardando custo | Para cada pedido encerrado: `max(0, valor do pedido − realizado vinculado ao pedido)` | `PedidoCompra` |
 | Realizado | Soma dos lançamentos de custo da obra | `LancamentoCusto` |
 
-- Assumido = realizado + comprometido. Não é uma previsão de custo final: horas e despesas futuras ainda sem pedido não aparecem nele.
+- Assumido = realizado + comprometido + aguardando custo. Não é uma previsão de custo final: horas e despesas futuras ainda sem pedido não aparecem nele.
 - Obra acima do orçamento: assumido > previsto. O alerta vale antes de o dinheiro sair.
 - Sem orçamento por itens não há comparação na lista, no dashboard nem nos alertas. A página da obra compara o assumido com o custo estimado (RN-29).
-- Pedido encerrado ou cancelado não gera compromisso. O saldo do pedido diminui conforme o custo é realizado, então o mesmo valor nunca aparece nos dois estágios.
+- Encerrar o pedido não reduz o assumido: a compra terminou, mas o custo dela ainda não foi lançado. Pedido em rascunho ou cancelado não conta.
+- O saldo do pedido diminui conforme o custo é realizado, então o mesmo valor nunca aparece em dois estágios.
 
 **RN-03 — Compra não é consumo.** Receber material aumenta o estoque; não gera custo de obra. O custo nasce na saída do estoque para a obra (`MovimentoEstoque` do tipo `saida_obra`), pela quantidade consumida e pelo custo unitário registrado no movimento. Devolução da obra gera custo negativo.
 
@@ -151,7 +153,7 @@ Margem líquida = resultado ÷ receita líquida
 
 A classificação é uma leitura à parte e nunca muda a linha do resultado. A categoria "Tributos" tem natureza própria e não soma nas despesas: devido e pago vêm da apuração (RN-06).
 
-**RN-25 — Identificação de fornecedor e material.** Na empresa, o CNPJ ou CPF do fornecedor e o código interno do material são únicos; fornecedor sem documento não repete o nome. Cada código usado por um fornecedor aponta para um único material, e um material pode ter vários códigos. A importação de notas procura o emitente pelo documento e só cria o fornecedor depois da confirmação da pessoa. Os produtos da nota ainda não são ligados ao catálogo.
+**RN-25 — Identificação de fornecedor e material.** Na empresa, o CNPJ ou CPF do fornecedor e o código interno do material são únicos; fornecedor sem documento não repete o nome. Cada código usado por um fornecedor aponta para um único material, e um material pode ter vários códigos. A importação de notas procura o emitente pelo documento e só cria o fornecedor depois da confirmação da pessoa. Se já existir um cadastro sem documento e com nome igual ou parecido, a tela o mostra: a pessoa pode usá-lo e gravar nele o documento da nota, em vez de criar outro. Nada é unido automaticamente. Os produtos da nota ainda não são ligados ao catálogo.
 
 O material não tem campo de saldo nem de custo. O saldo virá só das movimentações (RN-03), e o custo, das compras, uma a uma, sem sobrescrever o histórico.
 
@@ -188,7 +190,7 @@ A destinação (estoque, obra, uso e consumo, imobilizado ou outra) e a obra vin
 
 Só o rascunho é editado. Cancelado é definitivo. Cada mudança fica no histórico, com autor, horário e total naquele momento. Quem grava informa a versão que viu: se o pedido mudou nesse meio tempo, a gravação é recusada, para ninguém aprovar o que não leu.
 
-**RN-34 — Pedido é compromisso, e nada mais.** Aprovado e destinado a uma obra, o total do pedido é custo comprometido dela (RN-02). Não gera custo realizado, título a pagar nem entrada de estoque. Total = itens + frete + outras cobranças − desconto, com cada item arredondado uma vez (RN-10). O banco calcula, e um teste compara com a tela. O comprometido usa o total com impostos, porque o crédito ainda não é apurado (RN-07). Encerrar tira o valor do comprometido; enquanto não houver lançamento de custos, ele deixa de aparecer nos números da obra, e a tela avisa. Perfil que não vê pedidos não recebe zero no lugar: a área não aparece. Os últimos preços de um material vêm de pedidos aprovados ou encerrados e não são o custo do estoque (RN-25).
+**RN-34 — Pedido é compromisso, e nada mais.** Aprovado e destinado a uma obra, o total do pedido é custo comprometido dela (RN-02). Não gera custo realizado, título a pagar nem entrada de estoque. Total = itens + frete + outras cobranças − desconto, com cada item arredondado uma vez (RN-10). O banco calcula, e um teste compara com a tela. O comprometido usa o total com impostos, porque o crédito ainda não é apurado (RN-07). Encerrar passa o valor de comprometido para "aguardando custo", e ele continua no assumido da obra até o custo ser lançado (RN-02). Perfil que não vê pedidos não recebe zero no lugar: a área não aparece. Os últimos preços de um material vêm de pedidos aprovados ou encerrados e não são o custo do estoque (RN-25).
 
 **RN-35 — Nota vinculada ao pedido.** Uma nota atende a no máximo um pedido, e um pedido pode ter várias notas. A nota precisa ser do mesmo fornecedor, de saída do emitente, com finalidade normal ou complementar e do ambiente de produção: nota de homologação não tem valor fiscal e não se vincula; o pedido, aprovado ou encerrado. O vínculo só compara o total das notas com o do pedido e pode ser desfeito. Não confere item a item e não muda o que a RN-30 diz da nota. Se a nota foi importada para outra obra ou outra destinação, a tela avisa antes e depois do vínculo, sem impedir.
 

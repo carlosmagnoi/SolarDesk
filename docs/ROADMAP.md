@@ -166,7 +166,9 @@ O pedido registra o que foi combinado. Não movimenta estoque nem contas, e não
 - [x] Pedidos na ficha do fornecedor e últimos preços na ficha do material
 - [x] Testes por perfil e entre empresas, e fluxo no navegador com o Supabase em contêineres
 - [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
-- [ ] Arquivo SQL 10 no projeto real, **antes** de publicar ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [x] Arquivo SQL 10 no projeto real
+- [x] Correções da auditoria das etapas 01 a 08: pedido encerrado continua nos números da obra (RN-02), nota conferida com o XML pelo banco e aviso de total que não fecha (RN-31), fornecedor sem CNPJ aproveitado (RN-25), nota de homologação recusada e aviso de obra diferente (RN-35), envio repetido sem duplicar (RN-36)
+- [ ] Arquivo SQL 11 no projeto real, **antes** de publicar as correções ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 - [ ] Site e API publicados e um pedido de teste na empresa de teste
 
 Não faz parte: recebimento de material (etapa 09), contas a pagar (etapa 11), cotação entre fornecedores, avaliação de fornecedores e conferência da nota item a item.

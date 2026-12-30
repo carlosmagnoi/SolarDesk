@@ -34,11 +34,11 @@ describe('leitura', () => {
         { id: 'h2', evento: 'status', de: 'rascunho', para: 'aprovado', detalhe: null, valor_total: 505, autor: 'P', criado_em: 'x' },
         { id: 'h1', evento: 'nota_vinculada', de: null, para: null, detalhe: '9001', valor_total: 505, autor: 'P', criado_em: 'x' },
       ],
-      notas_fiscais: [{ id: 'n1', numero: '9001', emissao: '2026-03-02', valor_total: 505 }],
+      notas_fiscais: [{ id: 'n1', numero: '9001', emissao: '2026-03-02', valor_total: 505, ambiente: 'producao', destinacao: 'estoque', obra_id: null }],
     }])
     expect(await repositorio().obter(ID)).toEqual({
       id: ID, numero: 'PC-2026-001', status: 'aprovado', versao: 3, ficha, fornecedor: { id: 'f1', nome: 'Um' }, obra: null, valorItens: 500, valorTotal: 505,
-      notas: [{ id: 'n1', numero: '9001', emissao: '2026-03-02', valorTotal: 505 }],
+      notas: [{ id: 'n1', numero: '9001', emissao: '2026-03-02', valorTotal: 505, ambiente: 'producao', destinacao: 'estoque', obraId: null }],
       historico: [
         { id: 'h2', tipo: 'status', de: 'rascunho', para: 'aprovado', motivo: '', valorTotal: 505, autor: 'P', em: 'x' },
         { id: 'h1', tipo: 'nota_vinculada', nota: '9001', valorTotal: 505, autor: 'P', em: 'x' },
@@ -63,22 +63,22 @@ describe('leitura', () => {
     const pedidos = simularApi([])
     await repositorio().notasParaVincular('f1')
     const { searchParams } = pedidos[0]!.url
-    expect(['fornecedor_id', 'pedido_id', 'tipo_operacao', 'finalidade'].map((nome) => searchParams.get(nome))).toEqual(['eq.f1', 'is.null', 'eq.saida', 'in.(1,2)'])
+    expect(['fornecedor_id', 'pedido_id', 'tipo_operacao', 'ambiente', 'finalidade'].map((nome) => searchParams.get(nome))).toEqual(['eq.f1', 'is.null', 'eq.saida', 'eq.producao', 'in.(1,2)'])
   })
 })
 
 describe('gravação', () => {
   it('RN-33: envia a versão vista e não envia total nem situação', async () => {
     const pedidos = simularApi(ID)
-    expect(await repositorio().salvar(ficha, null)).toBe(ID)
-    await repositorio().salvar(ficha, { id: ID, versao: 4 })
+    expect(await repositorio().criar(ficha, 'envio-1')).toBe(ID)
+    await repositorio().atualizar({ id: ID, versao: 4 }, ficha)
     await repositorio().mudar({ id: ID, versao: 5 }, 'cancelado', 'Desistência')
     await repositorio().vincularNota('n1', null)
     expect(pedidos[0]?.corpo).toEqual({
       p_empresa: EMPRESA, p_pedido: null, p_versao: null,
       p_ficha: {
         fornecedor_id: 'f1', destinacao: 'estoque', obra_id: null, categoria: 'materiais', data_pedido: '2026-03-01', previsao_entrega: null, condicoes_pagamento: null, observacoes: 'Urgente',
-        valor_frete: 10, valor_outras: 0, valor_desconto: 5,
+        valor_frete: 10, valor_outras: 0, valor_desconto: 5, envio: 'envio-1',
       },
       p_itens: [{ material_id: 'm1', descricao: 'Cabo', unidade: 'm', quantidade: 1500, valor_unitario: 333 }],
     })

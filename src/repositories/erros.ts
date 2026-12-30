@@ -36,6 +36,8 @@ export type MotivoRecusa =
 /** Informadas pelas funções do banco. */
 export const RECUSAS_DO_PEDIDO = [
   'pedido_alterado', 'mudanca_invalida', 'fornecedor_inativo', 'pedido_com_notas', 'pedido_sem_valor', 'obra_encerrada', 'nota_ja_vinculada', 'nota_incompativel',
+  // Também nas obras (RN-36).
+  'envio_alterado',
 ] as const
 export type RecusaDoPedido = (typeof RECUSAS_DO_PEDIDO)[number]
 

@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { CabecalhoPagina } from '@/components/ui/CabecalhoPagina'
 import { Cartao } from '@/components/ui/Cartao'
@@ -23,6 +23,8 @@ export default function FormularioDePedido() {
   const { compras } = useCadastros()
   const pode = usePermissao()
   const navegar = useNavigate()
+  // Um código por formulário aberto: repetir o envio depois de uma falha de rede não cria outro pedido (RN-36).
+  const [envio] = useState(() => crypto.randomUUID())
   const endereco = useEndereco()
   const permitido = pode(pedidoId ? 'atualizar' : 'criar', 'pedidos_compra')
   const estado = useConsulta(useCallback(async () => {
@@ -54,7 +56,8 @@ export default function FormularioDePedido() {
               return <Cartao><EstadoVazio titulo="Este pedido não pode ser editado">Só o rascunho muda. Um pedido aprovado precisa antes ser devolvido para rascunho.</EstadoVazio></Cartao>
             }
             const salvar = async (ficha: FichaPedido) => {
-              const id = await compras.salvar(ficha, existente && { id: existente.id, versao: existente.versao })
+              const id = existente?.id ?? await compras.criar(ficha, envio)
+              if (existente) await compras.atualizar({ id: existente.id, versao: existente.versao }, ficha)
               await navegar(endereco(`${ROTA_PEDIDOS}/${id}`), { replace: true, state: { mensagem: existente ? 'Rascunho salvo' : 'Rascunho criado' } })
             }
             return <Cartao><FormularioPedido inicial={existente ? digitarPedido(existente.ficha) : vazio} opcoes={opcoes} existente={existente !== null} aoSalvar={salvar} /></Cartao>

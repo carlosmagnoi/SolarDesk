@@ -1,5 +1,5 @@
 import { ArrowLeft, FileUp, LoaderCircle } from 'lucide-react'
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ChangeEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Aviso } from '@/components/ui/Aviso'
 import { Botao } from '@/components/ui/Botao'
@@ -14,6 +14,7 @@ import type { ConfirmacaoDaNota, PreviaDaNota } from '@/domain/types'
 import { useEndereco } from '@/hooks/ambiente'
 import { useCadastros } from '@/hooks/cadastros'
 import { usePermissao } from '@/hooks/permissao'
+import { useConsulta } from '@/hooks/useConsulta'
 import { useEnvio } from '@/hooks/useEnvio'
 import { useFicha } from '@/hooks/useFicha'
 import { formatarDocumento } from '@/lib/formatar'
@@ -67,7 +68,41 @@ function EscolhaDoArquivo({ lendo, aoEscolher }: { lendo: string | null; aoEscol
   )
 }
 
-function Fornecedor({ previa: { nota: { emitente }, fornecedor }, children }: { previa: PreviaDaNota; children: ReactNode }) {
+/** Evita um segundo cadastro do mesmo fornecedor. Os nomes são só uma sugestão: a pessoa decide (RN-25). */
+function JaCadastrado({ emitente, aoReconhecer }: { emitente: PreviaDaNota['nota']['emitente']; aoReconhecer: () => Promise<void> }) {
+  const { notas } = useCadastros()
+  const parecidos = useConsulta(useCallback(() => notas.fornecedoresParecidos(emitente), [notas, emitente]))
+  const { enviando, falha, enviar } = useEnvio()
+  const { documento } = emitente
+  if (parecidos.status !== 'sucesso' || parecidos.dados.length === 0 || !documento) {
+    return parecidos.status === 'carregando' ? <p className="mt-4 text-texto-suave">Procurando cadastros parecidos sem CNPJ…</p> : (
+      <p className="mt-4 text-texto-suave">
+        Se ele já está cadastrado sem CNPJ, com outro nome, <LinkInterno to="/compras" className={LINK}>complete o cadastro</LinkInterno> antes, para não criar outro.
+      </p>
+    )
+  }
+  const tipo = documento.length === 11 ? 'CPF' : 'CNPJ'
+  return (
+    <div className="mt-4 border-t border-borda pt-4">
+      <p className="font-medium">Ele já está cadastrado, sem CNPJ?</p>
+      <p className="text-texto-suave">Se for um destes, o {tipo} da nota é gravado no cadastro dele, e nenhum outro é criado.</p>
+      <ul aria-label="Cadastros parecidos" className="mt-2 divide-y divide-borda">
+        {parecidos.dados.map(({ id, nome, ativo }) => (
+          <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+            <span className="min-w-0 flex-1 basis-48 wrap-anywhere">{nome}{!ativo && ' (inativo)'}</span>
+            <Botao aria-disabled={enviando} aria-label={`Usar ${nome} e completar o ${tipo}`} className="max-sm:w-full" onClick={() => void enviar(async () => {
+              await notas.completarFornecedor(id, documento)
+              await aoReconhecer()
+            })}>{enviando ? 'Gravando…' : `Usar este e completar o ${tipo}`}</Botao>
+          </li>
+        ))}
+      </ul>
+      <AvisoDeFalha falha={falha} titulo="O cadastro não foi usado" />
+    </div>
+  )
+}
+
+function Fornecedor({ previa: { nota: { emitente }, fornecedor }, aoReconhecer, children }: { previa: PreviaDaNota; aoReconhecer: () => Promise<void>; children: ReactNode }) {
   const quem = `${emitente.nome}${emitente.documento ? `, ${formatarDocumento(emitente.documento)}` : ''}`
   if (fornecedor) {
     return (
@@ -80,21 +115,19 @@ function Fornecedor({ previa: { nota: { emitente }, fornecedor }, children }: { 
     <Cartao titulo="Fornecedor novo" descricao="O documento do emitente ainda não está nos seus fornecedores.">
       <p className="mb-4 font-medium">{quem}</p>
       {children}
-      <p className="mt-4 text-texto-suave">
-        Se ele já está cadastrado sem CNPJ, <LinkInterno to="/compras" className={LINK}>complete o cadastro</LinkInterno> antes, para não criar outro.
-      </p>
+      <JaCadastrado emitente={emitente} aoReconhecer={aoReconhecer} />
     </Cartao>
   )
 }
 
-function Conferencia({ previa, aoConfirmar, aoTrocar }: { previa: PreviaDaNota; aoConfirmar: (decisao: ConfirmacaoDaNota) => Promise<void>; aoTrocar: () => void }) {
+function Conferencia({ previa, aoReconhecer, aoConfirmar, aoTrocar }: { previa: PreviaDaNota; aoReconhecer: () => Promise<void>; aoConfirmar: (decisao: ConfirmacaoDaNota) => Promise<void>; aoTrocar: () => void }) {
   const { campo, valores, definir, enviando, falha, salvar, formulario } = useFicha(
     { destinacao: '' as const, obraId: '', segmento: '' as const } as Parameters<typeof conferirDecisao>[0],
     (digitada) => conferirDecisao(digitada, previa.fornecedor === null), aoConfirmar,
   )
   return (
     <form ref={formulario} noValidate onSubmit={(evento) => void salvar(evento)} className="space-y-4 md:space-y-6">
-      <Fornecedor previa={previa}>
+      <Fornecedor previa={previa} aoReconhecer={aoReconhecer}>
         <CampoSelecao rotulo="Categoria de fornecimento" formulario className="sm:max-w-sm" dica="Ao confirmar a importação, ele é cadastrado com os dados da nota." {...campo('segmento')}>
           <option value="">Escolha</option>
           <Opcoes de={SEGMENTO_FORNECEDOR} />
@@ -166,6 +199,8 @@ export function ImportarNota() {
       {notaExistente ? <Botao onClick={recomecar}>Escolher outro arquivo</Botao> : (
         <Conferencia
           previa={previa} aoTrocar={recomecar}
+          // A API lê de novo e reconhece o fornecedor pelo documento recém-gravado.
+          aoReconhecer={async () => setPrevia(await notas.analisar(arquivo))}
           aoConfirmar={async (decisao) => {
             const { id, repetida } = await notas.confirmar(arquivo, decisao)
             await navegar(endereco(`/notas-fiscais/${id}`), { replace: true, state: { mensagem: repetida ? 'Esta nota já estava importada' : 'Nota importada' } })
