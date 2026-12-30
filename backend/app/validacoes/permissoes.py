@@ -25,6 +25,8 @@ type Recurso = Literal[
     "remuneracoes",
     "materiais_fornecedores",
     "notas_fiscais",
+    "pedidos_compra",
+    "pedidos_aprovacao",
     "auditoria",
 ]
 
@@ -36,6 +38,7 @@ _FINANCEIRO = _DIRECAO | {_P.FINANCEIRO}
 _COMERCIAL = _FINANCEIRO | {_P.COMERCIAL}
 _ALMOXARIFE = _DIRECAO | {_P.ALMOXARIFE}
 _OBRAS = _DIRECAO | {_P.GESTOR_OBRAS}
+_COMPRAS = _FINANCEIRO | {_P.GESTOR_OBRAS, _P.ALMOXARIFE}
 _CONSULTA = _FINANCEIRO | {_P.GESTOR_OBRAS, _P.CONTADOR}
 _NINGUEM: frozenset[Perfil] = frozenset()
 
@@ -69,6 +72,8 @@ PERMISSOES: dict[Recurso, dict[Acao, frozenset[Perfil]]] = {
         "excluir": _ALMOXARIFE,
     },
     "notas_fiscais": {"ler": _FINANCEIRO | {_P.CONTADOR}, "criar": _FINANCEIRO, "atualizar": _FINANCEIRO},
+    "pedidos_compra": {"ler": _COMPRAS | {_P.CONTADOR}, "criar": _COMPRAS, "atualizar": _COMPRAS},
+    "pedidos_aprovacao": {"atualizar": _DIRECAO},
     "auditoria": {"ler": _DIRECAO},
 }
 

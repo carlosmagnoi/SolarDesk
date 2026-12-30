@@ -35,7 +35,7 @@ export function ListaDePessoas() {
     <ListaDeCadastro
       recurso="funcionarios" titulo="Pessoas" rota={ROTA} rotuloNovo="Nova pessoa" dicaDaBusca="Nome, função ou especialidade"
       consultar={funcionarios.pagina} colunas={colunas} filtros={[{ campo: 'tipoContratacao', rotulo: 'Contratação', opcoes: TIPO_CONTRATACAO }]}
-      convite="Cadastre funcionários próprios, autônomos e terceirizados. Equipes e horas por obra virão na próxima fase."
+      convite="Cadastre funcionários próprios, autônomos e terceirizados. Equipes e horas por obra ainda não estão disponíveis."
     />
   )
 }

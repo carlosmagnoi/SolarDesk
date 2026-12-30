@@ -69,19 +69,22 @@ export function criarServicoObras(repositorios: Repositorios) {
       ])
       const encontrada = obras.find((item) => item.obra.id === id)
       const material = indexar(materiais, 'Material')
+      // O orçamento por itens, quando existir, vale mais que a estimativa inicial (RN-29).
+      const acompanhamento = encontrada && detalhes ? acompanharOrcamento(
+        encontrada.contrato?.valor ?? detalhes.ficha.valorContrato,
+        encontrada.custos.previsto > 0 ? encontrada.custos.previsto : detalhes.ficha.custoEstimado,
+        encontrada.custos.realizado,
+      ) : null
       const horasDaObra = apontamentos.filter((item) => item.obraId === id)
-      return encontrada && detalhes
+      return encontrada && detalhes && acompanhamento
         ? {
             ...encontrada,
             ...detalhes,
             referencia,
             historico,
-            // O orçamento por itens, quando existir, vale mais que a estimativa inicial (RN-29).
-            acompanhamento: acompanharOrcamento(
-              encontrada.contrato?.valor ?? detalhes.ficha.valorContrato,
-              encontrada.custos.previsto > 0 ? encontrada.custos.previsto : detalhes.ficha.custoEstimado,
-              encontrada.custos.realizado,
-            ),
+            acompanhamento,
+            /** Realizado e comprometido acima do orçamento ou, sem ele, da estimativa. */
+            acimaDoOrcamento: acompanhamento.orcamento !== null && encontrada.custos.assumido > acompanhamento.orcamento,
             equipes: equipes.flatMap((equipe): EquipeDaObra[] => {
               const daEquipe = horasDaObra.filter((item) => item.equipeId === equipe.id)
               if (daEquipe.length === 0) return []

@@ -11,9 +11,10 @@ export function useFicha<T extends object, D>(inicial: T, conferir: (valores: T)
   const { enviando, falha, enviar } = useEnvio()
   const formulario = useRef<HTMLFormElement>(null)
 
-  const definir = (mudanca: Partial<T>) => {
+  /** `resolvidos`: erros que deixam de valer. Sem ele, os dos próprios campos alterados. */
+  const definir = (mudanca: Partial<T>, resolvidos: string[] = Object.keys(mudanca)) => {
     setValores((atuais) => ({ ...atuais, ...mudanca }))
-    setErros((atuais) => ({ ...atuais, ...Object.fromEntries(Object.keys(mudanca).map((campo) => [campo, undefined])) }))
+    setErros((atuais) => ({ ...atuais, ...Object.fromEntries(resolvidos.map((campo) => [campo, undefined])) }))
   }
   const campo = <K extends keyof T & string>(nome: K) => ({
     name: nome,
@@ -37,5 +38,5 @@ export function useFicha<T extends object, D>(inicial: T, conferir: (valores: T)
     setValores(inicial)
     setErros({})
   }
-  return { valores, definir, campo, enviando, falha, salvar, limpar, formulario }
+  return { valores, erros, definir, campo, enviando, falha, salvar, limpar, formulario }
 }

@@ -1,4 +1,4 @@
-import { HardHat, type LucideIcon, ReceiptText, ScanLine, UserPlus } from 'lucide-react'
+import { HardHat, type LucideIcon, ReceiptText, ScanLine, ShoppingCart, UserPlus } from 'lucide-react'
 import { LinkInterno } from '@/components/ui/LinkInterno'
 import type { RecursoCadastro } from '@/domain/calculations/cadastros'
 import { usePermissao } from '@/hooks/permissao'
@@ -13,6 +13,7 @@ interface Acao {
 const ACOES: Acao[] = [
   { titulo: 'Nova obra', icone: HardHat, destino: { rota: '/obras/novo', recurso: 'obras' } },
   { titulo: 'Importar nota fiscal', icone: ScanLine, destino: { rota: '/notas-fiscais/importar', recurso: 'notas_fiscais' } },
+  { titulo: 'Novo pedido', icone: ShoppingCart, destino: { rota: '/compras/pedidos/novo', recurso: 'pedidos_compra' } },
   { titulo: 'Lançar custo', icone: ReceiptText, destino: null },
   { titulo: 'Novo cliente', icone: UserPlus, destino: { rota: '/clientes/novo', recurso: 'clientes' } },
 ]

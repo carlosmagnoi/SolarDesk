@@ -1,5 +1,5 @@
 import { milesimos } from '@/domain/calculations/dinheiro'
-import type { CategoriaDeCusto, Cliente, Entidade, Fornecedor, Funcionario, Material, Obra, PerfilAcesso } from '@/domain/types'
+import type { CategoriaDeCusto, Cliente, Entidade, Fornecedor, Funcionario, Material, Obra, PedidoCompra, PerfilAcesso } from '@/domain/types'
 
 /** Tabela, colunas lidas e conversão de cada linha (`snake_case`) para o domínio. */
 export interface Mapeamento<Linha, T extends Entidade> {
@@ -71,6 +71,21 @@ export const OBRAS: Mapeamento<LinhaObra, Obra> = {
     etapa: linha.etapa, situacao: linha.situacao, arquivada: linha.arquivada,
     potenciaWp: linha.potencia_wp, cidade: linha.cidade, uf: linha.uf, dataInicio: linha.data_inicio,
     dataPrevistaConclusao: linha.data_prevista_conclusao, dataConclusao: linha.data_conclusao,
+  }),
+}
+
+interface LinhaPedido extends LinhaBase, Pick<PedidoCompra, 'numero' | 'categoria' | 'status'> {
+  fornecedor_id: string
+  obra_id: string | null
+  data_pedido: string
+  valor_total: PedidoCompra['valor']
+}
+export const PEDIDOS: Mapeamento<LinhaPedido, PedidoCompra> = {
+  tabela: 'pedidos_compra',
+  colunas: 'id, empresa_id, numero, fornecedor_id, obra_id, categoria, data_pedido, valor_total, status',
+  converter: (linha) => ({
+    ...base(linha), numero: linha.numero, fornecedorId: linha.fornecedor_id, obraId: linha.obra_id, categoria: linha.categoria,
+    data: linha.data_pedido, valor: linha.valor_total, status: linha.status,
   }),
 }
 

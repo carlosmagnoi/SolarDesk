@@ -87,7 +87,7 @@ export function criarServicoConsultas(repositorios: Repositorios) {
           return {
             pedido,
             fornecedor: fornecedor(pedido.fornecedorId),
-            obra: obra(pedido.obraId),
+            obra: pedido.obraId === null ? null : obra(pedido.obraId),
             realizado,
             comprometido: pedido.status === 'aprovado' ? naoNegativo(subtrair(pedido.valor, realizado)) : null,
           }

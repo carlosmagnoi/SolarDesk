@@ -28,8 +28,16 @@ export type MotivoRecusa =
   | 'ja_participa' | 'sem_proprietario' | 'nao_permitido' | 'arquivo_recusado' | 'logotipo_indisponivel'
   // Cadastros
   | 'cadastro_repetido' | 'registro_indisponivel'
+  // Pedidos de compra
+  | RecusaDoPedido
   // Importação de notas, com os mesmos códigos da API
   | RecusaDaImportacao
+
+/** Informadas pelas funções do banco. */
+export const RECUSAS_DO_PEDIDO = [
+  'pedido_alterado', 'mudanca_invalida', 'fornecedor_inativo', 'pedido_com_notas', 'pedido_sem_valor', 'obra_encerrada', 'nota_ja_vinculada', 'nota_incompativel',
+] as const
+export type RecusaDoPedido = (typeof RECUSAS_DO_PEDIDO)[number]
 
 export const RECUSAS_DA_IMPORTACAO = [
   'arquivo_grande', 'xml_invalido', 'xml_inseguro', 'nao_e_nfe', 'modelo_nao_aceito', 'versao_nao_aceita', 'nota_incompleta',

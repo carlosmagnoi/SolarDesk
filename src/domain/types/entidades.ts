@@ -70,10 +70,11 @@ export interface Fornecedor extends Entidade {
 export interface PedidoCompra extends Entidade {
   numero: string
   fornecedorId: string
-  obraId: string
+  /** null = compra sem obra, como a de estoque: não compromete nenhuma. */
+  obraId: string | null
   categoria: CategoriaCusto
   data: DataISO
-  /** Custo esperado, líquido de tributos recuperáveis. */
+  /** Demonstração: líquido de tributos recuperáveis. Empresa real: total do pedido, porque o crédito não é apurado (RN-34). */
   valor: Centavos
   status: 'rascunho' | 'aprovado' | 'encerrado' | 'cancelado'
 }

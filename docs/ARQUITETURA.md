@@ -110,6 +110,17 @@ Obras não têm rota em Python: são gravações simples, protegidas por RLS, e 
 
 `NotaFiscalLida` é um tipo à parte de `NotaFiscal`, da demonstração, e não chega aos cálculos: `repositories/supabase/empresa.ts` continua devolvendo lista vazia de notas, para nenhum indicador contar uma compra como custo (RN-30).
 
+## Compras
+
+| Parte | Onde | Papel |
+| --- | --- | --- |
+| Total, situação, conferência com as notas e ficha | `domain/calculations/compras.ts` | Regras puras (RN-33 a RN-35) |
+| Leitura e gravação | `RepositorioDePedidos`, em `repositories/supabase/pedidos.ts` | Gravação só por função do banco |
+| Opções do formulário e dos filtros | `services/compras.ts` | Fornecedores, obras e materiais |
+| Telas | `modules/compras` | Lista, formulário, página do pedido e os trechos na obra, no fornecedor e no material |
+
+Os indicadores leem os pedidos por `cadastros().pedidos`, no mesmo contrato da demonstração: o custo comprometido usa a fórmula que já existia. Não há rota em Python, pelo mesmo motivo das obras.
+
 ## Conexão com o Supabase
 
 | Arquivo | Papel |
@@ -124,6 +135,7 @@ Obras não têm rota em Python: são gravações simples, protegidas por RLS, e 
 | `repositories/supabase/cadastros.ts` | Implementa `GestaoCadastros` |
 | `repositories/supabase/obras.ts` | Implementa `FichasDeObra` e `GestaoDeObras` |
 | `repositories/supabase/notas.ts` | Implementa `RepositorioDeNotas` |
+| `repositories/supabase/pedidos.ts` | Implementa `RepositorioDePedidos` |
 | `repositories/supabase/chamadas.ts` | Limite de tempo e tradução das recusas, comum às gravações |
 | `repositories/supabase/empresa.ts` | Implementa `Repositorios` para uma empresa real |
 | `repositories/supabase/linhas.ts` | Tabela, colunas e conversão de cada cadastro |

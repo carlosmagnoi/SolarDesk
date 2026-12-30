@@ -1,8 +1,29 @@
 # Roadmap
 
-Cada fase começa somente após aprovação do responsável pelo projeto.
+As etapas seguem a numeração definida pelo responsável em 29/12/2026. Cada uma começa somente após a aprovação dele.
 
-## Fase 1 — Fundação (concluída)
+| Etapa | Nome | Situação |
+| --- | --- | --- |
+| 01 | Planejamento | Concluída |
+| 02 | Interface | Concluída |
+| 03 | Supabase | Concluída, com testes pendentes no projeto real |
+| 04 | Cadastros | Concluída |
+| 05 | Mobile | Concluída, falta testar em aparelhos reais |
+| 06 | Obras | Concluída |
+| 07 | Leitor de NF-e por XML | Concluída, falta a primeira nota real |
+| 08 | Gestão de compras e fornecedores | **Atual**, aguardando publicação |
+| 09 | Gestão de estoque e materiais | A fazer |
+| 10 | Apropriação de materiais por obra | A fazer |
+| 11 | Gestão financeira e lucratividade | A fazer |
+| 12 | Relatórios e indicadores gerenciais | A fazer |
+| 13 | Testes, segurança e validação | A fazer |
+| 14 | Publicação do MVP | A fazer |
+
+Até 29/12/2026 o projeto usava "fases". Commits e documentos antigos citam essa numeração, por isso ela aparece entre parênteses.
+
+## Etapas 01 e 02 — Planejamento e interface
+
+### Fundação (fase 1)
 
 - [x] Documentação e instruções permanentes
 - [x] Arquitetura em camadas com repositórios substituíveis
@@ -13,7 +34,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Workflow de publicação no GitHub Pages
 - [x] Primeira publicação no GitHub Pages
 
-## Fase 1.1 — Consolidação (concluída)
+### Consolidação (fase 1.1)
 
 - [x] Menu por departamentos, com 14 módulos e identificação do que está em desenvolvimento
 - [x] Dashboard com filtros por período e por obra
@@ -23,7 +44,9 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Dados demonstrativos com estoque mínimo e garantias
 - [x] Recuperação automática quando o navegador guarda uma versão antiga do site
 
-## Fase 2.0 — Conexão com o Supabase (concluída)
+## Etapa 03 — Supabase
+
+### Conexão (fase 2.0)
 
 - [x] Cliente centralizado, carregado sob demanda
 - [x] Variáveis no build do GitHub Actions e `.env.example`
@@ -31,7 +54,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Diagnóstico em Configurações e no GitHub Actions, sem tabelas
 - [x] Contrato e tratamento de erros da fonte remota
 
-## Fase 2.1 — Estrutura do banco multiempresa (concluída)
+### Banco multiempresa (fase 2.1)
 
 - [x] Dez tabelas em quatro migrations, com relacionamento restrito à mesma empresa
 - [x] Row Level Security, oito perfis e auditoria sem edição
@@ -39,7 +62,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [x] Testes de integridade, isolamento e permissões
 - [x] Tabelas criadas e conferidas no projeto do Supabase ([passo a passo](./BANCO_DE_DADOS.md))
 
-## Fase 2.2 — Autenticação e empresas
+### Autenticação e empresas (fase 2.2)
 
 - [x] Cadastro, confirmação de e-mail, login, recuperação de senha e logout
 - [x] Cadastro de empresa pela própria pessoa, com dados cadastrais e logotipo (RN-20)
@@ -51,37 +74,7 @@ Cada fase começa somente após aprovação do responsável pelo projeto.
 - [ ] Teste com duas contas reais no projeto do Supabase
 - [ ] Testes de acesso no projeto real, adiados em 23/12/2026: confirmação da conta usada na "Solar Desk Teste", sessão após recarregar, sair e recuperação de senha
 
-## Fase 2.3 — Cadastros (aguardando aprovação)
-
-- [x] Clientes, com histórico de relacionamento
-- [x] Fornecedores, identificados por CNPJ e sem duplicidade (RN-25)
-- [x] Mão de obra própria, autônoma e terceirizada, com valores restritos (RN-23)
-- [x] Catálogo de materiais, com código em cada fornecedor
-- [x] Categorias de custo configuráveis, com 15 iniciais (RN-24)
-- [x] Pesquisa, filtros, ordenação, paginação e inativação (RN-22)
-- [x] Primeiros passos do dashboard ligados aos cadastros
-- [x] Testes pela API e pelo navegador em um Supabase local, com duas empresas
-- [x] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
-
-Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da auditoria na tela, envio do convite por e-mail e estornos, que dependem dos lançamentos financeiros. A formação de equipes começa na fase 3, com o apontamento de horas.
-
-## Fase 2.4 — Refinamento UX/UI e Mobile First (aguardando aprovação)
-
-Só experiência de uso: sem mudança no banco, nas regras de negócio, nas rotas ou nos perfis, e sem módulo operacional novo.
-
-- [x] Barra inferior no celular: Início, Obras, Notas, Financeiro e Mais
-- [x] Página Mais, por categorias e conforme o perfil
-- [x] Menu do computador em sete departamentos expansíveis, recolhível
-- [x] Dashboard do celular com o essencial primeiro e o restante sob demanda
-- [x] Ações rápidas, limitadas ao que já funciona
-- [x] Ficha da obra, Notas fiscais, Financeiro e Configurações divididos em abas com endereço próprio
-- [x] No celular, tabelas em cartões e filtros em painel expansível
-- [x] Ícones Lucide com traço único e alvos de toque de 44 px
-- [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
-- [x] [Avaliação para PWA](./PWA.md), sem implementação
-- [ ] Teste em aparelhos reais com Android e iOS
-
-## Fase 2.5 — Fundação do backend em Python (aguardando aprovação)
+### API em Python (fase 2.5)
 
 Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKEND.md)). Sem mudança no banco, nas telas existentes ou nas regras de negócio.
 
@@ -97,18 +90,39 @@ Arquitetura híbrida: React, Supabase e uma API em FastAPI ([BACKEND.md](./BACKE
 - [x] Sessão real aceita pela API, com "Conectado" em **Testar API**, informado pelo responsável em 29/12/2026
 - [ ] Isolamento conferido pela API publicada com duas contas reais (hoje só no Supabase local)
 
-As fases 3 a 6 usarão esta API. A leitura de PDF e OCR só começa com aprovação.
+A leitura de PDF e OCR só começa com aprovação.
 
-## Pendência obrigatória antes da comercialização
+## Etapa 04 — Cadastros (fase 2.3)
 
-- [ ] **Auditoria completa de segurança.** Registrada pelo responsável em 29/12/2026. Não impede o desenvolvimento, que segue com as validações básicas de cada fase, mas nenhum cliente entra antes dela. No mínimo:
-  - isolamento entre empresas no projeto real, pela Data API e pela API publicada, com duas contas reais;
-  - revisão das políticas RLS, das funções `security definer` e da matriz de permissões;
-  - sessão, recuperação de senha, convites e limites de tentativas;
-  - dependências, cabeçalhos do site, CORS e configurações do Supabase, do Render e do GitHub;
-  - LGPD: prazo de guarda, exclusão a pedido, backup e restauração testada.
+- [x] Clientes, com histórico de relacionamento
+- [x] Fornecedores, identificados por CNPJ e sem duplicidade (RN-25)
+- [x] Mão de obra própria, autônoma e terceirizada, com valores restritos (RN-23)
+- [x] Catálogo de materiais, com código em cada fornecedor
+- [x] Categorias de custo configuráveis, com 15 iniciais (RN-24)
+- [x] Pesquisa, filtros, ordenação, paginação e inativação (RN-22)
+- [x] Primeiros passos do dashboard ligados aos cadastros
+- [x] Testes pela API e pelo navegador em um Supabase local, com duas empresas
+- [x] Arquivo SQL 7 no projeto real ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 
-## Fase 3.1 — Cadastro e gestão de obras (concluída em 29/12/2026)
+Ficaram para depois, por não terem sido pedidos nesta etapa: consulta da auditoria na tela, envio do convite por e-mail e estornos, que dependem dos lançamentos financeiros. A formação de equipes vem com o apontamento de horas.
+
+## Etapa 05 — Mobile (fase 2.4)
+
+Só experiência de uso: sem mudança no banco, nas regras de negócio, nas rotas ou nos perfis, e sem módulo operacional novo.
+
+- [x] Barra inferior no celular: Início, Obras, Notas, Financeiro e Mais
+- [x] Página Mais, por categorias e conforme o perfil
+- [x] Menu do computador em sete departamentos expansíveis, recolhível
+- [x] Dashboard do celular com o essencial primeiro e o restante sob demanda
+- [x] Ações rápidas, limitadas ao que já funciona
+- [x] Ficha da obra, Notas fiscais, Financeiro e Configurações divididos em abas com endereço próprio
+- [x] No celular, tabelas em cartões e filtros em painel expansível
+- [x] Ícones Lucide com traço único e alvos de toque de 44 px
+- [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
+- [x] [Avaliação para PWA](./PWA.md), sem implementação
+- [ ] Teste em aparelhos reais com Android e iOS
+
+## Etapa 06 — Obras (fase 3.1)
 
 - [x] Cadastro, edição, consulta e arquivamento, com código automático (RN-01, RN-27)
 - [x] Nove etapas, com suspensão, cancelamento e histórico (RN-26)
@@ -121,7 +135,7 @@ As fases 3 a 6 usarão esta API. A leitura de PDF e OCR só começa com aprovaç
 - [x] Na empresa real: criação com código automático, avanço, suspensão com motivo, retomada e histórico
 - [x] Na empresa real: lista, cards e Kanban, também no celular
 
-## Fase 4.1 — Importação de NF-e por XML (aguardando aprovação)
+## Etapa 07 — Leitor de NF-e por XML (fase 4.1)
 
 Antecipada pelo responsável em 29/12/2026. Só documenta a compra: não movimenta estoque, contas ou custos (RN-30).
 
@@ -134,36 +148,76 @@ Antecipada pelo responsável em 29/12/2026. Só documenta a compra: não movimen
 - [x] Arquivo SQL 9 executado no projeto real em 29/12/2026, informado pelo responsável ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
 - [x] Site e API publicados na versão nova em 29/12/2026
 - [x] No sistema publicado, empresa de teste e NF-e fictícia: arquivo inválido recusado, totais da prévia corretos, nota gravada com fornecedor e destinação, segundo envio marcado como "Já importada" e as três tentativas no histórico
-- [ ] No sistema publicado: itens e tributos da prévia, que não aparecem nos prints do teste
+- [x] No sistema publicado: tributos da nota fictícia 9001 conferidos pelo responsável
+- [ ] No sistema publicado: itens da prévia, que o responsável não chegou a mencionar
 - [ ] Primeira importação com um XML real, na empresa real
-- [ ] Atualização automática da API no Render: não ocorreu após o merge do PR 14 ([detalhes](./BACKEND.md#colocar-a-api-no-ar-render))
+- [ ] Atualização automática da API no Render: configurada como "On Commit" em 29/12/2026, ainda não confirmada. A primeira prova é a publicação da etapa 08, que muda a API ([detalhes](./BACKEND.md#colocar-a-api-no-ar-render))
 
 Não faz parte: consulta à SEFAZ, assinatura digital, certificado, PDF, OCR, câmera, NFS-e, CT-e, emissão e cálculo de impostos.
 
-## Fase 3 — Operação da obra (restante)
+## Etapa 08 — Gestão de compras e fornecedores (atual)
 
-- Propostas, contratos e aditivos
-- Orçamento por itens, controle de versões e datas planejadas por etapa
-- Documentos e fotos da obra
-- Pedidos de compra, recebimento, estoque com custo médio e inventário
+O pedido registra o que foi combinado. Não movimenta estoque nem contas, e não é custo realizado (RN-34).
+
+- [x] Pedido com itens do catálogo ou avulsos, frete, outras cobranças e desconto, com total calculado pelo banco
+- [x] Código automático, rascunho editável, aprovação só pela direção, encerramento, cancelamento com motivo e histórico (RN-33)
+- [x] Custo comprometido na obra e aviso quando passa do custo estimado (RN-02)
+- [x] Vínculo com a nota importada e comparação entre o total pedido e o cobrado (RN-35)
+- [x] Pedidos na ficha do fornecedor e últimos preços na ficha do material
+- [x] Testes por perfil e entre empresas, e fluxo no navegador com o Supabase em contêineres
+- [x] Conferência em 360, 390, 430, 768, 1024 e 1440 px, nos dois temas
+- [ ] Arquivo SQL 10 no projeto real, **antes** de publicar ([passo a passo](./BANCO_DE_DADOS.md#como-executar-no-supabase))
+- [ ] Site e API publicados e um pedido de teste na empresa de teste
+
+Não faz parte: recebimento de material (etapa 09), contas a pagar (etapa 11), cotação entre fornecedores, avaliação de fornecedores e conferência da nota item a item.
+
+## Etapa 09 — Gestão de estoque e materiais
+
+- Recebimento total ou parcial do pedido e entrada no estoque
+- Saldo por movimentação, custo médio e inventário
+- Ligação entre os produtos da nota e o catálogo
+
+## Etapa 10 — Apropriação de materiais por obra
+
+- Saída e devolução de material para a obra, com custo realizado
+- Reserva de material e rateio de itens entre obras
+- Orçamento por itens
+
+## Etapa 11 — Gestão financeira e lucratividade
+
+- Contas a pagar e receber, baixas, conciliação bancária e fluxo de caixa projetado
+- Resultado por obra a partir de registros reais
+
+## Etapa 12 — Relatórios e indicadores gerenciais
+
+- Comparação entre obras, equipes e fornecedores, com exportação
+
+## Etapa 13 — Testes, segurança e validação
+
+### Pendência obrigatória antes da comercialização
+
+- [ ] **Auditoria completa de segurança.** Registrada pelo responsável em 29/12/2026. Não impede o desenvolvimento, que segue com as validações básicas de cada fase, mas nenhum cliente entra antes dela. No mínimo:
+  - isolamento entre empresas no projeto real, pela Data API e pela API publicada, com duas contas reais;
+  - revisão das políticas RLS, das funções `security definer` e da matriz de permissões;
+  - sessão, recuperação de senha, convites e limites de tentativas;
+  - dependências, cabeçalhos do site, CORS e configurações do Supabase, do Render e do GitHub;
+  - LGPD: prazo de guarda, exclusão a pedido, backup e restauração testada.
+
+## Etapa 14 — Publicação do MVP
+
+- Ambiente final do site e da API, fora dos planos gratuitos
+
+## Sem etapa definida
+
+Estavam nas fases antigas e não aparecem na lista de 01 a 14. A sugestão, ainda sem resposta do responsável, é levar o apontamento de mão de obra para a etapa 10 e deixar os demais para depois do MVP.
+
 - Equipes e apontamento de horas em campo, pelo celular
-
-## Fase 4 — Central fiscal (restante)
-
-- XML de NFS-e
-- Classificação de materiais e rateio dos itens entre obras e estoque
-- Leitura de PDF e imagem, sempre com revisão humana
-- Integração com compras, estoque, contas a pagar e custos
-
-## Fase 5 — Financeiro e tributário
-
-- Contas a pagar e receber, baixas, conciliação bancária, fluxo de caixa projetado
+- Propostas, contratos e aditivos
+- Documentos e fotos da obra, e datas planejadas por etapa
+- Leitura de PDF e imagem, com revisão humana, e XML de NFS-e. **Só começam com aprovação explícita**
 - Parâmetros tributários com vigência e validação contábil
-
-## Fase 6 — Pós-obra e inteligência
-
-- Chamados, garantias e contratos de manutenção
-- Relatórios exportáveis, comparação entre obras, equipes e fornecedores
+- Pós-obra: chamados, garantias e contratos de manutenção
+- Cotação e avaliação de fornecedores
 - Alertas configuráveis, com aviso por e-mail ou celular
 
 ## Decisões em aberto
@@ -184,3 +238,5 @@ Não faz parte: consulta à SEFAZ, assinatura digital, certificado, PDF, OCR, c�
 | Margem de contribuição | É igual ao resultado da obra (RN-09) ou exclui custos fixos, como mão de obra própria? | Direção e contabilidade |
 | Hospedagem da API | O plano gratuito do Render adormece e não serve a clientes. Render pago ou Google Cloud Run em São Paulo? | Direção |
 | Hospedagem de produção | GitHub Pages serve só à demonstração. Qual será o ambiente final? | Direção |
+| Aprovação de pedidos | Hoje só proprietário e administrador aprovam, em qualquer valor (RN-33). É preciso um limite por perfil? | Direção |
+| Valor do pedido na obra | O comprometido usa o total do pedido, com impostos, porque o crédito não é apurado (RN-34). Está adequado? | Direção e contabilidade |

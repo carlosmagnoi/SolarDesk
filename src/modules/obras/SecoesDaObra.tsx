@@ -1,9 +1,9 @@
 import { Circle, CircleCheck, CircleDot } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Aviso } from '@/components/ui/Aviso'
 import { Cartao } from '@/components/ui/Cartao'
 import { EstadoVazio } from '@/components/ui/Estados'
 import { GrupoIndicadores, Indicador } from '@/components/ui/Indicador'
+import { ListaDeDados } from '@/components/ui/ListaDeDados'
 import { Progresso } from '@/components/ui/Progresso'
 import { type Coluna, Tabela } from '@/components/ui/Tabela'
 import type { CustosDaObra } from '@/domain/calculations/custos'
@@ -14,6 +14,8 @@ import { usePermissao } from '@/hooks/permissao'
 import { classes } from '@/lib/classes'
 import { AUSENTE, formatarData, formatarInstante, formatarMoeda, formatarMomento, formatarPercentual, formatarPotencia, formatarQuantidade } from '@/lib/formatar'
 import type { ChamadoDaObra, DetalheDaObra, EquipeDaObra, MaterialDaObra } from '@/services/obras'
+import { type Etapa, previsaoDaEtapa } from '../catalogo'
+import { ComprasDaObra } from '../compras/ComprasDaObra'
 import {
   CATEGORIA_CUSTO, CLASSIFICACAO_MATERIAL, COBERTURA_GARANTIA, ETAPA_OBRA, STATUS_CHAMADO, STATUS_OBRA, TIPO_CHAMADO, TIPO_ESTRUTURA, TIPO_TELHADO,
 } from '../rotulos'
@@ -51,27 +53,14 @@ const colunasChamado: Coluna<ChamadoDaObra>[] = [
   { titulo: 'Custo', celula: ({ custo }) => formatarMoeda(custo), numerica: true },
 ]
 
-function Lista({ linhas }: { linhas: [rotulo: string, valor: ReactNode][] }) {
-  return (
-    <dl className="divide-y divide-borda">
-      {linhas.map(([rotulo, valor]) => (
-        <div key={rotulo} className="flex justify-between gap-6 py-2.5 first:pt-0 last:pb-0">
-          <dt className="shrink-0 text-texto-suave">{rotulo}</dt>
-          <dd className="min-w-0 text-right break-words tabular-nums">{valor}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 /** Só leitura: o que a seção ainda não faz na demonstração. */
-const Previsto = ({ fase, children }: { fase: number; children: string }) => (
-  <p className="mt-4 border-t border-borda pt-4 text-texto-suave">Somente leitura. Previsto para a fase {fase}: {children}.</p>
+const Previsto = ({ etapa, children }: { etapa: Etapa | null; children: string }) => (
+  <p className="mt-4 border-t border-borda pt-4 text-texto-suave">Somente leitura. {previsaoDaEtapa(etapa)}: {children}.</p>
 )
 
 /** Área que depende de um módulo futuro. Não mostra número nenhum, nem zero. */
-const NaoImplementada = ({ titulo, fase, children }: { titulo: string; fase: number; children: string }) => (
-  <Cartao titulo={titulo}><EstadoVazio titulo="Ainda não implementado">{children} Previsto para a fase {fase}.</EstadoVazio></Cartao>
+const NaoImplementada = ({ titulo, etapa, children }: { titulo: string; etapa: Etapa | null; children: string }) => (
+  <Cartao titulo={titulo}><EstadoVazio titulo="Ainda não implementado">{children} {previsaoDaEtapa(etapa)}.</EstadoVazio></Cartao>
 )
 const useDemonstracao = () => useAmbiente().tipo === 'demo'
 
@@ -106,7 +95,7 @@ export function VisaoGeral({ detalhe }: Secao) {
     <>
       {useValoresVisiveis() && <Orcamento detalhe={detalhe} comLinks />}
       <Cartao titulo="Dados da obra">
-        <Lista linhas={[
+        <ListaDeDados linhas={[
           ['Código', obra.codigo],
           // Nem todo perfil que vê obras pode ver clientes (RN-19).
           ...(cliente ? [['Cliente', cliente.nome]] as [string, string][] : []),
@@ -125,7 +114,7 @@ export function VisaoGeral({ detalhe }: Secao) {
 export function DadosTecnicos({ detalhe: { ficha } }: Secao) {
   return (
     <Cartao titulo="Dados técnicos">
-      <Lista linhas={[
+      <ListaDeDados linhas={[
         ['Potência do sistema', formatarPotencia(ficha.potenciaWp)],
         ['Módulos fotovoltaicos', ficha.modulos ?? AUSENTE],
         ['Modelo do inversor', ficha.inversorModelo || AUSENTE],
@@ -146,7 +135,7 @@ export function Equipe({ detalhe: { ficha, pessoas } }: Secao) {
   return (
     <>
       <Cartao titulo="Responsáveis">
-        <Lista linhas={[['Técnico', nomeDe(ficha.responsavelTecnicoId)], ['Comercial', nomeDe(ficha.responsavelComercialId)]]} />
+        <ListaDeDados linhas={[['Técnico', nomeDe(ficha.responsavelTecnicoId)], ['Comercial', nomeDe(ficha.responsavelComercialId)]]} />
       </Cartao>
       <Cartao titulo="Equipe" descricao="Quem trabalha nesta obra.">
         <Tabela legenda="Equipe da obra" colunas={colunasPessoa} linhas={pessoas.filter(({ id }) => ficha.equipe.includes(id))} chave={({ id }) => id} vazio="Nenhuma pessoa na equipe" />
@@ -179,16 +168,16 @@ export function Cronograma({ detalhe: { obra, historico, referencia } }: Secao) 
         </ol>
       </Cartao>
       <Cartao titulo="Prazos">
-        <Lista linhas={[['Início', formatarData(obra.dataInicio)], ['Previsão de conclusão', formatarData(obra.dataPrevistaConclusao)], ['Conclusão', formatarData(obra.dataConclusao)]]} />
+        <ListaDeDados linhas={[['Início', formatarData(obra.dataInicio)], ['Previsão de conclusão', formatarData(obra.dataPrevistaConclusao)], ['Conclusão', formatarData(obra.dataConclusao)]]} />
         {estaAtrasada(obra, referencia) && <div className="mt-4"><Aviso tom="alerta" titulo="A previsão de conclusão já passou">Conclua a obra ou reveja a previsão.</Aviso></div>}
-        <p className="mt-4 border-t border-borda pt-4 text-texto-suave">Ainda não implementado: datas planejadas por etapa e avanço físico. Previsto para a fase 3.</p>
+        <p className="mt-4 border-t border-borda pt-4 text-texto-suave">Ainda não implementado: datas planejadas por etapa e avanço físico. {previsaoDaEtapa(null)}.</p>
       </Cartao>
     </div>
   )
 }
 
 export function Documentos() {
-  return <NaoImplementada titulo="Documentos" fase={3}>Projeto, ART, parecer de acesso, fotos e contratos ficarão guardados aqui.</NaoImplementada>
+  return <NaoImplementada titulo="Documentos" etapa={null}>Projeto, ART, parecer de acesso, fotos e contratos ficarão guardados aqui.</NaoImplementada>
 }
 
 export function Financeiro({ detalhe }: Secao) {
@@ -248,11 +237,13 @@ export function Historico({ detalhe: { historico } }: Secao) {
 
 export function Custos({ detalhe }: Secao) {
   const { custos } = detalhe
+  const pode = usePermissao()
   if (!useDemonstracao()) {
     return (
       <>
         <Orcamento detalhe={detalhe} />
-        <NaoImplementada titulo="Custos por categoria" fase={3}>Pedidos, consumo de materiais, horas e despesas alimentarão os custos desta obra.</NaoImplementada>
+        {pode('ler', 'pedidos_compra') && <ComprasDaObra detalhe={detalhe} />}
+        <NaoImplementada titulo="Custos realizados" etapa="10">O consumo de materiais, as horas e as despesas desta obra aparecerão aqui.</NaoImplementada>
       </>
     )
   }
@@ -263,42 +254,42 @@ export function Custos({ detalhe }: Secao) {
         Previsto <strong className="tabular-nums">{formatarMoeda(custos.previsto)}</strong>; realizado mais comprometido{' '}
         <strong className="tabular-nums">{formatarMoeda(custos.assumido)}</strong>.
       </p>
-      <Previsto fase={3}>versões do orçamento e lançamento de custos</Previsto>
+      <Previsto etapa="10">versões do orçamento e lançamento de custos</Previsto>
     </Cartao>
   )
 }
 
 export function MaoDeObra({ detalhe: { equipes } }: Secao) {
-  if (!useDemonstracao()) return <NaoImplementada titulo="Mão de obra" fase={3}>As horas e diárias de cada pessoa nesta obra aparecerão aqui.</NaoImplementada>
+  if (!useDemonstracao()) return <NaoImplementada titulo="Mão de obra" etapa={null}>As horas e diárias de cada pessoa nesta obra aparecerão aqui.</NaoImplementada>
   return (
     <Cartao titulo="Mão de obra" descricao="Horas apropriadas a esta obra.">
       <Tabela legenda="Equipes da obra" colunas={colunasEquipe} linhas={equipes} chave={({ equipe }) => equipe.id} vazio="Nenhuma hora apropriada a esta obra" />
-      <Previsto fase={3}>formação de equipes e apontamento pelo celular</Previsto>
+      <Previsto etapa={null}>formação de equipes e apontamento pelo celular</Previsto>
     </Cartao>
   )
 }
 
 export function Materiais({ detalhe: { materiais } }: Secao) {
-  if (!useDemonstracao()) return <NaoImplementada titulo="Materiais" fase={3}>O material consumido virá das saídas do estoque para esta obra.</NaoImplementada>
+  if (!useDemonstracao()) return <NaoImplementada titulo="Materiais" etapa="10">O material consumido virá das saídas do estoque para esta obra.</NaoImplementada>
   return (
     <Cartao titulo="Materiais consumidos" descricao="O que saiu do estoque para a obra, menos o que voltou.">
       <Tabela legenda="Materiais consumidos" colunas={colunasMaterial} linhas={materiais} chave={({ material }) => material.id} vazio="Nenhum material consumido nesta obra" />
-      <Previsto fase={3}>saídas, devoluções e reserva de material</Previsto>
+      <Previsto etapa="10">saídas, devoluções e reserva de material</Previsto>
     </Cartao>
   )
 }
 
 export function PosObra({ detalhe: { chamados, garantias } }: Secao) {
-  if (!useDemonstracao()) return <NaoImplementada titulo="Pós-obra" fase={6}>Garantias, chamados e manutenções desta obra, com o custo lançado nela.</NaoImplementada>
+  if (!useDemonstracao()) return <NaoImplementada titulo="Pós-obra" etapa={null}>Garantias, chamados e manutenções desta obra, com o custo lançado nela.</NaoImplementada>
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <Cartao titulo="Chamados" descricao="Garantia e retrabalho reduzem o resultado desta obra.">
         <Tabela legenda="Chamados de pós-obra" colunas={colunasChamado} linhas={chamados} chave={({ chamado }) => chamado.id} vazio="Nenhum chamado nesta obra" />
-        <Previsto fase={6}>abertura e atendimento de chamados</Previsto>
+        <Previsto etapa={null}>abertura e atendimento de chamados</Previsto>
       </Cartao>
       <Cartao titulo="Fim das garantias">
         {garantias.length === 0 ? <p className="text-texto-suave">Nenhuma garantia registrada.</p> : (
-          <Lista linhas={garantias.map((garantia) => [COBERTURA_GARANTIA[garantia.cobertura], formatarData(garantia.fim)])} />
+          <ListaDeDados linhas={garantias.map((garantia) => [COBERTURA_GARANTIA[garantia.cobertura], formatarData(garantia.fim)])} />
         )}
       </Cartao>
     </div>

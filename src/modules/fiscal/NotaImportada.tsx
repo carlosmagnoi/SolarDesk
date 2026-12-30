@@ -55,10 +55,11 @@ function Destino({ nota, editavel, aoSalvar }: { nota: Nota; editavel: boolean; 
           aoSalvar={async (destino) => { await aoSalvar(destino); setEditando(false) }}
         />
       ) : (
-        <dl className="grid gap-4 sm:grid-cols-3">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div><dt className="text-xs text-texto-suave">Para</dt><dd className="font-medium">{DESTINACAO_DA_COMPRA[nota.destinacao]}</dd></div>
           <div><dt className="text-xs text-texto-suave">Obra</dt><dd>{nota.obra ? <LinkInterno to={`/obras/${nota.obra.id}`} className={LINK}>{nota.obra.codigo} · {nota.obra.nome}</LinkInterno> : 'Sem obra'}</dd></div>
           <div><dt className="text-xs text-texto-suave">Fornecedor</dt><dd><LinkInterno to={`/compras/fornecedores/${nota.fornecedor.id}`} className={LINK}>{nota.fornecedor.nome}</LinkInterno></dd></div>
+          <div><dt className="text-xs text-texto-suave">Pedido de compra</dt><dd>{nota.pedido ? <LinkInterno to={`/compras/pedidos/${nota.pedido.id}`} className={LINK}>{nota.pedido.numero}</LinkInterno> : 'Sem pedido. O vínculo é feito na página do pedido.'}</dd></div>
         </dl>
       )}
     </Cartao>

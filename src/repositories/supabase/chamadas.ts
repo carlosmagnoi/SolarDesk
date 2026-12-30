@@ -1,11 +1,12 @@
 import type { PostgrestError } from '@supabase/supabase-js'
-import { ErroDeAcesso, ErroDeConexao, type MotivoRecusa } from '../erros'
+import { ErroDeAcesso, ErroDeConexao, type MotivoRecusa, RECUSAS_DO_PEDIDO } from '../erros'
 import type { ClienteSupabase } from './cliente'
 import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
 
 /** Motivos que as funções do banco informam em HINT. */
 const MOTIVOS_DO_BANCO: readonly string[] = [
   'email_nao_confirmado', 'dados_invalidos', 'empresa_repetida', 'limite_de_empresas', 'convite_invalido', 'ja_participa',
+  ...RECUSAS_DO_PEDIDO,
 ] satisfies MotivoRecusa[]
 
 export const DUPLICADO = '23505'

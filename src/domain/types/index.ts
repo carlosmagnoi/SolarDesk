@@ -1,6 +1,7 @@
 export type * from './acesso'
 export type * from './base'
 export type * from './cadastros'
+export type * from './compras'
 export type * from './entidades'
 export type * from './notas'
 export type * from './obras'

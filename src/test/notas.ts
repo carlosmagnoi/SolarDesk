@@ -34,7 +34,7 @@ export function notasFalsas(previa: PreviaDaNota = PREVIA) {
       const id = `n${gravadas.size + 1}`
       const { nota, itens, tributos } = previa
       const obra = obraId ? { id: obraId, codigo: 'OB-2026-001', nome: 'Residência Um' } : null
-      gravadas.set(id, { id, nota, itens, tributos, destinacao, obraId, obra, fornecedor: { id: 'f1', nome: nota.emitente.nome! }, arquivo: arquivo.name, importadaEm: '2026-12-29T12:00:00Z' })
+      gravadas.set(id, { id, nota, itens, tributos, destinacao, obraId, obra, pedido: null, fornecedor: { id: 'f1', nome: nota.emitente.nome! }, arquivo: arquivo.name, importadaEm: '2026-12-29T12:00:00Z' })
       tentativas.unshift({ id: `t${tentativas.length}`, resultado: 'importada', motivo: null, arquivo: arquivo.name, notaId: id, autor: 'Pessoa Fictícia', em: '2026-12-29T12:00:00Z' })
       return { id, repetida: false }
     },

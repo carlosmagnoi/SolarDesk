@@ -21,7 +21,7 @@ const ICONES = { feito: CircleCheck, a_fazer: Circle }
 
 const CADASTROS = [
   { chave: 'clientes', recurso: 'clientes', titulo: 'Cadastrar o primeiro cliente', texto: 'Pessoa física ou jurídica.', rota: '/clientes' },
-  { chave: 'fornecedores', recurso: 'fornecedores', titulo: 'Cadastrar o primeiro fornecedor', texto: 'Com o CNPJ, as notas fiscais o reconhecem.', rota: '/compras' },
+  { chave: 'fornecedores', recurso: 'fornecedores', titulo: 'Cadastrar o primeiro fornecedor', texto: 'Com o CNPJ, as notas fiscais o reconhecem.', rota: '/compras?secao=fornecedores' },
   { chave: 'materiais', recurso: 'materiais', titulo: 'Montar o catálogo de materiais', texto: 'Módulos, inversores, estruturas e cabos.', rota: '/estoque' },
   { chave: 'funcionarios', recurso: 'funcionarios', titulo: 'Cadastrar a mão de obra', texto: 'Próprios, autônomos e terceirizados.', rota: '/mao-de-obra' },
 ] as const

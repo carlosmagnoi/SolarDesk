@@ -4,7 +4,7 @@
 
 O SolarDesk mostra onde a empresa ganha dinheiro, onde perde e quais obras são mais lucrativas. A obra é o centro de custos: receitas, materiais, mão de obra, fornecedores, tributos, garantias e pós-obra convergem para ela.
 
-> **Fase atual: 4.1, importação de NF-e por XML.** É possível criar conta, cadastrar a empresa, convidar a equipe, manter os cadastros, acompanhar cada obra e guardar as notas de compra. Compras, estoque, horas e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. A nota importada é só o documento: não gera custo, conta a pagar nem estoque. Não há leitura de PDF, consulta à SEFAZ nem cálculo tributário oficial. A auditoria completa de segurança está pendente e é obrigatória antes da comercialização.
+> **Etapa atual: 08, gestão de compras e fornecedores.** É possível criar conta, cadastrar a empresa, convidar a equipe, manter os cadastros, acompanhar cada obra, guardar as notas de compra e registrar pedidos com aprovação. Estoque, horas e financeiro ainda são somente leitura: os indicadores da empresa real começam zerados, e os dados fictícios ficam na demonstração, em `/demo`. A nota importada é só o documento: não gera custo, conta a pagar nem estoque. O pedido aprovado aparece como custo comprometido da obra, nunca como realizado. Não há leitura de PDF, consulta à SEFAZ nem cálculo tributário oficial. A auditoria completa de segurança está pendente e é obrigatória antes da comercialização.
 
 ## Como executar
 
@@ -103,5 +103,5 @@ VITE_BASE_PATH=/SolarDesk/ npm run preview
 | [BACKEND](docs/BACKEND.md) | API em Python: segurança, execução, hospedagem e leitura de notas |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Cores, componentes e acessibilidade |
 | [PWA](docs/PWA.md) | Avaliação para instalar no celular |
-| [ROADMAP](docs/ROADMAP.md) | Fases e decisões em aberto |
+| [ROADMAP](docs/ROADMAP.md) | Etapas e decisões em aberto |
 | [CLAUDE.md](CLAUDE.md) | Instruções permanentes de desenvolvimento |

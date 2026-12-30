@@ -2,6 +2,7 @@ import { codigoDaCategoria, normalizarBusca } from '@/domain/calculations/cadast
 import type { ConsultaCadastro, FichaCategoria, Registro } from '@/domain/types'
 import type { GestaoCadastros, LeitorDeNotas, RepositoriosCadastro } from '@/repositories/contratos'
 import { ErroDeAcesso } from '@/repositories/erros'
+import { criarServicoCompras } from './compras'
 import { criarServicoNotas } from './notas'
 
 const TODOS: ConsultaCadastro = { termo: '', situacao: 'todos', filtros: {}, ordem: 'nome', crescente: true, pagina: 1, porPagina: 1 }
@@ -17,6 +18,7 @@ export function criarServicoCadastros(empresaId: string, gestao: GestaoCadastros
   return {
     ...gestao,
     notas: criarServicoNotas(empresaId, gestao.notas, leitorDeNotas, leitura.obras),
+    compras: criarServicoCompras(gestao, leitura.obras),
     categorias: {
       ...gestao.categorias,
       async criar(ficha: FichaCategoria) {

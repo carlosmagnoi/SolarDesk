@@ -6,7 +6,7 @@ import type { ClienteSupabase } from './cliente'
 import { erroDaResposta, erroDeRede, LIMITE_MS } from './falhas'
 import { criarFichasDeObra } from './obras'
 import {
-  CATEGORIAS_CUSTO, CLIENTES, FORNECEDORES, FUNCIONARIOS, type LinhaVinculo, type Mapeamento, MATERIAIS, OBRAS,
+  CATEGORIAS_CUSTO, CLIENTES, FORNECEDORES, FUNCIONARIOS, type LinhaVinculo, type Mapeamento, MATERIAIS, OBRAS, PEDIDOS,
 } from './linhas'
 
 /** Limite padrão da API por chamada; ela corta o restante sem erro. */
@@ -74,6 +74,7 @@ export function criarAcessoSupabase(obterCliente: () => Promise<ClienteSupabase>
       funcionarios: leitura(FUNCIONARIOS, empresaId),
       categoriasCusto: leitura(CATEGORIAS_CUSTO, empresaId),
       obras: leitura(OBRAS, empresaId),
+      pedidos: leitura(PEDIDOS, empresaId),
       fichasDeObra: criarFichasDeObra(obterCliente, empresaId),
     }),
     gestao: (empresaId) => criarGestaoSupabase(obterCliente, empresaId),

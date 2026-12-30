@@ -110,6 +110,8 @@ export interface NotaImportada extends ConteudoDaNota, DestinoDaNota {
   id: string
   fornecedor: { id: string; nome: string }
   obra: { id: string; codigo: string; nome: string } | null
+  /** Pedido de compra que a nota atende (RN-35). */
+  pedido: { id: string; numero: string } | null
   /** Nome do arquivo enviado. */
   arquivo: string
   /** Instante ISO 8601. */

@@ -73,7 +73,7 @@ export default function Financeiro() {
           {(painel) => (
             <>
               <CaixaMensal painel={painel} />
-              <Aviso titulo="Só o que já aconteceu">Recebido e pago usam a data da baixa. O fluxo projetado está previsto para a fase 5.</Aviso>
+              <Aviso titulo="Só o que já aconteceu">Recebido e pago usam a data da baixa. O fluxo projetado está previsto para a etapa 11.</Aviso>
             </>
           )}
         </DoPainel>

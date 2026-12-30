@@ -2,7 +2,7 @@
 
 PostgreSQL no Supabase, preparado para várias empresas. Os scripts estão em `supabase/`.
 
-> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, e os arquivos 8 e 9, em 29/12/2026. Não os execute de novo nesse projeto.
+> **Situação:** os arquivos 1 a 7 foram executados no projeto do Supabase em 23/12/2026, e os arquivos 8 e 9, em 29/12/2026. Não os execute de novo nesse projeto. **Falta o arquivo 10.**
 
 ## Como executar no Supabase
 
@@ -22,9 +22,10 @@ Nenhum script apaga tabelas ou registros. Cada migration é uma transação: se 
    | 7 | `20261223210000_cadastros_fundamentais.sql` | Campos novos dos cadastros, histórico de clientes, valores de mão de obra, códigos nos fornecedores, 15 categorias |
    | 8 | `20261229180000_gestao_de_obras.sql` | Código automático, etapas, situação, dados técnicos, equipe, valores e histórico das obras |
    | 9 | `20261229200000_importacao_de_notas.sql` | Notas de compra, itens, tributos, XML original e histórico de importações |
+   | 10 | `20261230120000_pedidos_de_compra.sql` | Pedidos de compra, itens, histórico e vínculo com a nota |
 
    O editor pode pedir confirmação por encontrar comandos como `revoke`. Eles só retiram permissões. Não aceite sugestões de desativar o RLS. No arquivo 7, o aviso de operação destrutiva se deve a comandos `drop`: eles trocam listas de valores aceitos e refazem a coluna `natureza`, que é calculada. Nenhum dado digitado se perde. No arquivo 8, o motivo é um `drop constraint`, que amplia a lista de status aceitos.
-3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas), `supabase/verificacao/conferir_cadastros.sql` (sete linhas), `supabase/verificacao/conferir_obras.sql` (oito linhas) e `supabase/verificacao/conferir_notas.sql` (sete linhas). Eles só leem, e todas as linhas devem dizer `OK`.
+3. **Confira.** Execute `supabase/verificacao/conferir_estrutura.sql` (nove linhas), `supabase/verificacao/conferir_autenticacao.sql` (oito linhas), `supabase/verificacao/conferir_cadastros.sql` (sete linhas), `supabase/verificacao/conferir_obras.sql` (oito linhas), `supabase/verificacao/conferir_notas.sql` (sete linhas) e `supabase/verificacao/conferir_compras.sql` (seis linhas). Eles só leem, e todas as linhas devem dizer `OK`.
 4. **Confira os esquemas expostos.** Nas configurações da **Data API**, deixe `public` e nunca acrescente `privado`.
 5. **Confira o acesso sem login.** Execute `npm run diagnostico`, ou veja a tarefa "Conexão com o Supabase" no GitHub Actions.
 
@@ -81,6 +82,11 @@ Os dois caminhos criam a empresa, o vínculo de proprietário e onze categorias 
 - **Nada muda** em tabelas, dados ou permissões anteriores: ele só acrescenta. O site publicado continua funcionando depois dele.
 - **Execute-o antes de publicar a versão nova.** Sem ele, a tela de notas fiscais da empresa daria erro; o restante funcionaria.
 
+### O que o arquivo 10 faz com o que já existe
+
+- **Só acrescenta:** três tabelas, três funções e a coluna vazia `pedido_id` em `notas_fiscais`. O site publicado continua funcionando depois dele.
+- **Execute-o antes de publicar a versão nova.** Sem ele, dariam erro as compras, as notas importadas, as obras e o dashboard da empresa, que passam a ler os pedidos.
+
 ## Modelo
 
 ```mermaid
@@ -111,6 +117,12 @@ erDiagram
   notas_fiscais ||--o{ notas_fiscais_tributos : "mesma empresa"
   notas_fiscais ||--|| notas_fiscais_arquivos : "mesma empresa"
   notas_fiscais |o--o{ importacoes_fiscais : "mesma empresa"
+  fornecedores ||--o{ pedidos_compra : "mesma empresa"
+  obras |o--o{ pedidos_compra : "vínculo opcional"
+  pedidos_compra ||--|{ pedidos_compra_itens : "mesma empresa"
+  materiais |o--o{ pedidos_compra_itens : "mesma empresa"
+  pedidos_compra ||--|{ pedidos_compra_historico : "mesma empresa"
+  pedidos_compra |o--o{ notas_fiscais : "mesmo fornecedor"
   membros_empresa |o--o| funcionarios : "mesma empresa"
 ```
 
@@ -132,11 +144,14 @@ erDiagram
 | histórico do cliente | `interacoes_cliente` | cliente_id, tipo, descricao, ocorrido_em |
 | valores de mão de obra | `remuneracoes` | funcionario_id, valor_diaria, valor_hora, valor_modulo, salario_mensal, encargos, beneficios_mensais |
 | código no fornecedor | `materiais_fornecedores` | material_id, fornecedor_id, codigo, descricao |
-| fiscal_documents | `notas_fiscais` | chave (única por empresa), numero, serie, emissao, emitida_em, natureza_operacao, tipo_operacao, finalidade, ambiente, protocolo, autorizada_em, emitente, destinatario, valores, avisos, fornecedor_id, destinacao, obra_id |
+| fiscal_documents | `notas_fiscais` | chave (única por empresa), numero, serie, emissao, emitida_em, natureza_operacao, tipo_operacao, finalidade, ambiente, protocolo, autorizada_em, emitente, destinatario, valores, avisos, fornecedor_id, destinacao, obra_id, pedido_id |
 | fiscal_document_items | `notas_fiscais_itens` | nota_id, numero, codigo, descricao, ncm, cfop, cest, unidade, quantidade, valor_unitario, valores, compoe_total |
 | fiscal_document_taxes | `notas_fiscais_tributos` | nota_id, item (nulo = total da nota), tributo, cst, base_calculo, aliquota, valor |
 | XML original | `notas_fiscais_arquivos` | nota_id, nome, conteudo, sha256 (calculado) |
 | fiscal_import_logs | `importacoes_fiscais` | resultado, motivo, arquivo, nota_id, autor |
+| purchase_orders | `pedidos_compra` | numero, fornecedor_id, destinacao, obra_id, categoria, data_pedido, previsao_entrega, condicoes_pagamento, observacoes, valores, valor_total (calculado), status, versao |
+| purchase_order_items | `pedidos_compra_itens` | pedido_id, numero, material_id, descricao, unidade, quantidade, valor_unitario, valor_total (calculado) |
+| histórico do pedido | `pedidos_compra_historico` | pedido_id, evento, de, para, detalhe, valor_total, autor |
 | audit_logs | `eventos_auditoria` | usuario_id, tabela, registro_id, operacao, antes, depois |
 
 Todas têm `id uuid` e `criado_em`. Exceto a auditoria, todas têm `atualizado_em`. As tabelas da empresa têm `empresa_id`, e quase todas, `criado_por`.
@@ -174,6 +189,8 @@ Ninguém inclui membros diretamente: a API não tem permissão de `INSERT` em `e
 `salvar_obra` é diferente: grava obra, equipe e valores em uma só transação, **com a permissão de quem chama** (`security invoker`). O RLS e as permissões por coluna valem dentro dela.
 
 `importar_nota` grava nota, itens, tributos, XML, histórico e, se confirmado, o fornecedor, em uma só transação. As tabelas não aceitam `INSERT` direto: só `destinacao` e `obra_id` podem ser alterados, e nada é excluído pela API. Ela confere vínculo e permissão antes de tudo, e dois envios simultâneos da mesma chave resultam em uma nota. `registrar_tentativa_de_importacao` guarda recusas e repetições. Limite conhecido: quem tem permissão de importar poderia chamar `importar_nota` direto, com valores diferentes dos do XML; só afetaria a própria empresa, com o autor registrado.
+
+`salvar_pedido`, `mudar_pedido` e `vincular_nota_ao_pedido` são o único caminho de gravação das compras: as tabelas não aceitam `INSERT`, `UPDATE` nem `DELETE` da aplicação. Assim não existe pedido aprovado com item trocado, total digitado ou histórico inventado. Cada uma confere vínculo e permissão antes de tudo. As duas primeiras recebem a `versao` que a pessoa viu e recusam se o pedido mudou desde então (RN-33).
 
 ### Logotipos
 
@@ -223,6 +240,16 @@ Notas de compra. As tabelas ligadas à nota seguem a mesma permissão de leitura
 | Contador | L |
 | Demais | — |
 
+Compras. Itens e histórico seguem a leitura do pedido:
+
+| Perfil | Pedidos | Aprovar, devolver, reabrir e cancelar aprovado (RN-33) | Vincular nota (RN-35) |
+| --- | --- | --- | --- |
+| Proprietário e administrador | LCA | Sim | Sim |
+| Financeiro | LCA | — | Sim |
+| Gestor de obras e almoxarife | LCA | — | — |
+| Contador | L | — | — |
+| Comercial e instalador | — | — | — |
+
 ¹ Exceto vínculos de proprietário e administrador, que só o proprietário gerencia. ² Vê só o próprio vínculo. Ninguém altera ou remove o próprio. ³ A entrada é só por convite; a direção cria e cancela convites, com o mesmo limite da nota ¹.
 
 O RLS protege linhas, e não colunas. Por isso os valores ficam em tabela própria: quem lê funcionários não vê quanto ganham (RN-23), e quem lê a obra pode não ver o contrato (RN-28). Para mudar a matriz, crie uma migration que altere `privado.permissoes` e atualize os testes.
@@ -243,7 +270,6 @@ Os módulos futuros se ligam à obra sem mudar o que existe. Cada tabela terá `
 | Documentos da obra | `documentos` e arquivos privados | obra |
 | Receitas e contratos | `contratos`, `notas_fiscais` de saída | obra, cliente |
 | Distribuição da nota entre obras | `notas_fiscais_rateios` | item da nota, obra; soma igual ao total (RN-04) |
-| Compras | `pedidos_compra` | obra, fornecedor, categoria (RN-02) |
 | Materiais e estoque | `movimentos_estoque` | material, obra (RN-03) |
 | Mão de obra | `equipes`, `apontamentos` | funcionário ou equipe, obra |
 | Despesas | `despesas` | categoria; obra opcional |

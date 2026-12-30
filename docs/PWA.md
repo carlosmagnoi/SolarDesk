@@ -33,6 +33,6 @@ Situação do SolarDesk para ser instalado no celular como aplicativo (Progressi
 - Não guardar dados financeiros, documentos fiscais, cadastros ou respostas do Supabase para uso sem conexão.
 - Sem conexão, mostrar uma página que explica a situação, e nunca números antigos como se fossem atuais.
 - O service worker ignora qualquer pedido que não seja um arquivo da própria aplicação.
-- Câmera e recebimento de arquivos compartilhados só entram com a importação de notas, na fase 4.
+- Câmera e recebimento de arquivos compartilhados só entram quando a leitura de imagens for aprovada no roadmap.
 
 Ordem sugerida: hospedagem definitiva, manifesto e ícones, teste em Android e iOS, service worker.

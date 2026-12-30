@@ -10,11 +10,13 @@ import { centavos, milesimos, pontosBase } from './dinheiro'
 export type RecursoCadastro =
   | 'clientes' | 'fornecedores' | 'funcionarios' | 'materiais' | 'categorias_custo'
   | 'interacoes_cliente' | 'remuneracoes' | 'materiais_fornecedores' | 'obras' | 'obras_equipe' | 'obras_valores' | 'notas_fiscais'
+  | 'pedidos_compra' | 'pedidos_aprovacao'
 export type AcaoCadastro = 'ler' | 'criar' | 'atualizar'
 
 const DIRECAO: PerfilAcesso[] = ['proprietario', 'administrador']
 const LEITURA_GERAL: PerfilAcesso[] = [...DIRECAO, 'financeiro', 'gestor_obras', 'contador']
 const GESTAO_DE_OBRAS: PerfilAcesso[] = [...DIRECAO, 'gestor_obras']
+const COMPRAS: PerfilAcesso[] = [...DIRECAO, 'financeiro', 'gestor_obras', 'almoxarife']
 
 /** Espelha a matriz do banco (RN-19), só para não oferecer o que ele recusaria. Um teste compara as duas. */
 export const PERMISSOES: Record<RecursoCadastro, Record<AcaoCadastro, PerfilAcesso[]>> = {
@@ -34,6 +36,9 @@ export const PERMISSOES: Record<RecursoCadastro, Record<AcaoCadastro, PerfilAces
   obras_equipe: { ler: LEITURA_GERAL, criar: GESTAO_DE_OBRAS, atualizar: [] },
   obras_valores: { ler: [...LEITURA_GERAL, 'comercial'], criar: GESTAO_DE_OBRAS, atualizar: GESTAO_DE_OBRAS },
   notas_fiscais: { ler: [...DIRECAO, 'financeiro', 'contador'], criar: [...DIRECAO, 'financeiro'], atualizar: [...DIRECAO, 'financeiro'] },
+  pedidos_compra: { ler: [...LEITURA_GERAL, 'almoxarife'], criar: COMPRAS, atualizar: COMPRAS },
+  /** Assumir o compromisso em nome da empresa, ou desfazê-lo (RN-33). */
+  pedidos_aprovacao: { ler: [], criar: [], atualizar: DIRECAO },
 }
 
 export const pode = (perfil: PerfilAcesso, acao: AcaoCadastro, recurso: RecursoCadastro) => PERMISSOES[recurso][acao].includes(perfil)
