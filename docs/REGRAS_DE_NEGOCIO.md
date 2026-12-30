@@ -16,6 +16,7 @@ Cada regra tem um código estável (RN-xx), usado em testes e comentários. Muda
 
 - Assumido = realizado + comprometido. Não é uma previsão de custo final: horas e despesas futuras ainda sem pedido não aparecem nele.
 - Obra acima do orçamento: assumido > previsto. O alerta vale antes de o dinheiro sair.
+- Sem orçamento por itens não há comparação na lista, no dashboard nem nos alertas. A página da obra compara o assumido com o custo estimado (RN-29).
 - Pedido encerrado ou cancelado não gera compromisso. O saldo do pedido diminui conforme o custo é realizado, então o mesmo valor nunca aparece nos dois estágios.
 
 **RN-03 — Compra não é consumo.** Receber material aumenta o estoque; não gera custo de obra. O custo nasce na saída do estoque para a obra (`MovimentoEstoque` do tipo `saida_obra`), pela quantidade consumida e pelo custo unitário registrado no movimento. Devolução da obra gera custo negativo.
@@ -172,6 +173,24 @@ A destinação (estoque, obra, uso e consumo, imobilizado ou outra) e a obra vin
 **RN-31 — Ausente não é zero, e nada é arredondado na leitura.** Valor que o XML não traz fica nulo e aparece como "Não informado"; zero informado aparece como zero. Totais e tributos ficam em centavos, como no leiaute. Quantidade guarda quatro casas e valor unitário, dez: convertê-los para milésimos e centavos mudaria o documento. Divergência entre itens e totais gera aviso, sem corrigir o valor.
 
 **RN-32 — Conferir a estrutura não é confirmar a nota.** A leitura confere o leiaute, a chave de acesso e a coerência entre os campos. **Não** confere a assinatura digital nem consulta a SEFAZ: não prova que a nota é autêntica, nem que continua autorizada. O protocolo exibido é o que está no arquivo. Arquivo cujo próprio protocolo diz que a nota não foi autorizada é recusado. Nota sem protocolo, de homologação ou com outro destinatário é aceita com aviso.
+
+## Pedidos de compra
+
+**RN-33 — Situação do pedido.** O banco dá o número na criação (`PC-2026-001`), com ano e sequência próprios de cada empresa.
+
+| De | Para | Quem | Exige |
+| --- | --- | --- | --- |
+| Rascunho | Aprovado | Direção | Total maior que zero, fornecedor ativo, obra não cancelada nem arquivada |
+| Rascunho | Cancelado | Quem cuida das compras | Motivo |
+| Aprovado | Encerrado | Quem cuida das compras | — |
+| Aprovado | Rascunho ou cancelado | Direção | Motivo e nenhuma nota vinculada |
+| Encerrado | Aprovado | Direção | O mesmo que para aprovar |
+
+Só o rascunho é editado. Cancelado é definitivo. Cada mudança fica no histórico, com autor, horário e total naquele momento. Quem grava informa a versão que viu: se o pedido mudou nesse meio tempo, a gravação é recusada, para ninguém aprovar o que não leu.
+
+**RN-34 — Pedido é compromisso, e nada mais.** Aprovado e destinado a uma obra, o total do pedido é custo comprometido dela (RN-02). Não gera custo realizado, título a pagar nem entrada de estoque. Total = itens + frete + outras cobranças − desconto, com cada item arredondado uma vez (RN-10). O banco calcula, e um teste compara com a tela. O comprometido usa o total com impostos, porque o crédito ainda não é apurado (RN-07). Encerrar tira o valor do comprometido; enquanto não houver lançamento de custos, ele deixa de aparecer nos números da obra, e a tela avisa. Perfil que não vê pedidos não recebe zero no lugar: a área não aparece. Os últimos preços de um material vêm de pedidos aprovados ou encerrados e não são o custo do estoque (RN-25).
+
+**RN-35 — Nota vinculada ao pedido.** Uma nota atende a no máximo um pedido, e um pedido pode ter várias notas. A nota precisa ser do mesmo fornecedor, de saída do emitente e com finalidade normal ou complementar; o pedido, aprovado ou encerrado. O vínculo só compara o total das notas com o do pedido e pode ser desfeito. Não confere item a item e não muda o que a RN-30 diz da nota.
 
 ## Empresas e acesso
 

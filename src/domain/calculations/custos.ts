@@ -104,6 +104,7 @@ export interface EstagiosDeCusto {
 }
 
 export interface CustosDaObra extends EstagiosDeCusto {
+  /** Falso sem orçamento por itens: não há com o que comparar (RN-29). */
   acimaDoOrcamento: boolean
   porCategoria: ({ categoria: CategoriaCusto } & EstagiosDeCusto)[]
 }
@@ -154,7 +155,7 @@ export function calcularCustosDaObra(
     comprometido: total('comprometido'),
     assumido,
     saldo: subtrair(previsto, assumido),
-    acimaDoOrcamento: assumido > previsto,
+    acimaDoOrcamento: orcamento.length > 0 && assumido > previsto,
     porCategoria,
   }
 }

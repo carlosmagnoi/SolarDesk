@@ -71,7 +71,7 @@ describe('RN-16: central de alertas', () => {
     const lancamentos = [{ chave: 'a', origem: { tipo: 'despesa' as const, id: 'a' }, obraId: 'o', categoria: 'logistica' as const, data: HOJE, valor: centavos(10), pedidoId: null }]
     const obra = {
       id: 'o',
-      custos: calcularCustosDaObra('o', { orcamento: [], pedidos: [], lancamentos }),
+      custos: calcularCustosDaObra('o', { orcamento: [{ id: 'i', empresaId: 'e', obraId: 'o', categoria: 'logistica', valorPrevisto: centavos(0) }], pedidos: [], lancamentos }),
       resultado: calcularResultadoDaObra('o', { notas: [], lancamentos }, HOJE),
     }
     expect(identificarAlertas({ ...vazio, obras: [obra] }, HOJE).map((alerta) => alerta.valor)).toEqual([10, -10])

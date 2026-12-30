@@ -53,7 +53,7 @@ Toda entidade tem `id` e `empresaId`. O banco acrescenta `criado_em`, `criado_po
 | `Obra` | **Centro de custos** | codigo, contratoId, clienteId, etapa, situacao, status (derivado), arquivada, potenciaWp, datas |
 | `ItemOrcamento` | Custo previsto | obraId, categoria, valorPrevisto |
 | `Fornecedor` | Origem de compras | nome, segmento |
-| `PedidoCompra` | Custo comprometido | fornecedorId, obraId, categoria, valor, status |
+| `PedidoCompra` | Custo comprometido | fornecedorId, obraId (nulo sem obra), categoria, valor, status |
 | `Material` | Item de estoque | codigo, descricao, unidade, classificacao, estoqueMinimo |
 | `MovimentoEstoque` | Entrada, saída para obra ou devolução | materialId, quantidade, custoUnitario, obraId, pedidoId |
 | `Equipe` | Mão de obra | nome, especialidade |
@@ -112,6 +112,19 @@ Fica em `src/domain/types/notas.ts`. É o documento de compra como está no XML,
 
 Existem só no banco: a demonstração não recebe arquivos. A futura distribuição de itens entre obras apontará para o item, que tem identidade própria.
 
+## Pedido de compra
+
+Fica em `src/domain/types/compras.ts`. `PedidoCompra` é o resumo que alimenta os cálculos, igual na demonstração e na empresa real; os tipos abaixo só existem no banco, porque a demonstração não grava.
+
+| Tipo | Papel |
+| --- | --- |
+| `FichaPedido`, `ItemDoPedido` | O que a pessoa preenche. O total não entra: é calculado (RN-34) |
+| `PedidoDetalhado` | Pedido gravado, com número, situação, versão, notas e histórico |
+| `PedidoNaLista`, `FiltrosDePedidos` | Lista e filtros |
+| `NotaDoPedido` | Nota vinculada, ou disponível para vincular (RN-35) |
+| `EventoDoPedido` | Uma linha do histórico (RN-33) |
+| `CompraDoMaterial` | Preço de um material em um pedido aprovado ou encerrado |
+
 ## Entidade derivada: `LancamentoCusto`
 
 O razão de custos **não é digitado**: é consolidado por `consolidarCustos` a partir dos documentos de origem.
@@ -150,6 +163,6 @@ Existem só no banco: a demonstração não tem login, então não há dados fic
 
 `Obra.contratoId` é nulo nas obras reais, porque o banco ainda não tem contratos.
 
-## Entidades previstas para fases futuras
+## Entidades previstas para etapas futuras
 
 `Proposta`, `RateioDoItem`, `ParametroTributario`, `ContaBancaria`, `Inventario`.
